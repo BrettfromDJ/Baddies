@@ -29,3 +29,5 @@ With no environment variables it runs as a **demo** with sample people, saved on
 - A person is in one circle at a time. Personal goals are private unless shared.
 - Privacy rules live in the database. `npm run test:db` checks them on a throwaway local Postgres; `npm test` covers dates, streaks and recaps.
 - Check-offs save on the phone first and sync when online (`src/lib/store.ts`).
+
+The photos in `src/photos` are AI-generated for this app (made in Canva). Colors live at the top of `src/app/globals.css`.

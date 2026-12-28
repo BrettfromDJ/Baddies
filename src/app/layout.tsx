@@ -1,5 +1,5 @@
-import "@fontsource-variable/inter";
-import "@fontsource-variable/libre-caslon-condensed";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource/pinyon-script";
 import type { Metadata, Viewport } from "next";
 import { APP_NAME, TAGLINE } from "@/lib/config";
 import "./globals.css";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f8f5f1" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

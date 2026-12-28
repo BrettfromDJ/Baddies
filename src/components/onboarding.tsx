@@ -2,9 +2,9 @@
 
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { APP_NAME, IS_DEMO, TAGLINE } from "@/lib/config";
+import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { api, useApp } from "@/lib/store";
-import { Mark } from "./art";
+import { Mark, Photo, Stars } from "./art";
 import { CircleForm } from "./sheets";
 import { Avatar, Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
 
@@ -15,9 +15,9 @@ export const saveInvite = (c: string) => { try { if (c) localStorage.setItem(INV
 function Screen({ title, text, back, children }: { title: string; text?: ReactNode; back?: () => void; children: ReactNode }) {
   return (
     <div className="scroll-area h-full px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4">
-      {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-2 mb-5 grid size-11 place-items-center"><ArrowLeft size={22} /></button> : <div className="mb-6 pt-1"><Mark size={44} /></div>}
-      <h1 className="display text-[40px]">{title}</h1>
-      {text && <p className="mt-2 text-soft">{text}</p>}
+      {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-2 mb-5 grid size-11 place-items-center"><ArrowLeft size={22} /></button> : <div className="mb-6 pt-1"><Mark size={56} petal="#f7b3cf" /></div>}
+      <h1 className="display text-[46px]">{title}</h1>
+      {text && <p className="mt-3 text-soft">{text}</p>}
       <div className="mt-7">{children}</div>
     </div>
   );
@@ -40,20 +40,17 @@ export function Welcome({ invite }: { invite: string }) {
 
   if (step === "hello")
     return (
-      <div className="flex h-full flex-col overflow-hidden bg-forest text-white" style={{ marginTop: "calc(env(safe-area-inset-top) * -1)" }}>
-        <div className="relative flex-1" aria-hidden>
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[46%]"><Mark size={330} center="#07291f" /></div>
-          {["M", "J", "N", "E", "D"].map((l, i) => {
-            const a = ((i * 72 - 90) * Math.PI) / 180;
-            return <span key={l} className="display absolute left-1/2 top-1/2 text-[44px] text-forest/85" style={{ transform: `translate(calc(-50% + ${Math.cos(a) * 88}px), calc(-46% + ${Math.sin(a) * 88}px))` }}>{l}</span>;
-          })}
+      <Photo of="friends" dim={0.24} at="50% 100%" className="flex h-full flex-col justify-between text-white [margin-top:calc(env(safe-area-inset-top)*-1)]">
+        <Stars at={[[80, 9, 30, "var(--butter-2)", 12], [68, 15, 15, "#fff", -10], [6, 45, 20, "var(--pink)", -12], [88, 47, 13, "#fff", 9]]} />
+        <div className="on-photo relative px-6 pt-[calc(env(safe-area-inset-top)+36px)]">
+          <h1>{circle ? <><span className="script block text-[56px]">come join</span><span className="display block break-words text-[clamp(48px,15vw,68px)] text-butter">{circle}</span></>
+            : <><span className="display block text-[clamp(68px,21.5vw,96px)] text-butter">Good days,</span><span className="script mt-1 block text-[clamp(48px,15vw,66px)]"> kept together</span></>}</h1>
         </div>
-        <div className="px-6 pb-[calc(env(safe-area-inset-bottom)+24px)]">
-          <h1 className="display text-[52px] text-rose">{circle ? `Join ${circle}` : TAGLINE}</h1>
-          <p className="mb-7 mt-3 text-[17px] text-white/80">{circle ? "You've been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
+        <div className="relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
+          <p className="on-photo mb-5 text-[17px] font-semibold">{circle ? "You've been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
           <Button kind="white" onClick={() => setStep("email")}>{circle ? "Accept invite" : "Get started"}</Button>
         </div>
-      </div>
+      </Photo>
     );
   if (step === "email")
     return (
@@ -116,8 +113,8 @@ export function FindCircle({ invite }: { invite: string }) {
   return (
     <Screen title="Find your people" text="A circle shares four daily goals: eating, water, a workout and reading.">
       <div className="space-y-3">
-        <button type="button" onClick={() => setStep("join")} className="press block w-full rounded-[28px] bg-forest p-6 text-left text-white"><span className="display block text-[30px] text-rose">I have an invite</span><span className="mt-1 block text-white/75">Join a circle with a code</span></button>
-        <button type="button" onClick={() => setStep("create")} className="press block w-full rounded-[28px] bg-cream p-6 text-left"><span className="display block text-[30px]">Start a new circle</span><span className="mt-1 block text-soft">Set the goals, then invite everyone</span></button>
+        <button type="button" onClick={() => setStep("join")} className="press block w-full text-left text-white"><Photo of="hands" dim={0.5} words="bottom" className="on-photo flex h-48 flex-col justify-end rounded-[28px] p-5"><span className="display block text-[36px] text-butter">I have an invite</span><span className="mt-1.5 block font-semibold">Join a circle with a code</span></Photo></button>
+        <button type="button" onClick={() => setStep("create")} className="press block w-full text-left text-white"><Photo of="desk" dim={0.5} words="bottom" className="on-photo flex h-48 flex-col justify-end rounded-[28px] p-5"><span className="display block text-[36px] text-butter">Start a new circle</span><span className="mt-1.5 block font-semibold">Set the goals, then invite everyone</span></Photo></button>
       </div>
       <button type="button" className="mx-auto mt-8 block p-2 text-sm font-semibold text-soft" onClick={() => void run(signOut)}>Sign out</button>
     </Screen>

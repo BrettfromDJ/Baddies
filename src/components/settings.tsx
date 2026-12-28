@@ -48,7 +48,7 @@ function Body({ onClose }: { onClose: () => void }) {
         </div>
         {p.reminder_on && <label className="mt-3 flex items-center justify-between border-t border-ink/8 pt-3"><span>Remind me at</span><input type="time" required step={900} value={p.reminder_time} onChange={(e) => e.target.value && setP({ ...p, reminder_time: e.target.value })} className="h-11 rounded-xl bg-white px-3" /></label>}
         <div className="mt-3 border-t border-ink/8 pt-3">
-          {push === "on" ? <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-olive">Notifications are on for this phone</p><Button small kind="white" disabled={busy} onClick={() => void enable()}>Send a test</Button></div>
+          {push === "on" ? <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-leaf">Notifications are on for this phone</p><Button small kind="white" disabled={busy} onClick={() => void enable()}>Send a test</Button></div>
             : push === "blocked" ? <p className="text-sm text-soft">Notifications are blocked. Turn them on for {APP_NAME} in your phone&rsquo;s settings.</p>
             : push === "needsInstall" ? <Button small onClick={() => setInstall(true)}>Add to home screen to get notifications</Button>
             : push === "unsupported" ? <p className="text-sm text-soft">This browser can&rsquo;t show notifications.</p>
@@ -75,9 +75,9 @@ function Body({ onClose }: { onClose: () => void }) {
 }
 
 function Confirm({ on, label, yes, text, danger, busy, ask, cancel, go }: { on: boolean; label: string; yes: string; text: string; danger?: boolean; busy: boolean; ask: () => void; cancel: () => void; go: () => void }) {
-  if (!on) return <button type="button" onClick={ask} className={cx("block w-full py-4 text-left", danger && "text-burgundy")}>{label}</button>;
+  if (!on) return <button type="button" onClick={ask} className={cx("block w-full py-4 text-left", danger && "text-danger")}>{label}</button>;
   return (
     <div className="py-4"><p>{label}?</p><p className="mt-1 font-normal text-soft">{text}</p>
-      <div className="mt-3 flex flex-wrap gap-2"><Button small disabled={busy} onClick={go} className="!bg-burgundy">{yes}</Button><Button small kind="cream" onClick={cancel}>Cancel</Button></div></div>
+      <div className="mt-3 flex flex-wrap gap-2"><Button small disabled={busy} onClick={go} className="!bg-danger !text-white">{yes}</Button><Button small kind="cream" onClick={cancel}>Cancel</Button></div></div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Minus, Plus, Share, SquarePlus, Users } from "lucide-react";
+import { Check, Lock, Minus, Plus, Share, SquarePlus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/lib/config";
 import { addDays } from "@/lib/dates";
@@ -9,11 +9,11 @@ import { CORE, CORE_LABEL, coreDone, entryOf, personalCard, type GoalCard } from
 import { streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { CircleDraft, Goal, Member } from "@/lib/types";
-import { GoalArt } from "./art";
+import { GOAL_COLOR, Photo } from "./art";
 import { Button, Choice, cx, Field, inputClass, RingAvatar, Sheet, Stepper, Switch } from "./ui";
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const CHEERS = ["👏", "🌷", "💪", "🔥", "❤️", "🎉"];
+const CHEERS = ["👏", "⭐", "💪", "🔥", "❤️", "🎉"];
 
 /** Someone's day, and a way to cheer them on. */
 export function MemberSheet({ member, onClose }: { member: Member | null; onClose: () => void }) {
@@ -28,27 +28,27 @@ export function MemberSheet({ member, onClose }: { member: Member | null; onClos
 }
 
 function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
-  const { entries, today, circle, goals, cheer, say } = useApp();
+  const { entries, today, goals, cheer, say } = useApp();
   const [emoji, setEmoji] = useState(CHEERS[0]);
   const [note, setNote] = useState("");
   const done = coreDone(entries, m.id, today);
   const run = streak(entries, m.id, today);
   const extra = goals.filter((g) => g.user_id === m.id && g.shared && !g.archived).map(personalCard);
-  const water = entryOf(entries, m.id, today, "water")?.value ?? 0;
   return (
     <>
       <div className="flex flex-col items-center text-center">
         <RingAvatar name={m.name} color={m.color} done={done} size={92} />
-        <h2 className="display mt-3 text-[34px]" aria-hidden>{m.name}</h2>
+        <h2 className="as-typed mt-3 text-[32px]" aria-hidden>{m.name}</h2>
         <p className="mt-1 text-soft">{done === 4 ? "Closed the day" : `${done} of 4 today`}{run > 0 && `, ${run}-day streak`}</p>
       </div>
       <ul className="mt-5 grid grid-cols-4 gap-2">
         {CORE.map((g) => {
           const ok = entryOf(entries, m.id, today, g)?.done;
           return (
-            <li key={g} className={cx("flex flex-col items-center rounded-2xl py-3 text-[13px] font-semibold", ok ? "bg-[#eef3dc] text-olive" : "bg-cream text-soft")}>
-              <span className={cx(!ok && "opacity-45 grayscale")}><GoalArt kind={g} size={34} level={water / circle!.water_oz} /></span>
-              <span className="mt-1">{CORE_LABEL[g]}</span>
+            <li key={g} className={cx("relative text-center text-[13px]", ok ? "font-bold" : "font-medium text-soft")}>
+              <Photo of={g} dim={0} className={cx("aspect-square w-full rounded-[18px]", !ok && "opacity-45 grayscale")} />
+              {ok && <span className="absolute -right-1 -top-1.5 grid size-7 place-items-center rounded-full ring-2 ring-paper" style={{ background: GOAL_COLOR[g] }}><Check size={14} strokeWidth={3.4} /></span>}
+              <span className="mt-1.5 block">{CORE_LABEL[g]}</span>
               <span className="sr-only">{ok ? "done" : "not yet"}</span>
             </li>
           );
@@ -59,11 +59,11 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
       ))}
       <div className="mt-5 flex justify-between" role="group" aria-label="Pick a cheer">
         {CHEERS.map((c) => (
-          <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={() => setEmoji(c)} className={cx("press grid size-13 place-items-center rounded-full text-[26px]", c === emoji ? "bg-white ring-2 ring-ink" : "bg-cream")}>{c}</button>
+          <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={() => setEmoji(c)} className={cx("press grid size-13 place-items-center rounded-full text-[26px]", c === emoji ? "bg-pink" : "bg-white")}>{c}</button>
         ))}
       </div>
       <input className={cx(inputClass, "mt-4")} placeholder="Add a note, if you like" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />
-      <Button kind="olive" className="mt-3" onClick={() => { void cheer(m.id, emoji, note.trim()); say(`Sent to ${m.name} ${emoji}`); onClose(); }}>Cheer {m.name} on</Button>
+      <Button kind="pink" className="mt-3" onClick={() => { void cheer(m.id, emoji, note.trim()); say(`Sent to ${m.name} ${emoji}`); onClose(); }}>Cheer {m.name} on</Button>
     </>
   );
 }
@@ -78,15 +78,19 @@ export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: 
   const quick = shown.core === "water" ? [8, 12, 16, 24, 32] : [1, 2, 5].map((n) => n * shown.step);
   return (
     <Sheet open={card !== null} onClose={onClose} title={shown.core === "water" ? "Water" : shown.title}>
-      <div className="flex flex-col items-center">
-        {shown.core ? <GoalArt kind={shown.core} size={150} level={value / shown.target} /> : <span className="py-6 text-7xl">{shown.emoji}</span>}
-        <p className="display mt-2 text-[56px] tabular-nums" aria-live="polite">{value}<span className="text-soft/60"> of {shown.target}</span></p>
-        <p className="text-soft">{value >= shown.target ? "Done for the day" : `${shown.target - value} ${shown.unit} to go`}</p>
-      </div>
+      {(() => {
+        const text = <>
+          <p className="display text-[84px] tabular-nums" aria-live="polite">{value}</p>
+          <p className="mt-1 font-bold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
+          <span aria-hidden className="mt-4 block h-3 overflow-hidden rounded-full bg-white/50"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
+        </>;
+        return shown.core ? <Photo of={shown.core} dim={0.5} words="bottom" className="on-photo flex h-64 flex-col justify-end rounded-[24px] p-5 text-white">{text}</Photo>
+          : <div className="flex h-64 flex-col justify-end rounded-[24px] bg-butter p-5"><span className="mb-auto text-5xl">{shown.emoji}</span>{text}</div>;
+      })()}
       <div className="mt-6 flex items-center justify-center gap-2">
         <button type="button" aria-label={`Take away ${shown.step}`} disabled={value === 0} onClick={() => setValue(shown, value - shown.step)} className="press grid size-13 place-items-center rounded-full bg-cream"><Minus size={20} /></button>
         <div className="no-bar flex gap-2 overflow-x-auto">
-          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 shrink-0 rounded-full bg-ink px-4 font-semibold text-white">+{n}</button>)}
+          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 shrink-0 rounded-full bg-ink px-4 font-bold text-butter">+{n}</button>)}
         </div>
       </div>
       <button type="button" className="mx-auto mt-4 block p-2 text-sm font-semibold text-soft" onClick={() => setValue(shown, 0)}>Start over</button>
@@ -133,7 +137,7 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
         <Switch label="Share with my circle" on={g.shared} onChange={(shared) => put({ shared })} />
       </div>
       <Button type="submit" disabled={!g.title.trim()}>{goal ? "Save" : "Add goal"}</Button>
-      {goal && <button type="button" className="mx-auto block p-2 text-sm font-semibold text-burgundy" onClick={() => { void saveGoal({ ...goal, archived: true }); onClose(); }}>Remove this goal</button>}
+      {goal && <button type="button" className="mx-auto block p-2 text-sm font-semibold text-danger" onClick={() => { void saveGoal({ ...goal, archived: true }); onClose(); }}>Remove this goal</button>}
     </form>
   );
 }
@@ -151,7 +155,7 @@ export function CircleForm({ initial, today, submit, busy, onSubmit }: { initial
       <div><p className="mb-2 text-sm font-semibold">Day 1 is</p><Choice label="Day 1" value={c.start_date} onChange={(start_date) => put({ start_date })} options={starts} /></div>
       <div>
         <p className="mb-2 text-sm font-semibold">Everyone&rsquo;s daily goals</p>
-        <div className="rounded-3xl bg-cream/60 px-4 py-2">
+        <div className="rounded-3xl bg-cream px-4 py-2">
           <label className="block py-2.5"><span className="mb-1.5 block font-semibold">Eating</span><input className="h-12 w-full rounded-xl bg-white px-3 outline-none focus:ring-2 focus:ring-ink" value={c.eat_goal} maxLength={60} onChange={(e) => put({ eat_goal: e.target.value })} /></label>
           <Stepper label="Water" unit="oz" step={8} min={8} max={296} value={c.water_oz} onChange={(water_oz) => put({ water_oz })} />
           <Stepper label="Workout" unit="min" step={5} min={5} max={300} value={c.workout_min} onChange={(workout_min) => put({ workout_min })} />

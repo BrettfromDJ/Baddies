@@ -9,21 +9,21 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 /** Colours people pick for themselves. */
 export const COLORS: Record<string, { bg: string; fg: string }> = {
-  olive: { bg: "#8fb339", fg: "#1d2a05" },
-  blue: { bg: "#7cc4ec", fg: "#072c42" },
-  pink: { bg: "#f3a9de", fg: "#4a0f38" },
-  tomato: { bg: "#f58a62", fg: "#4a1406" },
-  plum: { bg: "#c3a1e6", fg: "#2c1145" },
-  gold: { bg: "#f5c84b", fg: "#453203" },
-  forest: { bg: "#0d382b", fg: "#f3a9de" },
-  burgundy: { bg: "#64291f", fg: "#fbd9c9" },
+  olive: { bg: "#b9d59a", fg: "#2c3d17" },
+  blue: { bg: "#a9cdf0", fg: "#17395a" },
+  pink: { bg: "#f7b3cf", fg: "#5c1c38" },
+  tomato: { bg: "#f8bd9c", fg: "#5a2710" },
+  plum: { bg: "#cdb8ea", fg: "#38215a" },
+  gold: { bg: "#f6df7a", fg: "#4c3a05" },
+  forest: { bg: "#66803f", fg: "#fdf8bd" },
+  burgundy: { bg: "#84594a", fg: "#fde3ec" },
 };
 export const colorOf = (c: string) => COLORS[c] ?? COLORS.olive;
 
 export function Avatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
   const c = colorOf(color);
   return (
-    <span className="display grid shrink-0 place-items-center rounded-full" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.48 }} aria-hidden>
+    <span className="as-typed grid shrink-0 place-items-center rounded-full" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.44 }} aria-hidden>
       {[...name.trim()][0]?.toUpperCase()}
     </span>
   );
@@ -37,22 +37,22 @@ export function RingAvatar({ name, color, done, size = 64 }: { name: string; col
       <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
           <circle key={i} cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="3.500" strokeLinecap="round"
-            stroke={i < done ? "var(--olive)" : "var(--cream-2)"} strokeDasharray={`${seg - 7} ${len}`} strokeDashoffset={-(i * seg + 3.500)}
+            stroke={i < done ? "var(--pink)" : "var(--cream-2)"} strokeDasharray={`${seg - 7} ${len}`} strokeDashoffset={-(i * seg + 3.500)}
             style={{ transition: "stroke 400ms" }} />
         ))}
       </svg>
       <Avatar name={name} color={color} size={size - 13} />
       {done === 4 && (
-        <span className="absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-olive text-white ring-2 ring-white"><Check size={12} strokeWidth={3.500} /></span>
+        <span className="absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-pink text-ink ring-2 ring-white"><Check size={12} strokeWidth={3.500} /></span>
       )}
     </span>
   );
 }
 
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "dark" | "olive" | "cream" | "outline" | "white"; small?: boolean };
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "dark" | "pink" | "cream" | "outline" | "white"; small?: boolean };
 export function Button({ kind = "dark", small, className, ...p }: BtnProps) {
-  const kinds = { dark: "bg-ink text-white", olive: "bg-olive text-white", cream: "bg-cream text-ink", outline: "border border-ink/25 text-ink", white: "bg-white text-ink" };
-  return <button type="button" {...p} className={cx("press inline-flex items-center justify-center gap-2 rounded-full font-semibold", small ? "h-10 px-4 text-sm" : "h-13 w-full px-6", kinds[kind], className)} />;
+  const kinds = { dark: "bg-ink text-butter", pink: "bg-pink text-ink", cream: "bg-cream text-ink", outline: "border border-ink/25 text-ink", white: "bg-white text-ink" };
+  return <button type="button" {...p} className={cx("press inline-flex items-center justify-center gap-2 rounded-full font-bold", small ? "h-10 px-4 text-sm" : "h-13 w-full px-6", kinds[kind], className)} />;
 }
 
 /** Runs an action, showing its failure as a toast. busy guards against double taps. */
@@ -71,10 +71,10 @@ export function Sheet({ open, onClose, title, children, hideTitle }: { open: boo
     <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} noBodyStyles>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-black/45" />
-        <Drawer.Content aria-describedby={undefined} className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-[480px] flex-col rounded-t-[28px] bg-white">
+        <Drawer.Content aria-describedby={undefined} className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-[480px] flex-col rounded-t-[28px] bg-paper">
           <Drawer.Handle className="!mt-2.5 !h-1 !w-9 !bg-cream-2" />
           <div className={cx("flex items-start justify-between gap-4 px-5 pt-4", hideTitle && "sr-only")}>
-            <Drawer.Title className="display text-[30px]">{title}</Drawer.Title>
+            <Drawer.Title className="display text-[32px]">{title}</Drawer.Title>
             {!hideTitle && <button type="button" onClick={onClose} aria-label="Close" className="press grid size-9 shrink-0 place-items-center rounded-full bg-cream"><X size={18} /></button>}
           </div>
           <div className="scroll-area px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-4">{children}</div>
@@ -93,11 +93,11 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     </label>
   );
 }
-export const inputClass = "h-13 w-full rounded-2xl bg-cream px-4 outline-none placeholder:text-soft/70 focus:ring-2 focus:ring-ink";
+export const inputClass = "h-13 w-full rounded-2xl bg-white px-4 shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-soft/70 focus:ring-2 focus:ring-ink";
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cx("relative h-8 w-13 shrink-0 rounded-full transition-colors duration-200", on ? "bg-olive" : "bg-cream-2")}>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cx("relative h-8 w-13 shrink-0 rounded-full transition-colors duration-200", on ? "bg-pink" : "bg-cream-2")}>
       <span className={cx("absolute left-0.5 top-0.5 size-7 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease)]", on && "translate-x-5")} />
     </button>
   );
@@ -108,7 +108,7 @@ export function Choice<T extends string | number | null>({ options, value, onCha
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button key={String(o.value)} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("press h-11 rounded-full px-4 text-sm font-semibold", value === o.value ? "bg-ink text-white" : "bg-cream")}>{o.label}</button>
+          className={cx("press h-11 rounded-full px-4 text-sm font-semibold", value === o.value ? "bg-ink text-butter" : "bg-cream")}>{o.label}</button>
       ))}
     </div>
   );
