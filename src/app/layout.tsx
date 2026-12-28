@@ -2,6 +2,7 @@ import "@fontsource-variable/hanken-grotesk";
 import "@fontsource-variable/aleo";
 import "@fontsource-variable/quicksand";
 import "@fontsource/gorditas/700.css";
+import "@fontsource-variable/shantell-sans/full.css";
 import "@fontsource/space-mono/700.css";
 import type { Metadata, Viewport } from "next";
 import { APP_NAME, TAGLINE } from "@/lib/config";
@@ -10,6 +11,7 @@ import "./globals.css";
 import "./skins/blocks.css";
 import "./skins/boutique.css";
 import "./skins/groovy.css";
+import "./skins/bloomy.css";
 
 export const metadata: Metadata = {
   title: APP_NAME,

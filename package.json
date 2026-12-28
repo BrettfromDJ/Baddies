@@ -17,6 +17,7 @@
     "@fontsource-variable/aleo": "^6.0.1",
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
     "@fontsource-variable/quicksand": "^6.0.1",
+    "@fontsource-variable/shantell-sans": "^6.0.1",
     "@fontsource/gorditas": "^6.0.0",
     "@fontsource/space-mono": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",

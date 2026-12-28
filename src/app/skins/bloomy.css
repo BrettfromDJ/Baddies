@@ -1,0 +1,127 @@
+/* Bloomy: purple and lemon, hand-drawn capitals, photos cut into flowers and into the word BLOOM.
+   Scoped to the skin; blocks.css holds what it shares with the others. */
+[data-skin="bloomy"] {
+  --paper: #fffbb8;
+  --cream: #f6ee86;
+  --cream-2: #ece272;
+  --ink: #2b0a52;
+  --soft: #65478a;
+  --line: #ece07c;
+  --pink: #b06aff;
+  --pink-2: #dcc0ff;
+  --butter: #fbea2f;
+  --butter-2: #fff06a;
+  --sky: #8fcbff;
+  --lilac: #c99aff;
+  --leaf: #2f6d14;
+  --blue: #2b0a52;
+  --danger: #c2185b;
+  --color-white: #fffeee;
+  --violet: #7f2fe0;
+  --lemon: #fffa70;
+  --green: #92d450;
+  --goal-eat: #92d450;
+  --goal-water: #8fcbff;
+  --goal-workout: #ffa63d;
+  --goal-read: #c08aff;
+  --on-photo: var(--ink);
+  --on-photo-title: var(--ink);
+  --petal-1: #b06aff;
+  --petal-2: #fbea2f;
+  --petal-3: #92d450;
+  --hand: "Shantell Sans Variable", "Marker Felt", sans-serif;
+  --ticker: var(--violet);
+  --ticker-font: 800 14px/1 var(--hand);
+  --ticker-case: uppercase;
+  --flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='25.0' transform='rotate(4 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='24.0' transform='rotate(75 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='21.0' ry='25.0' transform='rotate(148 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='25.0' transform='rotate(219 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='24.0' transform='rotate(291 50 52)'/%3E%3Ccircle cx='50' cy='52' r='18.0'/%3E%3C/svg%3E");
+  --bloom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 0 361 316' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M34 24Q27 80 36 140M34 24C84 8 112 44 84 68C72 78 54 78 38 79C96 72 124 108 90 132C74 144 52 142 36 140' stroke-width='36'/%3E%3Cpath d='M150 22Q143 80 151 136Q178 141 204 131' stroke-width='40'/%3E%3Cpath d='M286 24C330 22 342 62 334 92C326 130 300 144 278 138C246 130 236 96 240 66C244 40 262 24 286 24Z' stroke-width='40'/%3E%3Cpath d='M66 180C106 176 118 212 112 246C106 284 82 298 58 292C26 284 18 248 22 218C26 192 42 182 66 180Z' stroke-width='40'/%3E%3Cpath d='M146 294Q150 236 156 182Q176 222 195 246Q212 218 236 180Q239 240 249 292' stroke-width='36'/%3E%3C/g%3E%3Cellipse cx='308' cy='213.9' rx='18.4' ry='23.0' transform='rotate(4 308 236)'/%3E%3Cellipse cx='308' cy='213.9' rx='17.5' ry='22.1' transform='rotate(75 308 236)'/%3E%3Cellipse cx='308' cy='213.9' rx='19.3' ry='23.0' transform='rotate(148 308 236)'/%3E%3Cellipse cx='308' cy='213.9' rx='17.5' ry='23.0' transform='rotate(219 308 236)'/%3E%3Cellipse cx='308' cy='213.9' rx='18.4' ry='22.1' transform='rotate(291 308 236)'/%3E%3Ccircle cx='308' cy='236' r='16.6'/%3E%3C/svg%3E");
+  --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M5 13Q6 3 17 4Q38 1 58 4Q78 1 89 4Q98 5 97 17Q100 38 97 57Q99 76 96 88Q94 98 82 96Q60 99 41 96Q22 99 11 96Q2 94 4 81Q0 60 3 42Q1 26 5 13Z'/%3E%3C/svg%3E");
+
+  /* Type: one heavy marker, a little uneven, always in capitals */
+  & .display, & :is([data-kind], button.h-13.rounded-full, [role="group"] > button.h-11.rounded-full), & .ticker { font-variation-settings: "BNCE" 14, "INFM" 100, "SPAC" 0; }
+  & .display { font-family: var(--hand); font-weight: 800; letter-spacing: -0.03em; line-height: 0.98; text-transform: uppercase; -webkit-text-stroke: 0.028em currentColor; }
+  & .hero { font-size: 32px; }
+  & h2.display, & .page-card h2 { color: var(--violet); }
+  & .ticker { color: var(--lemon); }
+
+  & [data-photo] {
+    border-radius: 30px;
+    &:is([data-photo="matcha"], [data-photo="friends"]) { --block: var(--pink); --on-photo-title: var(--lemon); --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%23a45af7'%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='25.0' transform='rotate(4 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='24.0' transform='rotate(75 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='21.0' ry='25.0' transform='rotate(148 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='25.0' transform='rotate(219 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='24.0' transform='rotate(291 50 52)'/%3E%3Ccircle cx='50' cy='52' r='18.0'/%3E%3C/g%3E%3C/svg%3E"); }
+    &[data-photo="hands"] { --block: var(--butter); --on-photo-title: var(--violet); --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%23ffd91c'%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='25.0' transform='rotate(4 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='24.0' transform='rotate(75 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='21.0' ry='25.0' transform='rotate(148 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='25.0' transform='rotate(219 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='24.0' transform='rotate(291 50 52)'/%3E%3Ccircle cx='50' cy='52' r='18.0'/%3E%3C/g%3E%3C/svg%3E"); }
+    &[data-photo="desk"] { --block: var(--green); --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%2383c93f'%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='25.0' transform='rotate(4 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='24.0' transform='rotate(75 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='21.0' ry='25.0' transform='rotate(148 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='25.0' transform='rotate(219 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='24.0' transform='rotate(291 50 52)'/%3E%3Ccircle cx='50' cy='52' r='18.0'/%3E%3C/g%3E%3C/svg%3E"); }
+    &:is([data-photo="water"], [data-photo="workout"], [data-photo="eat"], [data-photo="read"]) { --block: var(--cream); }
+    &:is([data-frame="side"], [data-frame="wide"]) > img { z-index: 0; mask: var(--flower) center / 100% no-repeat; }
+    &[data-frame="side"] > img { inset: 10px 10px auto auto; width: 146px; height: 146px; }
+    &[data-frame="wide"] { --block: var(--lemon); --on-photo-title: var(--violet); border-radius: 0; }
+    &[data-frame="wide"] > img { filter: brightness(1.12) saturate(1.25); mask: var(--bloom) center / 100% 100% no-repeat; }
+    &[data-frame="wide"] h1 { font-size: clamp(30px, 9.6vw, 38px); }
+  }
+  & [aria-label="Weekly recap"] {
+    & h2.display { color: inherit; }
+    & [data-photo] { border-radius: 0; }
+    & [data-photo="friends"] ~ * h2.display { color: var(--violet); }
+    & [data-photo="matcha"] { --block: var(--green); }
+    & [data-photo="hands"] { --block: var(--butter); }
+  }
+
+  /* Tops: a big quiet flower behind the words, and petals along the bottom */
+  & .page-top > [data-photo] {
+    border-radius: 0;
+    background: var(--motif) right -64px top -6px / 230px auto no-repeat var(--block);
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 25px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 26' preserveAspectRatio='none'%3E%3Cpath d='M0 0V6C3 28 75 28 78 6C81 24 139 24 142 6C146 29 230 29 234 6C237 25 301 25 304 6C308 28 396 28 400 6V0Z'/%3E%3C/svg%3E") bottom / 100% 26px no-repeat;
+  }
+
+  & .page-card { border-radius: 30px; box-shadow: none; }
+  @media (max-width: 360px) { & .page-card h2 { font-size: 18px !important; white-space: nowrap; } }
+  & :is(input:not([type="range"]), textarea) { border-radius: 18px; }
+  & input.display { -webkit-text-stroke: 0; }
+  & .day-closed { border-radius: 30px; background: var(--green); text-wrap: balance; }
+
+  /* Goal photos look cut out by hand */
+  & .goal-tile {
+    border-radius: 28px;
+    & > [data-photo] { background: none; margin: 7px 7px 0; border-radius: 0; }
+    & > [data-photo] > img { height: calc(100% - 10px); mask: var(--cut) center / 100% 100% no-repeat; }
+    & > [data-photo] > span { inset-inline: 8px; border-radius: 9px; background: var(--cream); overflow: hidden; }
+    &[data-done] > [data-photo] > span { background: none; }
+  }
+
+  /* Flowers mark what's finished */
+  & .goal-check { width: 44px; height: 44px; background: var(--violet) !important; color: var(--lemon); mask: var(--flower) center / 100% no-repeat; }
+  & .goal-tile[data-done] .goal-check { background: var(--ink) !important; }
+  & .bloom-day { mask: var(--flower) center / 106% no-repeat; }
+  & .has-bloom { background: none; }
+
+  /* Buttons */
+  & :is([data-kind], button.h-13.rounded-full, [role="group"] > button.h-11.rounded-full) {
+    font-family: var(--hand);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  & [data-kind].h-13 { font-size: 19px; }
+  & [data-kind] { background: var(--violet); color: var(--lemon); }
+  & [data-kind="cream"] { background: var(--butter); color: #4f1a96; }
+  & [data-kind]:disabled { background: var(--cream-2) !important; color: var(--ink); }
+  & [role="group"] > button.h-11.rounded-full { padding-inline: 10px; font-size: 13px; }
+
+  /* Tab bar: the open tab sits on a flower */
+  & .tabbar {
+    border-top: 0;
+    background: var(--butter);
+    & button { color: var(--ink); font-weight: 600; }
+    & button > span:first-child { height: 36px; }
+    & .bg-pink { color: var(--lemon); background: none; isolation: isolate; }
+    & .bg-pink::before { content: ""; position: absolute; inset: -7px 2px -1px; z-index: -1; background: var(--violet); mask: var(--flower) center / contain no-repeat; }
+    & .bg-pink svg { width: 19px; height: 19px; }
+    & .ring-white { --tw-ring-color: var(--butter); }
+  }
+
+  /* Sheets open with a row of petals */
+  & [data-vaul-drawer] {
+    border-radius: 0;
+    padding-top: 20px;
+    mask: linear-gradient(#000 0 0) bottom / 100% calc(100% - 25px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 26' preserveAspectRatio='none'%3E%3Cpath d='M0 0V6C3 28 75 28 78 6C81 24 139 24 142 6C146 29 230 29 234 6C237 25 301 25 304 6C308 28 396 28 400 6V0Z' transform='matrix(1 0 0 -1 0 26)'/%3E%3C/svg%3E") top / 100% 26px no-repeat;
+  }
+}

@@ -5,6 +5,7 @@ export const SKINS = [
   { id: "original", name: "Original", bar: "#faf8f5" },
   { id: "boutique", name: "Boutique", bar: "#ffe8dc" },
   { id: "groovy", name: "Groovy", bar: "#fbe8d0" },
+  { id: "bloomy", name: "Bloomy", bar: "#fffbb8" },
 ] as const;
 export type Skin = (typeof SKINS)[number]["id"];
 

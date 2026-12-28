@@ -166,7 +166,7 @@ function Ticker() {
   const line = Array.from({ length: Math.ceil(6 / news.length) }, () => news).flat();
   return (
     <div className="ticker mt-5" aria-hidden style={{ ["--run" as string]: `${line.length * 5}s` }}>
-      <div>{[...line, ...line].map((t, i) => <span key={i}><svg width="13" height="13" viewBox="0 0 26 26" fill="currentColor">{[0, 72, 144, 216, 288].map((r) => <circle key={r} cx="13" cy="6.500" r="5.800" transform={`rotate(${r} 13 13)`} />)}<circle cx="13" cy="13" r="3.200" fill="var(--butter)" /></svg>{t}</span>)}</div>
+      <div>{[...line, ...line].map((t, i) => <span key={i}><svg width="13" height="13" viewBox="0 0 26 26" fill="currentColor">{[0, 72, 144, 216, 288].map((r) => <circle key={r} cx="13" cy="6.500" r="5.800" transform={`rotate(${r} 13 13)`} />)}<circle cx="13" cy="13" r="3.200" fill="var(--ticker)" /></svg>{t}</span>)}</div>
     </div>
   );
 }
