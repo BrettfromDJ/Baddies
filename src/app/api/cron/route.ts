@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       if (left.length && (await claim("reminded_on"))) {
         const names = left.map((g) => CORE_LABEL[g].toLowerCase());
         await pushTo([row.user_id], {
-          title: left.length === 4 ? "There's still time today" : `${left.length} left to close day ${n}`,
+          title: left.length === 4 ? "There's still time today" : `${left.length} ${left.length === 1 ? "petal" : "petals"} to go on day ${n}`,
           body: left.length === 1 ? `Just ${names[0]} to go.` : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}.`.replace(/^./, (x) => x.toUpperCase()),
           url: "/?tab=today", tag: "reminder",
         });
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     }
     const nine = minutes(now.time) - 540;
     if (now.weekday === "Sun" && nine >= 0 && nine < 60 && n > 1 && p.recapped_on !== now.day && (await claim("recapped_on"))) {
-      await pushTo([row.user_id], { title: "Your week together is ready", body: `See how ${c.name} did.`, url: "/?recap=1", tag: "recap" });
+      await pushTo([row.user_id], { title: "Your week in review is ready", body: `See how ${c.name} did.`, url: "/?recap=1", tag: "recap" });
     }
   }));
   return Response.json({ checked: people?.length ?? 0 });
