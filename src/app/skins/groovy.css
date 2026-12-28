@@ -23,11 +23,33 @@
   --goal-water: #f9b3e6;
   --goal-workout: #ff6a26;
   --goal-read: #ffb04d;
-  --on-photo: var(--ink);
+  --on-photo: #2a0a00;
   --on-photo-title: var(--ink);
   --petal-1: #ff74bc;
   --petal-2: #ffb04d;
   --petal-3: #f04a00;
+  --d-ink: #431300;
+  --d-main: #f04a00;
+  --d-tint: #ff9a5c;
+  --d-lemon: #fff0dc;
+  --d-yellow: #ffc24a;
+  --d-green: #8f8a12;
+  --d-leaf: #bdb52c;
+  --d-stem: #5f5a08;
+  --d-sky: #f9b3e6;
+  --d-blue: #ff74bc;
+  --d-deep: #e8439b;
+  --d-orange: #ff9a2e;
+  --d-peach: #ffc98a;
+  --d-coral: #d92f4a;
+  --d-clay: #b81f3c;
+  --d-pink: #ff74bc;
+  --d-cream: #fff6ea;
+  --d-page: #ffe6c4;
+  --d-eat: #ffd3ec;
+  --d-water: #fde0f6;
+  --d-workout: #ffd9bd;
+  --d-read: #ffe2b5;
   --chunky: "Gorditas", "Arial Rounded MT Bold", sans-serif;
   --font-sans: "Quicksand Variable", ui-rounded, sans-serif;
   --ticker: var(--pink);
@@ -52,7 +74,6 @@
     &[data-photo="desk"] { --block: var(--amber); }
     &[data-photo="hands"] { --block: var(--pink); }
     &:is([data-photo="water"], [data-photo="workout"], [data-photo="eat"], [data-photo="read"]) { --block: var(--cream); }
-    &:is([data-frame="side"], [data-frame="wide"]) > img { z-index: 0; mask: var(--frame) center / 100% 100% no-repeat; }
     &[data-frame="wide"] { border-radius: 0; }
   }
   & [aria-label="Weekly recap"] {
@@ -92,7 +113,7 @@
   & .goal-tile {
     border-radius: 26px;
     & > [data-photo] { background: none; margin: 8px 8px 0; border-radius: 0; }
-    & > [data-photo] > img { height: calc(100% - 11px); mask: var(--frame) center / 100% 100% no-repeat; }
+    & > [data-photo] > .drawing { height: calc(100% - 11px); mask: var(--frame) center / 100% 100% no-repeat; }
     & > [data-photo] > span { inset-inline: 8px; border-radius: 9px; background: var(--cream); overflow: hidden; }
     &[data-done] > [data-photo] > span { background: none; }
   }

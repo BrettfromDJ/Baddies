@@ -27,7 +27,28 @@
   --petal-2: #e8ec80;
   --petal-3: #f98a4b;
   --mono: "Space Mono", ui-monospace, monospace;
-  --scallop: 11px;
+  --d-ink: #331512;
+  --d-main: #d42a6a;
+  --d-tint: #ff8fbc;
+  --d-lemon: #fff3b8;
+  --d-yellow: #e8ec80;
+  --d-green: #7f9138;
+  --d-leaf: #b4c26e;
+  --d-stem: #5c6b22;
+  --d-sky: #d7b3e4;
+  --d-blue: #a873d0;
+  --d-deep: #8a52b8;
+  --d-orange: #f98a4b;
+  --d-peach: #ffc09a;
+  --d-coral: #ee4b34;
+  --d-clay: #cf3a26;
+  --d-pink: #ff9ec4;
+  --d-cream: #fff8f3;
+  --d-page: #ffe6d8;
+  --d-eat: #ffd0e0;
+  --d-water: #ecd9f3;
+  --d-workout: #ffd4b8;
+  --d-read: #dfe6b9;
   --ticker: var(--butter);
   --ticker-font: 700 11px/1 var(--mono);
   --ticker-case: uppercase;
@@ -44,16 +65,7 @@
     &[data-photo="hands"] { --block: var(--sky); }
     &[data-photo="desk"] { --block: #ffb79f; }
     &:is([data-photo="water"], [data-photo="workout"], [data-photo="eat"], [data-photo="read"]) { --block: var(--cream); }
-    &[data-frame="side"] > img, &[data-frame="wide"] > img {
-      z-index: 0;
-      mask:
-        linear-gradient(#000 0 0) center / calc(100% - 2 * var(--scallop)) calc(100% - 2 * var(--scallop)) no-repeat,
-        radial-gradient(circle closest-side, #000 97%, #0000) left top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) round no-repeat,
-        radial-gradient(circle closest-side, #000 97%, #0000) left bottom / calc(2 * var(--scallop)) calc(2 * var(--scallop)) round no-repeat,
-        radial-gradient(circle closest-side, #000 97%, #0000) left top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) no-repeat round,
-        radial-gradient(circle closest-side, #000 97%, #0000) right top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) no-repeat round;
-    }
-    &[data-frame="wide"] > img { --scallop: 16px; }
+    &[data-frame] > .drawing { filter: drop-shadow(3px 3px 0 var(--ink)); }
   }
   /* The recap is a run of full-screen cards, so no two in a row share a color */
   & [aria-label="Weekly recap"] {

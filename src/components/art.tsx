@@ -17,10 +17,10 @@ export const GOAL_COLOR: Record<CoreGoal, string> = { eat: "var(--goal-eat)", wa
 /** Where the subject sits, so tight crops keep it in frame. */
 const FOCUS: Record<keyof typeof PHOTOS, string> = { desk: "50% 30%", eat: "72% 50%", friends: "50% 80%", hands: "50% 45%", matcha: "50% 62%", read: "82% 55%", water: "76% 50%", workout: "88% 50%" };
 
-/** A photo with words on top; Bloomy draws a picture instead. dim darkens only the part behind the words, so the photo itself stays bright.
+/** A photo with words on top; the other looks draw a picture instead. dim darkens only the part behind the words, so the photo itself stays bright.
  * frame says how a skin with solid blocks sets the photo: left out, small beside the words, or wide below them. */
 export function Photo({ of, dim = 0.6, words = "top", at, frame = "none", top, className = "", children }: { of: keyof typeof PHOTOS; dim?: number; words?: "top" | "bottom" | "all"; at?: string; frame?: "none" | "side" | "wide"; top?: boolean; className?: string; children?: ReactNode }) {
-  const drawn = useSkin((s) => s.skin) === "bloomy";
+  const drawn = useSkin((s) => s.skin) !== "original";
   const shade = (o: number) => `rgb(30 24 21 / ${(dim * o).toFixed(3)})`;
   return (
     <div data-photo={of} data-top={top || undefined} data-frame={dim > 0 ? frame : undefined} className={`relative isolate overflow-hidden bg-cream-2 ${className}`}>

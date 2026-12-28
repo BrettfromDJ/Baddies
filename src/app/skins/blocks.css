@@ -1,21 +1,21 @@
-/* What every look except the original shares: words sit on solid color, and photos get frames of their own.
+/* What every look except the original shares: words sit on solid color, and drawings (components/illustrations.tsx) replace photos.
    Each skin's file adds its colors, type and the shapes of its edges. */
 [data-skin]:not([data-skin="original"]) {
   & [data-photo] {
     background: var(--block);
     & > [data-shade] { display: none; }
-    &[data-frame="none"] > img { display: none; }
-    &[data-frame="side"] > img { inset: 16px 16px auto auto; width: 132px; height: 132px; }
+    & > img { display: none; }
+    & > :is(.drawing, span[aria-hidden]) { max-width: none !important; }
     &[data-frame="side"] > * { max-width: calc(100% - 140px); }
-    &[data-frame="side"] > :is(img, span[aria-hidden]) { max-width: none; }
-    &[data-frame="wide"] > img { inset: 33% 20px auto; width: calc(100% - 40px); height: 37%; object-position: 50% 72% !important; }
+    &[data-frame="side"] > .drawing { inset: 10px 10px auto auto; width: 140px; height: 140px; }
+    &[data-frame="wide"] > .drawing { inset: 31% 20px auto; width: calc(100% - 40px); height: 40%; }
   }
-  @media (max-height: 700px) { & [data-photo][data-frame="wide"] > img { top: 29%; height: 33%; } }
+  @media (max-height: 700px) { & [data-photo][data-frame="wide"] > .drawing { top: 25%; height: 39%; } }
   @media (max-width: 360px) {
-    & [data-photo][data-frame="side"] > img { width: 88px; height: 88px; }
-    & [data-photo][data-frame="side"] > :not(img, span[aria-hidden]) { max-width: calc(100% - 92px); }
+    & [data-photo][data-frame="side"] > .drawing { width: 96px; height: 96px; }
+    & [data-photo][data-frame="side"] > :not(.drawing) { max-width: calc(100% - 92px); }
   }
-  & [aria-label="Weekly recap"] [data-photo][data-frame="wide"] > img { top: 42%; }
+  & [aria-label="Weekly recap"] [data-photo][data-frame="wide"] > .drawing { top: 42%; }
   & .on-shade { background: none; }
   & .recap-go { display: none; }
 

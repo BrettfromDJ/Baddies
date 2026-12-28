@@ -1,4 +1,4 @@
-/* Bloomy: purple and lemon, hand-drawn capitals, drawings in place of photos (components/illustrations.tsx).
+/* Bloomy: purple and lemon, hand-drawn capitals, petals everywhere.
    Scoped to the skin; blocks.css holds what it shares with the others. */
 [data-skin="bloomy"] {
   --paper: #fffbb8;
@@ -29,6 +29,28 @@
   --petal-1: #b06aff;
   --petal-2: #fbea2f;
   --petal-3: #92d450;
+  --d-ink: #2b0a52;
+  --d-main: #7f2fe0;
+  --d-tint: #b06aff;
+  --d-lemon: #fffa70;
+  --d-yellow: #fbea2f;
+  --d-green: #5fae2b;
+  --d-leaf: #92d450;
+  --d-stem: #2f6d14;
+  --d-sky: #8fcbff;
+  --d-blue: #3f8ff0;
+  --d-deep: #2f6fdc;
+  --d-orange: #ffa63d;
+  --d-peach: #ffc677;
+  --d-coral: #ff6f61;
+  --d-clay: #f2574a;
+  --d-pink: #ff9ed2;
+  --d-cream: #fffeee;
+  --d-page: #fff4c2;
+  --d-eat: #ddf3bd;
+  --d-water: #d3eaff;
+  --d-workout: #ffe0b3;
+  --d-read: #e7d6ff;
   --hand: "Shantell Sans Variable", "Marker Felt", sans-serif;
   --ticker: var(--violet);
   --ticker-font: 800 14px/1 var(--hand);
@@ -49,16 +71,10 @@
     &[data-photo="hands"] { --block: var(--butter); --on-photo-title: var(--violet); --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%23ffd91c'%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='25.0' transform='rotate(4 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='24.0' transform='rotate(75 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='21.0' ry='25.0' transform='rotate(148 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='25.0' transform='rotate(219 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='24.0' transform='rotate(291 50 52)'/%3E%3Ccircle cx='50' cy='52' r='18.0'/%3E%3C/g%3E%3C/svg%3E"); }
     &[data-photo="desk"] { --block: var(--green); --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='%2383c93f'%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='25.0' transform='rotate(4 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='24.0' transform='rotate(75 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='21.0' ry='25.0' transform='rotate(148 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='19.0' ry='25.0' transform='rotate(219 50 52)'/%3E%3Cellipse cx='50' cy='28.0' rx='20.0' ry='24.0' transform='rotate(291 50 52)'/%3E%3Ccircle cx='50' cy='52' r='18.0'/%3E%3C/g%3E%3C/svg%3E"); }
     &:is([data-photo="water"], [data-photo="workout"], [data-photo="eat"], [data-photo="read"]) { --block: var(--cream); }
-    & > .drawing { max-width: none !important; }
-    &[data-frame="side"] > .drawing { inset: 10px 10px auto auto; width: 140px; height: 140px; }
     &[data-frame="wide"] { --block: var(--lemon); --on-photo-title: var(--violet); border-radius: 0; }
-    &[data-frame="wide"] > .drawing { inset: 31% 20px auto; width: calc(100% - 40px); height: 40%; }
     &[data-frame="wide"] h1 { font-size: clamp(30px, 9.6vw, 38px); }
   }
-  @media (max-width: 360px) { & [data-photo][data-frame="side"] > .drawing { width: 96px; height: 96px; } }
-  @media (max-height: 700px) { & [data-photo][data-frame="wide"] > .drawing { top: 25%; height: 39%; } }
   & [aria-label="Weekly recap"] {
-    & [data-photo][data-frame="wide"] > .drawing { top: 42%; }
     & h2.display { color: inherit; }
     & [data-photo] { border-radius: 0; }
     & [data-photo="friends"] ~ * h2.display { color: var(--violet); }
