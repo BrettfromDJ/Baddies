@@ -10,6 +10,7 @@ export type Status = "loading" | "signedOut" | "needsProfile" | "needsCircle" | 
 export type Tab = "today" | "circle" | "chat" | "progress";
 
 const CACHE = "baddies-cache-1";
+const PHOTOS = "baddies-photos-1";
 const OUTBOX = "baddies-outbox-1";
 
 let backend: Backend | null = null;
@@ -32,6 +33,8 @@ interface State {
   cheers: Snapshot["cheers"];
   messages: Message[];
   reactions: Reaction[];
+  /** Profile photos, by person. */
+  photos: Record<string, string>;
   today: string;
   /** The day being viewed on the Today screen. */
   day: string;
@@ -51,6 +54,8 @@ interface State {
   send(body: string): Promise<boolean>;
   react(messageId: string, emoji: string): void;
   saveProfile(p: Omit<Profile, "id">): Promise<void>;
+  /** Saves or removes my photo, and returns its address. */
+  setPhoto(jpeg: Blob | null): Promise<string | null>;
   updateCircle(c: CircleDraft): Promise<void>;
   signOut(): Promise<void>;
   clear(): void;
@@ -58,11 +63,13 @@ interface State {
 
 let toastId = 0;
 let flushing = false;
+let photosAt = 0;
+let photosFor = "";
 /** Counts local edits, so a slower reload never overwrites something just tapped. */
 let edits = 0;
 
 const toMap = (list: Entry[]) => Object.fromEntries(list.map((e) => [entryKey(e.user_id, e.day, e.goal), e])) as EntryMap;
-const blank = { me: null, circle: null, members: [], goals: [], entries: {}, cheers: [], messages: [], reactions: [] };
+const blank = { me: null, circle: null, members: [], goals: [], entries: {}, cheers: [], messages: [], reactions: [], photos: {} };
 
 export const useApp = create<State>((set, get) => {
   /** Sends check-offs that haven't reached the server yet, including ones made offline. */
@@ -86,6 +93,21 @@ export const useApp = create<State>((set, get) => {
     }
   }
 
+  /** Photos change rarely, so they load on opening, when someone joins, and every couple of minutes at most. */
+  async function loadPhotos() {
+    const who = get().members.map((m) => m.id).join();
+    if (!who || (who === photosFor && Date.now() - photosAt < 120000)) return;
+    photosAt = Date.now();
+    photosFor = who;
+    const before = edits;
+    try {
+      const photos = await api().photos();
+      if (before !== edits) { photosAt = 0; return; }
+      set({ photos });
+      writeJson(PHOTOS, photos);
+    } catch { photosAt = 0; /* initials show instead */ }
+  }
+
   function apply(s: Snapshot) {
     const pending = readJson<EntryMap>(OUTBOX, {});
     set({ ...s, entries: { ...toMap(s.entries), ...pending }, status: !s.me ? "needsProfile" : !s.circle ? "needsCircle" : "ready" });
@@ -102,7 +124,7 @@ export const useApp = create<State>((set, get) => {
 
     async start() {
       const today = todayStr();
-      set({ today, day: today, readUpTo: readJson("baddies-read", "") });
+      set({ today, day: today, photos: readJson(PHOTOS, {}), readUpTo: readJson("baddies-read", "") });
       try {
         if (!(await api().hasSession())) return set({ status: "signedOut" });
       } catch {
@@ -123,6 +145,7 @@ export const useApp = create<State>((set, get) => {
         if (before !== edits) return;
         writeJson(CACHE, s);
         apply(s);
+        void loadPhotos();
       } catch {
         if (get().status === "loading") set({ status: "failed" });
       }
@@ -195,6 +218,15 @@ export const useApp = create<State>((set, get) => {
       await api().saveProfile(p, !get().me);
       await get().refresh();
     },
+    async setPhoto(jpeg) {
+      const { id, url } = await api().savePhoto(jpeg);
+      const { [id]: _, ...rest } = get().photos;
+      edits++;
+      const photos = url ? { ...rest, [id]: url } : rest;
+      set({ photos });
+      writeJson(PHOTOS, photos);
+      return url;
+    },
     async updateCircle(c) {
       await api().updateCircle(get().circle!.id, c);
       await get().refresh();
@@ -209,8 +241,9 @@ export const useApp = create<State>((set, get) => {
       get().clear();
     },
     clear() {
-      for (const k of [CACHE, OUTBOX, "baddies-read"]) localStorage.removeItem(k);
+      for (const k of [CACHE, OUTBOX, PHOTOS, "baddies-read"]) localStorage.removeItem(k);
       edits++;
+      photosAt = 0;
       set({ ...blank, status: "signedOut", tab: "today", readUpTo: "", day: get().today });
     },
   };

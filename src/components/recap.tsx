@@ -35,7 +35,7 @@ export function Recap({ onClose }: { onClose: () => void }) {
     {
       bg: "var(--pink)", fg: "var(--ink)",
       body: <><h2 className="display hero">Something for everyone</h2>
-        <ul className="scroll-area relative z-20 mt-6 max-h-[60dvh] space-y-[clamp(10px,2dvh,16px)]">{r.awards.map((a) => <li key={a.member.id} className="flex items-center gap-4"><Avatar name={a.member.name} color={a.member.color === "pink" ? "gold" : a.member.color} size={52} /><div className="min-w-0"><p className="text-lg font-semibold leading-snug">{a.title}</p><p className="truncate">{a.member.id === me!.id ? "You" : a.member.name}, {a.detail}</p></div></li>)}</ul></>,
+        <ul className="scroll-area relative z-20 mt-6 max-h-[60dvh] space-y-[clamp(10px,2dvh,16px)]">{r.awards.map((a) => <li key={a.member.id} className="flex items-center gap-4"><Avatar id={a.member.id} name={a.member.name} color={a.member.color === "pink" ? "gold" : a.member.color} size={52} /><div className="min-w-0"><p className="text-lg font-semibold leading-snug">{a.title}</p><p className="truncate">{a.member.id === me!.id ? "You" : a.member.name}, {a.detail}</p></div></li>)}</ul></>,
     },
     {
       bg: "var(--sky)", fg: "var(--ink)",

@@ -46,7 +46,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
             const mine = m.id === me!.id, done = coreDone(entries, m.id, today), run = streak(entries, m.id, today);
             return (
               <li key={m.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
-                <Avatar name={m.name} color={m.color} size={44} />
+                <Avatar id={m.id} name={m.name} color={m.color} size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline gap-2"><span className="truncate font-semibold">{mine ? "You" : m.name}</span>{run > 1 && <span className="shrink-0 text-[13px] text-soft max-[360px]:hidden">{run} days in a row</span>}</p>
                   <span className="mt-1.5 flex max-w-40 gap-1" aria-hidden>{CORE.map((g) => <span key={g} className="h-2 flex-1 rounded-full transition-colors duration-500" style={{ background: entryOf(entries, m.id, today, g)?.done ? GOAL_COLOR[g] : "var(--cream-2)" }} />)}</span>
@@ -77,7 +77,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
             const from = members.find((m) => m.id === x.from_user);
             return (
               <li key={x.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
-                <Avatar name={from?.name ?? "?"} color={from?.color ?? "olive"} size={38} />
+                <Avatar id={from?.id} name={from?.name ?? "?"} color={from?.color ?? "olive"} size={38} />
                 <div className="min-w-0 flex-1"><p><strong className="font-semibold">{nameOf(x.from_user, true)}</strong> cheered <strong className="font-semibold">{nameOf(x.to_user)}</strong> <span className="text-sm text-soft">{timeAgo(x.created_at)}</span></p>{x.note && <p className="mt-0.5 break-words">{x.note}</p>}</div>
                 <span className="grid size-9 shrink-0 place-items-center text-[22px] leading-none">{x.emoji}</span>
               </li>
@@ -103,7 +103,7 @@ function Members({ busy, run }: Pick<ReturnType<typeof useAction>, "busy" | "run
   return (
     <div className="mt-8"><h3 className="mb-1 text-sm font-semibold">{plural(members.length, "person", "people")}</h3>
       {members.filter((m) => m.id !== me!.id).map((m) => (
-        <div key={m.id} className="flex items-center gap-3 border-b border-line py-1.5 last:border-0"><Avatar name={m.name} color={m.color} size={36} /><span className="flex-1 truncate">{m.name}</span>
+        <div key={m.id} className="flex items-center gap-3 border-b border-line py-1.5 last:border-0"><Avatar id={m.id} name={m.name} color={m.color} size={36} /><span className="flex-1 truncate">{m.name}</span>
           <button type="button" disabled={busy} className="min-h-11 px-2 text-sm font-semibold text-danger" onClick={() => {
             if (sure !== m.id) return setSure(m.id);
             void run(async () => { await api().removeMember(m.id); await refresh(); say(`${m.name} was removed`); });

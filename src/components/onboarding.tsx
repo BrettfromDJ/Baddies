@@ -7,7 +7,8 @@ import { isInstalled, isIOS } from "@/lib/device";
 import { api, useApp } from "@/lib/store";
 import { Mark, Photo } from "./art";
 import { CircleForm, InstallSteps } from "./sheets";
-import { Avatar, Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
+import { PhotoPicker } from "./photo";
+import { Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
 
 const INVITE = "baddies-invite";
 export const savedInvite = () => { try { return localStorage.getItem(INVITE) ?? ""; } catch { return ""; } };
@@ -86,7 +87,7 @@ export function NewProfile() {
   return (
     <Screen title="Nice to meet you" text="This is how your circle will see you.">
       <form className="space-y-7" onSubmit={(e) => { e.preventDefault(); void run(() => saveProfile({ name: name.trim(), color, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, reminder_on: true, reminder_time: "19:30" })); }}>
-        <div className="flex justify-center py-1"><Avatar name={name || "?"} color={color} size={112} /></div>
+        <PhotoPicker name={name} color={color} size={112} center />
         <Field label="Your name"><input className={inputClass} value={name} maxLength={30} autoFocus autoComplete="given-name" onChange={(e) => setName(e.target.value)} placeholder="First name" /></Field>
         <div><p className="mb-3 text-sm font-semibold">Pick a color</p><ColorPicker value={color} onChange={setColor} /></div>
         <Button type="submit" disabled={busy || !name.trim()}>Continue</Button>

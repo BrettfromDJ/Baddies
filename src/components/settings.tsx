@@ -5,7 +5,8 @@ import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { pushState, turnOnPush, type PushState } from "@/lib/device";
 import { api, useApp } from "@/lib/store";
 import { InstallSheet } from "./sheets";
-import { Avatar, Button, ColorPicker, cx, Field, inputClass, Sheet, Switch, useAction } from "./ui";
+import { PhotoPicker } from "./photo";
+import { Button, ColorPicker, cx, Field, inputClass, Sheet, Switch, useAction } from "./ui";
 
 export function Settings({ open, onClose }: { open: boolean; onClose: () => void }) {
   return <Sheet open={open} onClose={onClose} title="You"><Body onClose={onClose} /></Sheet>;
@@ -38,7 +39,7 @@ function Body({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4"><Avatar name={p.name || "?"} color={p.color} size={72} /><div className="flex-1"><Field label="Your name"><input className={inputClass} value={p.name} maxLength={30} autoComplete="given-name" onChange={(e) => setP({ ...p, name: e.target.value })} /></Field></div></div>
+      <PhotoPicker name={p.name} color={p.color} size={72}><div className="flex-1"><Field label="Your name"><input className={inputClass} value={p.name} maxLength={30} autoComplete="given-name" onChange={(e) => setP({ ...p, name: e.target.value })} /></Field></div></PhotoPicker>
       <ColorPicker value={p.color} onChange={(color) => setP({ ...p, color })} />
 
       <div className="rounded-3xl bg-cream p-4">

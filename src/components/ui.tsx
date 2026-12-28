@@ -20,17 +20,22 @@ export const COLORS: Record<string, { bg: string; fg: string }> = {
 };
 export const colorOf = (c: string) => COLORS[c] ?? COLORS.olive;
 
-export function Avatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
-  const c = colorOf(color);
+/** Someone’s photo, or their initial on their color. src overrides the saved photo; null means none. */
+export function Avatar({ id, name, color, size = 40, src }: { id?: string; name: string; color: string; size?: number; src?: string | null }) {
+  const saved = useApp((s) => (id ? s.photos[id] : undefined));
+  const [broken, setBroken] = useState("");
+  const c = colorOf(color), photo = src === undefined ? saved : src;
   return (
-    <span className="grid shrink-0 place-items-center rounded-full font-semibold leading-none" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.44 }} aria-hidden>
+    <span className="relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold leading-none" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.44 }} aria-hidden>
       {[...name.trim()][0]?.toUpperCase()}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {photo && photo !== broken && <img src={photo} alt="" draggable={false} onError={() => setBroken(photo)} className="absolute inset-0 size-full object-cover" />}
     </span>
   );
 }
 
 /** An avatar with a progress ring in four segments, one per shared goal. */
-export function RingAvatar({ name, color, done, size = 64 }: { name: string; color: string; done: number; size?: number }) {
+export function RingAvatar({ id, name, color, done, size = 64 }: { id?: string; name: string; color: string; done: number; size?: number }) {
   const r = size / 2 - 2, len = 2 * Math.PI * r, seg = len / 4;
   return (
     <span className="relative grid place-items-center" style={{ width: size, height: size }}>
@@ -41,7 +46,7 @@ export function RingAvatar({ name, color, done, size = 64 }: { name: string; col
             style={{ transition: "stroke 400ms" }} />
         ))}
       </svg>
-      <Avatar name={name} color={color} size={size - 13} />
+      <Avatar id={id} name={name} color={color} size={size - 13} />
       {done === 4 && (
         <span className="absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-pink text-ink ring-2 ring-white"><Check size={12} strokeWidth={3.500} /></span>
       )}

@@ -5,6 +5,7 @@ import type { Backend, Entry, Snapshot } from "./types";
 /** Sample people and history, so every screen can be tried before a database exists. Saved on the device only. */
 const KEY = "baddies-demo-3";
 const ME = "me";
+const PHOTO = "baddies-demo-photo";
 
 function seed(): Snapshot {
   const today = todayStr();
@@ -93,6 +94,13 @@ export function demoBackend(): Backend {
       d.me = { id: ME, ...p };
       d.members = d.members.map((m) => (m.id === ME ? { ...m, name: p.name, color: p.color } : m));
     }),
+    photos: async () => { const p = localStorage.getItem(PHOTO); return p ? { [ME]: p } : {} as Record<string, string>; },
+    savePhoto: async (jpeg) => {
+      if (!jpeg) { localStorage.removeItem(PHOTO); return { id: ME, url: null }; }
+      const url = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = no; r.readAsDataURL(jpeg); });
+      localStorage.setItem(PHOTO, url);
+      return { id: ME, url };
+    },
     peekCircle: async () => "The Sunday Table",
     createCircle: async (c) => change((d) => {
       d.circle = { id: "demo", invite_code: "DEMO2345", ...c };

@@ -96,6 +96,10 @@ export interface Backend {
   deleteAccount(): Promise<void>;
   load(): Promise<Snapshot>;
   saveProfile(p: Omit<Profile, "id">, isNew: boolean): Promise<void>;
+  /** Profile photos for the circle, by person. */
+  photos(): Promise<Record<string, string>>;
+  /** Saves a cropped JPEG as this person's photo, or removes it. */
+  savePhoto(jpeg: Blob | null): Promise<{ id: string; url: string | null }>;
   peekCircle(code: string): Promise<string | null>;
   createCircle(c: CircleDraft): Promise<void>;
   joinCircle(code: string): Promise<void>;

@@ -37,7 +37,7 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
   return (
     <>
       <div className="flex flex-col items-center text-center">
-        <RingAvatar name={m.name} color={m.color} done={done} size={92} />
+        <RingAvatar id={m.id} name={m.name} color={m.color} done={done} size={92} />
         <h2 className="display title mt-3" aria-hidden>{m.name}</h2>
         <p className="mt-1 text-soft">{done === 4 ? "Closed the day" : `${done} of 4 today`}{run > 0 && `, ${run}-day streak`}</p>
       </div>

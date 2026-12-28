@@ -29,7 +29,7 @@ export function WelcomeToCircle({ onClose }: { onClose: () => void }) {
         <div role="group" aria-label="Who to cheer" className="mt-4 grid grid-cols-4 gap-1">
           {others.map((m) => (
             <button key={m.id} type="button" aria-pressed={m.id === person.id} onClick={() => setTo(m.id)} className={cx("press flex min-w-0 flex-col items-center gap-1.5 rounded-[20px] px-1 py-2.5 transition-colors", m.id === person.id && "bg-pink-2")}>
-              <RingAvatar name={m.name} color={m.color} done={coreDone(entries, m.id, today)} size={60} />
+              <RingAvatar id={m.id} name={m.name} color={m.color} done={coreDone(entries, m.id, today)} size={60} />
               <span className={cx("w-full truncate text-center text-sm", m.id === person.id && "font-semibold")}>{m.name}</span>
             </button>
           ))}

@@ -90,6 +90,18 @@ export function supabaseBackend(): Backend {
       const id = await uid();
       await run(isNew ? db.from("profiles").insert({ id, ...p }) : db.from("profiles").update(p).eq("id", id));
     },
+    async photos() {
+      const token = (await db.auth.getSession()).data.session?.access_token;
+      const res = await fetch("/api/photo", { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error(`photos ${res.status}`);
+      return (await res.json()) as Record<string, string>;
+    },
+    async savePhoto(jpeg) {
+      const token = (await db.auth.getSession()).data.session?.access_token;
+      const res = await fetch("/api/photo", { method: jpeg ? "PUT" : "DELETE", headers: { Authorization: `Bearer ${token}`, ...(jpeg && { "Content-Type": "image/jpeg" }) }, body: jpeg });
+      if (!res.ok) throw new Error(`photo ${res.status}`);
+      return jpeg ? ((await res.json()) as { id: string; url: string }) : { id: await uid(), url: null };
+    },
     async peekCircle(code) {
       const { data, error } = await db.rpc("peek_circle", { p_code: code });
       if (error) throw new Error(error.message);

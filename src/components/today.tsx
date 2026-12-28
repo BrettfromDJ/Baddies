@@ -53,7 +53,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
             <h1 className="display hero min-w-0 pt-0.5 text-butter">
               {n < 1 ? `Starts ${formatDay(c.start_date, { weekday: "long" })}` : over && day === today ? "You made it" : `Day ${n}${c.length_days ? ` of ${c.length_days}` : ""}`}
             </h1>
-            <button type="button" onClick={openSettings} aria-label="Your profile and settings" className="press shrink-0 rounded-full ring-2 ring-white"><Avatar name={me!.name} color={me!.color} size={44} /></button>
+            <button type="button" onClick={openSettings} aria-label="Your profile and settings" className="press shrink-0 rounded-full ring-2 ring-white"><Avatar id={me!.id} name={me!.name} color={me!.color} size={44} /></button>
           </header>
         </Photo>
       </div>
@@ -81,7 +81,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
       <div className="no-bar mt-6 flex gap-3 overflow-x-auto px-4 pb-1">
         {members.map((m) => (
           <button key={m.id} type="button" onClick={() => (m.id === mine ? openSettings() : setMember(m))} className="press flex w-[68px] shrink-0 flex-col items-center gap-1.5">
-            <RingAvatar name={m.name} color={m.color} done={coreDone(entries, m.id, today)} size={68} />
+            <RingAvatar id={m.id} name={m.name} color={m.color} done={coreDone(entries, m.id, today)} size={68} />
             <span className="w-full truncate text-center text-[13px] font-medium">{m.id === mine ? "You" : m.name}</span>
             <span className="sr-only">{coreDone(entries, m.id, today)} of 4 done today</span>
           </button>
