@@ -40,10 +40,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
       </div>
 
       <section className="relative mx-5 -mt-24 rounded-[24px] bg-white p-5 shadow-[0_8px_30px_rgb(70_50_40/0.14)]" aria-label="Today together">
-        <div className="flex items-end justify-between gap-3">
-          <p className="display text-[56px] tabular-nums">{total}<span className="text-soft/60"> of {members.length * 4}</span></p>
-          <p className="script pb-1 text-[34px]">together</p>
-        </div>
+        <p className="display text-[56px] tabular-nums">{total}<span className="text-soft/60"> of {members.length * 4}</span></p>
         <p className="mt-1.5 text-sm text-soft">goals done today across {members.length === 1 ? "your circle" : `the ${members.length} of you`}</p>
         <div className="mt-4 space-y-2" aria-hidden>
           {CORE.map((g) => (
@@ -80,7 +77,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
       <button type="button" onClick={openRecap} className="press mx-3 mt-6 block w-[calc(100%-24px)] text-left text-white">
         <Photo of="friends" dim={0.42} words="bottom" at="50% 88%" className="flex h-44 items-end justify-between gap-3 rounded-[28px] p-5">
           <Stars at={[[82, 14, 24, "var(--butter-2)", 12], [70, 24, 13, "#fff", -10]]} />
-          <span className="on-photo relative"><span className="display block text-[34px] text-butter">{hasLastWeek ? "Last week," : "Your week"}</span><span className="script block text-[42px]">{hasLastWeek ? "together" : "so far"}</span><span className="mt-1 block text-sm font-semibold">Highlights for everyone in the circle</span></span>
+          <span className="on-photo relative"><span className="display block text-[34px] text-butter">{hasLastWeek ? "Last week" : "Your week"}</span><span className="display block text-[34px]"> {hasLastWeek ? "in review" : "so far"}</span><span className="mt-2 block text-sm font-semibold">Highlights for everyone in the circle</span></span>
           <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink"><ChevronRight size={20} /></span>
         </Photo>
       </button>
@@ -92,10 +89,10 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
           {cheers.slice(0, 20).map((x) => {
             const from = members.find((m) => m.id === x.from_user);
             return (
-              <li key={x.id} className="flex gap-3 rounded-[22px] bg-white p-4 shadow-[inset_0_0_0_1px_var(--line)]">
+              <li key={x.id} className="flex items-center gap-3 rounded-[22px] bg-white p-4 shadow-[inset_0_0_0_1px_var(--line)]">
                 <Avatar name={from?.name ?? "?"} color={from?.color ?? "olive"} size={38} />
                 <div className="min-w-0 flex-1"><p><strong className="font-semibold">{nameOf(x.from_user, true)}</strong> cheered <strong className="font-semibold">{nameOf(x.to_user)}</strong> <span className="text-sm text-soft">{timeAgo(x.created_at)}</span></p>{x.note && <p className="mt-0.5 break-words">{x.note}</p>}</div>
-                <span className="text-[26px] leading-none">{x.emoji}</span>
+                <span className="grid size-9 shrink-0 place-items-center text-[26px] leading-none">{x.emoji}</span>
               </li>
             );
           })}

@@ -25,7 +25,7 @@ export function Recap({ onClose }: { onClose: () => void }) {
   const slides: { photo?: keyof typeof PHOTOS; bg: string; fg: string; body: ReactNode }[] = [
     {
       photo: "friends", bg: "", fg: "#fff",
-      body: <><h2><span className="display block text-[clamp(60px,20vw,84px)] text-butter">Your week</span><span className="script block text-[64px]">{week === lastWeek ? "together" : "so far"}</span></h2><p className="mb-[44dvh] mt-4 text-lg font-semibold">{c.name}, {range}</p></>,
+      body: <><h2><span className="display block text-[clamp(60px,20vw,84px)] text-butter">Your week</span> <span className="display block text-[clamp(44px,14vw,60px)]">{week === lastWeek ? "together" : "so far"}</span></h2><p className="mb-[44dvh] mt-4 text-lg font-semibold">{c.name}, {range}</p></>,
     },
     {
       photo: "matcha", bg: "", fg: "var(--butter)",

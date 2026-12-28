@@ -43,8 +43,8 @@ export function Welcome({ invite }: { invite: string }) {
       <Photo of="friends" dim={0.24} at="50% 100%" className="flex h-full flex-col justify-between text-white [margin-top:calc(env(safe-area-inset-top)*-1)]">
         <Stars at={[[80, 9, 30, "var(--butter-2)", 12], [68, 15, 15, "#fff", -10], [6, 45, 20, "var(--pink)", -12], [88, 47, 13, "#fff", 9]]} />
         <div className="on-photo relative px-6 pt-[calc(env(safe-area-inset-top)+36px)]">
-          <h1>{circle ? <><span className="script block text-[56px]">come join</span><span className="display block break-words text-[clamp(48px,15vw,68px)] text-butter">{circle}</span></>
-            : <><span className="display block text-[clamp(68px,21.5vw,96px)] text-butter">Good days,</span><span className="script mt-1 block text-[clamp(48px,15vw,66px)]"> kept together</span></>}</h1>
+          <h1>{circle ? <><span className="display block text-[clamp(48px,15vw,68px)]">come join</span><span className="display block break-words text-[clamp(48px,15vw,68px)] text-butter">{circle}</span></>
+            : <><span className="display block text-[clamp(68px,21.5vw,96px)] text-butter">Good days,</span><span className="display mt-1 block text-[clamp(44px,13.5vw,60px)]"> kept together</span></>}</h1>
         </div>
         <div className="relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
           <p className="on-photo mb-5 text-[17px] font-semibold">{circle ? "You've been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>

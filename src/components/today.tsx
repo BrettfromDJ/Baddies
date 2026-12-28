@@ -55,7 +55,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
             <h1 className="on-photo min-w-0">
               {n < 1 ? <span className="display block text-[clamp(44px,13.5vw,58px)] text-butter">Starts {formatDay(c.start_date, { weekday: "long" })}</span>
                 : over && day === today ? <span className="display block text-[clamp(50px,16vw,68px)] text-butter">You made it</span>
-                : <><span className="display block text-[clamp(68px,22vw,92px)] text-butter tabular-nums">Day {n}</span>{c.length_days && <span className="script mt-1.5 block pl-1 text-[44px]"> of {c.length_days} days</span>}</>}
+                : <><span className="display block text-[clamp(68px,22vw,92px)] text-butter tabular-nums">Day {n}</span>{c.length_days && <span className="display mt-1 block text-[34px]"> of {c.length_days} days</span>}</>}
             </h1>
             <button type="button" onClick={openSettings} aria-label="Your profile and settings" className="press shrink-0 rounded-full ring-[3px] ring-white"><Avatar name={me!.name} color={me!.color} size={44} /></button>
           </header>

@@ -38,7 +38,6 @@
   --color-blue: var(--blue);
   --color-danger: var(--danger);
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-script: "Pinyon Script", "Snell Roundhand", cursive;
 }
 
 @layer base {
@@ -74,14 +73,6 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
-}
-@utility script {
-  font-family: var(--font-script);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
-  text-transform: lowercase;
-  -webkit-text-stroke: 0.7px currentColor;
 }
 @utility on-photo {
   text-shadow: 0 1px 14px rgb(45 30 20 / 0.45), 0 1px 2px rgb(45 30 20 / 0.25);

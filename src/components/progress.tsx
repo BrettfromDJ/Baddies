@@ -26,7 +26,7 @@ export function Progress() {
       <div className="px-3 pt-2">
         <Photo of="desk" dim={0.44} className="h-[clamp(300px,45dvh,370px)] rounded-[28px] p-5 text-white">
           <Stars at={[[70, 34, 20, "var(--butter-2)", 12], [78, 26, 12, "#fff", -8]]} />
-          <h1 className="on-photo relative"><span className="script block text-[40px]">your</span><span className="display -mt-1 block text-[clamp(44px,14vw,58px)] text-butter">progress</span></h1>
+          <h1 className="on-photo relative"><span className="display block text-[clamp(44px,14vw,58px)]">your</span><span className="display block text-[clamp(44px,14vw,58px)] text-butter">progress</span></h1>
           <div className="on-photo relative mt-5 flex gap-8">
             <p><span className="display block text-[56px] tabular-nums">{run}</span><span className="mt-1 block text-sm font-semibold">{run === 1 ? "day" : "days"} in a row</span></p>
             <p><span className="display block text-[56px] tabular-nums">{s.closed}</span><span className="mt-1 block text-sm font-semibold">of {s.days} days closed</span></p>

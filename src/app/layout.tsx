@@ -1,5 +1,4 @@
 import "@fontsource-variable/hanken-grotesk";
-import "@fontsource/pinyon-script";
 import type { Metadata, Viewport } from "next";
 import { APP_NAME, TAGLINE } from "@/lib/config";
 import "./globals.css";
