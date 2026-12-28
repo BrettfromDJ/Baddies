@@ -19,7 +19,7 @@ export const GOAL_COLOR: Record<CoreGoal, string> = { eat: "var(--goal-eat)", wa
 const FOCUS: Record<keyof typeof PHOTOS, string> = { desk: "50% 30%", eat: "72% 50%", friends: "50% 80%", hands: "50% 45%", matcha: "50% 62%", read: "82% 55%", water: "76% 50%", workout: "88% 50%" };
 
 /** The rendered charm that stands in for each photo in the Charm look. */
-const PICTURE: Record<keyof typeof PHOTOS, keyof typeof CHARMS> = { eat: "strawberry", water: "drop", workout: "dumbbell", read: "book", hands: "bracelet", friends: "bracelet", desk: "flower", matcha: "podium" };
+const PICTURE: Record<keyof typeof PHOTOS, keyof typeof CHARMS> = { eat: "strawberry", water: "drop", workout: "dumbbell", read: "book", hands: "heart", friends: "star", desk: "flower", matcha: "podium" };
 
 /** A photo with words on top; the other looks draw a picture instead. dim darkens only the part behind the words, so the photo itself stays bright.
  * frame says how a skin with solid blocks sets the photo: left out, small beside the words, or wide below them. */

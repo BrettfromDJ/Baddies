@@ -13,7 +13,7 @@ import { Petals } from "../art";
 import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "../sheets";
 import { pop, useCard, useToday } from "../today";
 import { Avatar, cx, RingAvatar } from "../ui";
-import { Asterisk, Big, Charm, DayFlower, Drape, GOAL_CHARM, GoalCharm, Strip } from "./kit";
+import { Asterisk, Big, Charm, type CHARMS, DayFlower, Drape, GOAL_CHARM, GoalCharm, Strip } from "./kit";
 
 /** For each goal’s charm, in percent of the width: where it hangs, how long its cord is, and how far the picture tucks up over the end of it. */
 const HANG = [[13, 7, 2.300], [37.5, 9, 1.900], [62.500, 9, 6.500], [87, 7, 3.800]];
@@ -81,7 +81,7 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
       </section>
 
       {finished && (
-        <Feature charm="podium" title={`${plural(c.length_days ?? 0, "day")} done`} text={`Finished ${formatDay(lastDay(c)!, { month: "long", day: "numeric" })}. Look back, or start a new round from the Circle tab.`} action="Look back" onClick={openRecap} />
+        <Feature charm="star" title={`${plural(c.length_days ?? 0, "day")} done`} text={`Finished ${formatDay(lastDay(c)!, { month: "long", day: "numeric" })}. Look back, or start a new round from the Circle tab.`} action="Look back" onClick={openRecap} />
       )}
 
       <section className="px-4 pt-9" aria-label="Shared goals">
@@ -145,13 +145,12 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
   );
 }
 
-/** A wide card on the glow with a picture under the words. */
-export function Feature({ charm, title, text, action, onClick }: { charm: "podium" | "bracelet"; title: string; text: string; action: string; onClick: () => void }) {
+/** A wide card on the glow: words and a button on the left, a charm on the right. */
+export function Feature({ charm, title, text, action, onClick }: { charm: keyof typeof CHARMS; title: string; text: string; action: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="glow press relative mx-4 mt-9 block w-[calc(100%-32px)] overflow-hidden rounded-[16px] text-left">
-      <span className="block px-5 pt-5"><span className="display title block !text-ink">{title}</span><span className="mt-1 block font-medium">{text}</span></span>
-      <Charm of={charm} className={charm === "podium" ? "-mb-1 mt-1 w-full" : "mx-auto my-1 w-[88%]"} />
-      <span className={cx("pill", charm === "podium" ? "absolute bottom-4 right-4" : "mb-5 ml-5")}>{action}</span>
+    <button type="button" onClick={onClick} className="glow press mx-4 mt-9 flex w-[calc(100%-32px)] items-center gap-2 rounded-[16px] py-5 pl-5 pr-3 text-left">
+      <span className="min-w-0 flex-1"><span className="display title block !text-ink">{title}</span><span className="mb-4 mt-1 block font-medium">{text}</span><span className="pill">{action}</span></span>
+      <Charm of={charm} className="w-[38%] shrink-0" />
     </button>
   );
 }

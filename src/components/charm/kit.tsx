@@ -21,7 +21,6 @@ import spacers from "@/charms/spacers.webp";
 import star from "@/charms/star.webp";
 import strawberry from "@/charms/strawberry.webp";
 import strawberryPearl from "@/charms/strawberry-pearl.webp";
-import { CORE } from "@/lib/goals";
 import type { CoreGoal } from "@/lib/types";
 
 /** Everything here was modeled and rendered in Blender. The scripts are in /blender. */
@@ -74,8 +73,6 @@ type Bead = { letter: string } | { spacer: Spacer };
 
 /** The beads for a word. Letters outside A to Z go on a blank bead, so every name can be spelled. */
 const spell = (word: string): Bead[] => [...new Intl.Segmenter().segment(word.normalize("NFC"))].map(({ segment: c }) => (c === " " ? { spacer: "heart" } : { letter: c === "’" ? "'" : c.toLocaleUpperCase() }));
-/** Splits a name into short lines, keeping whole words. */
-export const lines = (name: string) => name.trim().split(/\s+/).reduce<string[]>((l, w) => (l.length && l[l.length - 1].length + w.length < 8 ? [...l.slice(0, -1), `${l[l.length - 1]} ${w}`] : [...l, w]), []);
 const width = (b: Bead) => ("letter" in b ? 0.92 : WIDTH[b.spacer]);
 
 /** One bead. Its size comes from --b, the width of a letter bead. */
@@ -91,8 +88,8 @@ function BeadImage({ bead, style }: { bead: Bead; style?: CSSProperties }) {
 
 const SIDE: Spacer[] = ["pearl", "pink", "lilac", "flower", "sky", "pink", "pearl", "yellow", "lilac", "heart", "sky", "pink", "pearl", "lilac", "yellow", "flower"];
 
-/** A word on a friendship bracelet that drapes from one edge to the other. Units are percent of the container’s width. */
-export function Drape({ word, sag = 9, size = 11.5, shift = 0, children }: { word: string; sag?: number; size?: number; shift?: number; children?: (y: (x: number) => number) => ReactNode }) {
+/** The one friendship bracelet: a word on beads that drapes from one edge to the other. Units are percent of the container’s width. */
+export function Drape({ word, sag = 9, size = 11.5, children }: { word: string; sag?: number; size?: number; children?: (y: (x: number) => number) => ReactNode }) {
   const mid = spell(word), units = mid.reduce((n, m) => n + width(m), 0), b = Math.min(size, 74 / Math.max(1, units)), s = Math.min(size, 10);
   const y = (x: number) => sag * (1 - ((x - 50) / 50) ** 2) + s / 2;
   const at: { bead: Bead; x: number; b: number }[] = [];
@@ -101,7 +98,7 @@ export function Drape({ word, sag = 9, size = 11.5, shift = 0, children }: { wor
   for (const bead of mid) { at.push({ bead, x: x + (width(bead) / 2) * b, b }); x += width(bead) * b; }
   for (const side of [-1, 1]) {
     let edge = side < 0 ? from : x;
-    for (let i = shift; edge > -6 && edge < 106; i++) {
+    for (let i = 0; edge > -6 && edge < 106; i++) {
       const spacer = SIDE[i % SIDE.length], w = WIDTH[spacer] * s;
       at.push({ bead: { spacer }, x: edge + (side * w) / 2, b: s });
       edge += side * w;
@@ -112,20 +109,6 @@ export function Drape({ word, sag = 9, size = 11.5, shift = 0, children }: { wor
       <svg viewBox={`0 0 100 ${sag + s + 1}`} className="absolute inset-0 size-full overflow-visible"><path d={`M-2 ${y(-2)} Q50 ${sag * 2 + s / 2 + 0.7} 102 ${y(102)}`} fill="none" stroke="#fff" strokeWidth="0.700" /></svg>
       {children?.(y)}
       {at.map(({ bead, x, b }, i) => <BeadImage key={i} bead={bead} style={{ ["--b" as string]: `${b}cqw`, position: "absolute", left: `${x}cqw`, top: `${y(x)}cqw`, transform: `translate(-50%, -50%) rotate(${(Math.atan((-2 * sag * (x - 50)) / 2500) * 180) / Math.PI}deg)` }} />)}
-    </span>
-  );
-}
-
-/** A straight strand: a name, then the day’s four charms on the same cord. */
-export function Strand({ word, goals }: { word: string; goals?: (g: CoreGoal) => boolean }) {
-  const beads: Bead[] = [{ spacer: "pink" }, { spacer: "lilac" }, ...spell(word), { spacer: "sky" }, { spacer: "yellow" }];
-  const units = beads.reduce((n, b) => n + width(b), 0) + (goals ? 4 * 1.12 : 0);
-  return (
-    <span aria-hidden className="block [container-type:inline-size]">
-      <span className="strand" style={{ ["--b" as string]: `min(40px, ${(100 / units).toFixed(3)}cqw)` }}>
-        {beads.map((b, i) => <BeadImage key={i} bead={b} style={{ marginInline: `calc(var(--b) * ${(width(b) - 1) / 2})` }} />)}
-        {goals && CORE.map((g) => <GoalCharm key={g} goal={g} done={goals(g)} className="w-[calc(var(--b)*1.12)] shrink-0" />)}
-      </span>
     </span>
   );
 }
