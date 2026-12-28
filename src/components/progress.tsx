@@ -6,7 +6,7 @@ import { addMonths, formatDay, monthGrid } from "@/lib/dates";
 import { CORE, CORE_LABEL, coreDone } from "@/lib/goals";
 import { firstDayFor, isOver, lastDay, rangeStats, streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
-import { GOAL_COLOR, Photo, Stars } from "./art";
+import { GOAL_COLOR, Photo } from "./art";
 import { cx } from "./ui";
 
 export function Progress() {
@@ -24,8 +24,7 @@ export function Progress() {
   return (
     <div className="scroll-area h-full pb-8">
       <div className="px-4 pt-2">
-        <Photo of="desk" dim={0.44} words="all" className="flex flex-col gap-6 rounded-[28px] p-5 pb-[60px] text-white">
-          <Stars at={[[87, 40, 22, "var(--butter-2)", 12], [81, 52, 12, "#fff", -8]]} />
+        <Photo of="desk" dim={0.6} className="flex flex-col gap-6 rounded-[24px] p-5 pb-[60px] text-white">
           <h1 className="display hero relative text-butter">Your progress</h1>
           <div className="relative flex gap-10">
             <p><span className="display stat block">{run}</span><span className="mt-1 block text-sm font-semibold">{run === 1 ? "day" : "days"} in a row</span></p>
@@ -33,7 +32,7 @@ export function Progress() {
           </div>
         </Photo>
       </div>
-      <section className="relative mx-6 -mt-10 rounded-[24px] bg-white p-4 shadow-[0_8px_30px_rgb(70_50_40/0.14)]" aria-label="Calendar">
+      <section className="relative mx-6 -mt-10 rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]" aria-label="Calendar">
         <div className="flex items-center justify-between">
           <button type="button" aria-label="Earlier month" disabled={!canBack} onClick={() => setMonth(addMonths(month, -1))} className={arrow}><ChevronLeft size={18} /></button>
           <h2 className="display text-xl">{formatDay(`${month}-01`, { month: "long", year: "numeric" })}</h2>
@@ -46,9 +45,9 @@ export function Progress() {
             const k = coreDone(entries, me!.id, d), off = d < from || d > today;
             return (
               <button key={i} type="button" disabled={off} onClick={() => { setDay(d); setTab("today"); }} aria-label={`${formatDay(d, { month: "long", day: "numeric" })}${off ? "" : `, ${k} of 4 done`}`}
-                className={cx("press relative grid aspect-square place-items-center overflow-hidden rounded-full disabled:!opacity-100", !off && "bg-cream", d === today && "ring-2 ring-ink ring-offset-2")}>
-                {!off && k > 0 && <span className="absolute inset-x-0 bottom-0" style={{ height: `${k * 25}%`, background: k === 4 ? "var(--pink)" : "var(--pink-2)" }} />}
-                <span className={cx("relative text-[13px] tabular-nums", off ? "text-soft/60" : "font-bold")}>{Number(d.slice(8))}</span>
+                className={cx("press relative grid aspect-square place-items-center overflow-hidden rounded-full disabled:!opacity-100", !off && "bg-cream", d === today && "ring-[1.5px] ring-ink ring-offset-2")}>
+                {!off && k > 0 && <span className="absolute inset-0" style={{ background: k === 4 ? "var(--pink)" : "var(--pink-2)" }} />}
+                <span className={cx("relative text-[13px] tabular-nums", off ? "text-soft/60" : "font-medium")}>{Number(d.slice(8))}</span>
               </button>
             );
           })}
@@ -62,13 +61,13 @@ export function Progress() {
           <div key={g} className="flex items-center gap-3.5 border-b border-line py-3.5 last:border-0">
             <Photo of={g} dim={0} className="size-13 shrink-0 rounded-[14px]" />
             <div className="flex-1">
-              <p className="flex justify-between"><span className="font-bold">{CORE_LABEL[g]}</span><span className="text-sm text-soft tabular-nums">{s.goals[g]} of {s.days} days</span></p>
-              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-cream-2"><div className="h-full rounded-full" style={{ width: `${s.days ? (s.goals[g] / s.days) * 100 : 0}%`, background: GOAL_COLOR[g] }} /></div>
+              <p className="flex justify-between"><span className="font-semibold">{CORE_LABEL[g]}</span><span className="text-sm text-soft tabular-nums">{s.goals[g]} of {s.days} days</span></p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-cream-2"><div className="h-full rounded-full" style={{ width: `${s.days ? (s.goals[g] / s.days) * 100 : 0}%`, background: GOAL_COLOR[g] }} /></div>
             </div>
           </div>
         ))}
       </section>
-      <p className="mx-4 mt-5 rounded-[24px] bg-butter p-4">Your best streak is <strong className="font-bold">{s.best} {s.best === 1 ? "day" : "days"}</strong>. A missed day restarts the streak, but every closed day still counts.</p>
+      <p className="mx-4 mt-4 text-soft">Your best streak is <strong className="font-semibold text-ink">{s.best} {s.best === 1 ? "day" : "days"}</strong>. A missed day restarts the streak, but every closed day still counts.</p>
     </div>
   );
 }

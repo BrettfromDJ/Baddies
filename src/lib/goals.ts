@@ -19,10 +19,10 @@ export interface GoalCard {
 export function coreCards(c: Circle): GoalCard[] {
   const one = { target: 1, step: 1, unit: "" };
   return [
-    { key: "eat", core: "eat", title: c.eat_goal, hint: "Nourish yourself today", ...one },
+    { key: "eat", core: "eat", title: c.eat_goal, hint: "", ...one },
     { key: "water", core: "water", title: `Drink ${c.water_oz} oz of water`, hint: "", target: c.water_oz, step: WATER_STEP, unit: "oz" },
-    { key: "workout", core: "workout", title: `${c.workout_min}-minute workout`, hint: "Any movement counts", ...one },
-    { key: "read", core: "read", title: `Read ${c.read_pages} pages`, hint: "A few quiet minutes", ...one },
+    { key: "workout", core: "workout", title: `${c.workout_min}-minute workout`, hint: "", ...one },
+    { key: "read", core: "read", title: `Read ${c.read_pages} pages`, hint: "", ...one },
   ];
 }
 

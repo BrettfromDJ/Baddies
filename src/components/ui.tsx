@@ -23,7 +23,7 @@ export const colorOf = (c: string) => COLORS[c] ?? COLORS.olive;
 export function Avatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
   const c = colorOf(color);
   return (
-    <span className="grid shrink-0 place-items-center rounded-full font-bold leading-none" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.44 }} aria-hidden>
+    <span className="grid shrink-0 place-items-center rounded-full font-semibold leading-none" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.44 }} aria-hidden>
       {[...name.trim()][0]?.toUpperCase()}
     </span>
   );
@@ -51,8 +51,8 @@ export function RingAvatar({ name, color, done, size = 64 }: { name: string; col
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "dark" | "pink" | "cream" | "outline" | "white"; small?: boolean };
 export function Button({ kind = "dark", small, className, ...p }: BtnProps) {
-  const kinds = { dark: "bg-ink text-butter", pink: "bg-pink text-ink", cream: "bg-cream text-ink", outline: "border border-ink/25 text-ink", white: "bg-white text-ink" };
-  return <button type="button" {...p} className={cx("press inline-flex items-center justify-center gap-2 rounded-full font-bold disabled:!opacity-100 disabled:!bg-cream-2 disabled:!text-soft", small ? "h-11 px-5 text-sm" : "h-13 w-full px-6 text-base", kinds[kind], className)} />;
+  const kinds = { dark: "bg-ink text-white", pink: "bg-pink text-ink", cream: "bg-cream text-ink", outline: "border border-ink/25 text-ink", white: "bg-white text-ink" };
+  return <button type="button" {...p} className={cx("press inline-flex items-center justify-center gap-2 rounded-full font-semibold disabled:!opacity-100 disabled:!bg-cream-2 disabled:!text-soft", small ? "h-11 px-5 text-sm" : "h-13 w-full px-6 text-base", kinds[kind], className)} />;
 }
 
 /** Runs an action, showing its failure as a toast. busy guards against double taps. */
@@ -108,7 +108,7 @@ export function Choice<T extends string | number | null>({ options, value, onCha
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button key={String(o.value)} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("press h-11 rounded-full px-4 text-sm font-bold", value === o.value ? "bg-ink text-butter" : "bg-cream")}>{o.label}</button>
+          className={cx("press h-11 rounded-full px-4 text-sm font-semibold", value === o.value ? "bg-ink text-white" : "bg-cream")}>{o.label}</button>
       ))}
     </div>
   );

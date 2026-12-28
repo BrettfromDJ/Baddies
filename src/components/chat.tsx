@@ -70,7 +70,7 @@ export function Chat({ active }: { active: boolean }) {
                 <div className={cx("flex max-w-[78%] flex-col", mine ? "items-end" : "items-start")}>
                   {first && !mine && <span className="mb-1 ml-1 text-[13px] font-semibold">{who?.name ?? "Former member"}</span>}
                   {open && (
-                    <div className="mb-1.5 flex gap-0.5 rounded-full bg-white p-1 shadow-[0_4px_24px_rgb(0_0_0/0.16)]">
+                    <div className="mb-1.5 flex gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_12px_rgb(40_30_25/0.12)]">
                       {REACTIONS.map((e) => <button key={e} type="button" aria-label={`React ${e}`} onClick={() => { react(m.id, e); setPicked(""); }} className={cx("press grid size-10 place-items-center rounded-full text-xl", rs.some((r) => r.user_id === me!.id && r.emoji === e) && "bg-cream-2")}>{e}</button>)}
                     </div>
                   )}
@@ -90,7 +90,7 @@ export function Chat({ active }: { active: boolean }) {
           onChange={(e) => { setText(e.target.value); e.target.style.height = "0"; e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`; }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
           className="h-11 min-h-11 flex-1 resize-none rounded-[24px] bg-white px-4 py-2.5 leading-6 shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-soft/70" />
-        <button type="submit" aria-label="Send" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} className="press grid size-11 shrink-0 place-items-center rounded-full bg-ink text-butter"><ArrowUp size={20} /></button>
+        <button type="submit" aria-label="Send" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} className="press grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white"><ArrowUp size={20} /></button>
       </form>
     </div>
   );

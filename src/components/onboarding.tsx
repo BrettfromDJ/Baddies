@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { isInstalled, isIOS } from "@/lib/device";
 import { api, useApp } from "@/lib/store";
-import { Mark, Photo, Stars } from "./art";
+import { Mark, Photo } from "./art";
 import { CircleForm, InstallSteps } from "./sheets";
 import { Avatar, Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
 
@@ -41,13 +41,12 @@ export function Welcome({ invite }: { invite: string }) {
 
   if (step === "hello")
     return (
-      <Photo of="friends" dim={0.46} at="50% 100%" className="flex h-full flex-col justify-between text-white [margin-top:calc(env(safe-area-inset-top)*-1)]">
-        <Stars at={[[84, 37, 28, "var(--butter-2)", 12], [6, 45, 20, "var(--pink)", -12], [88, 47, 13, "#fff", 9]]} />
+      <Photo of="friends" dim={0.56} at="50% 100%" className="flex h-full flex-col justify-between text-white [margin-top:calc(env(safe-area-inset-top)*-1)]">
         <div className="relative px-5 pt-[calc(env(safe-area-inset-top)+36px)]">
-          <h1 className="display break-words text-butter text-[clamp(40px,13vw,52px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
+          <h1 className="display break-words text-butter text-[clamp(36px,11.4vw,46px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
         </div>
         <div className="relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
-          <p className="mb-5 text-[17px] font-semibold">{circle ? "You’ve been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
+          <p className="mb-5 text-[17px] font-medium">{circle ? "You’ve been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
           <Button kind="white" onClick={() => setStep(isIOS() && !isInstalled() ? "install" : "email")}>{circle ? "Accept invite" : "Get started"}</Button>
         </div>
       </Photo>
@@ -57,7 +56,7 @@ export function Welcome({ invite }: { invite: string }) {
     return (
       <Screen title="First, add it to your home screen" text="It opens like any other app, and it’s how cheers and reminders reach your phone. You’ll sign in there." back={() => setStep("hello")}>
         <InstallSteps ios />
-        {invite && <p className="mt-5 text-center text-sm text-soft">Your invite comes with you. If you’re ever asked, the code is <strong className="whitespace-nowrap font-bold tracking-wide text-ink">{invite}</strong>.</p>}
+        {invite && <p className="mt-5 text-center text-sm text-soft">Your invite comes with you. If you’re ever asked, the code is <strong className="whitespace-nowrap font-semibold tracking-wide text-ink">{invite}</strong>.</p>}
         <button type="button" className="mx-auto mt-3 block p-3 text-sm font-semibold text-soft" onClick={() => setStep("email")}>Sign in here instead</button>
       </Screen>
     );
@@ -74,7 +73,7 @@ export function Welcome({ invite }: { invite: string }) {
     <Screen title="Check your email" text={<>We sent a code to <strong className="break-words font-semibold text-ink">{email}</strong>.{IS_DEMO && " This is a demo, so any 6 digits will work."}</>} back={() => { setStep("email"); setCode(""); }}>
       <input className={cx(inputClass, "display h-18 text-center !text-[38px] tracking-[0.2em]")} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} aria-label="6-digit code" placeholder="000000" disabled={busy} value={code}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); setCode(v); if (v.length === 6) void verify(v); }} />
-      <button type="button" disabled={busy} className="mx-auto mt-3 block p-3 font-bold text-blue" onClick={() => void sendCode().then((ok) => ok && say("New code sent"))}>Send a new code</button>
+      <button type="button" disabled={busy} className="mx-auto mt-3 block p-3 font-semibold" onClick={() => void sendCode().then((ok) => ok && say("New code sent"))}>Send a new code</button>
     </Screen>
   );
 }
@@ -122,8 +121,8 @@ export function FindCircle({ invite, onJoined }: { invite: string; onJoined: () 
   return (
     <Screen title="Find your people" text="A circle shares four daily goals: eating, water, a workout and reading.">
       <div className="space-y-3">
-        <button type="button" onClick={() => setStep("join")} className="press block w-full text-left text-white"><Photo of="hands" dim={0.5} words="bottom" className="flex h-48 flex-col justify-end rounded-[28px] p-5"><span className="display title block text-butter">I have an invite</span><span className="mt-1 block text-sm font-semibold">Join a circle with a code</span></Photo></button>
-        <button type="button" onClick={() => setStep("create")} className="press block w-full text-left text-white"><Photo of="desk" dim={0.5} words="bottom" className="flex h-48 flex-col justify-end rounded-[28px] p-5"><span className="display title block text-butter">Start a new circle</span><span className="mt-1 block text-sm font-semibold">Set the goals, then invite everyone</span></Photo></button>
+        <button type="button" onClick={() => setStep("join")} className="press block w-full text-left text-white"><Photo of="hands" dim={0.62} words="bottom" className="flex h-44 flex-col justify-end rounded-[24px] p-5"><span className="display title block text-butter">I have an invite</span><span className="mt-1 block text-sm font-semibold">Join a circle with a code</span></Photo></button>
+        <button type="button" onClick={() => setStep("create")} className="press block w-full text-left text-white"><Photo of="desk" dim={0.62} words="bottom" className="flex h-44 flex-col justify-end rounded-[24px] p-5"><span className="display title block text-butter">Start a new circle</span><span className="mt-1 block text-sm font-semibold">Set the goals, then invite everyone</span></Photo></button>
       </div>
       <button type="button" className="mx-auto mt-6 block p-3 text-sm font-semibold text-soft" onClick={() => void run(signOut)}>Sign out</button>
     </Screen>

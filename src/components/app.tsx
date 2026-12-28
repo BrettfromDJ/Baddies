@@ -149,7 +149,7 @@ function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings
           const on = tab === id;
           return (
             <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => { if (on) document.querySelector("main .scroll-area:not([hidden] *)")?.scrollTo({ top: id === "chat" ? 1e9 : 0, behavior: "smooth" }); setTab(id); }}
-              className={cx("press flex flex-col items-center gap-0.5 py-1 text-xs", on ? "font-bold text-ink" : "font-medium text-soft")}>
+              className={cx("press flex flex-col items-center gap-0.5 py-1 text-xs", on ? "font-semibold text-ink" : "font-medium text-soft")}>
               <span className={cx("relative grid h-8 w-14 place-items-center rounded-full transition-colors", on && "bg-pink")}><Icon size={22} strokeWidth={on ? 2.4 : 1.8} />{id === "chat" && unread && !on && <span className="absolute right-3 top-0.5 size-3 rounded-full bg-danger ring-2 ring-white"><span className="sr-only">New messages</span></span>}</span>
               {label}
             </button>
@@ -170,7 +170,7 @@ function Toast() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-5 z-[70] flex justify-center" style={{ top: "calc(env(safe-area-inset-top) + 12px)" }}>
       <AnimatePresence>
-        {toast && <motion.p key={toast.id} initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.45 }} className="absolute max-w-[420px] rounded-full bg-ink px-5 py-3 text-center text-sm font-bold text-butter shadow-lg">{toast.text}</motion.p>}
+        {toast && <motion.p key={toast.id} initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.45 }} className="absolute max-w-[420px] rounded-full bg-ink px-5 py-3 text-center text-sm font-semibold text-white shadow-lg">{toast.text}</motion.p>}
       </AnimatePresence>
     </div>
   );

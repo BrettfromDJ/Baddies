@@ -9,7 +9,7 @@ import { coreCards, coreDone, entryOf, personalCard, type GoalCard } from "@/lib
 import { dayNumber, firstDayFor, isOver, lastDay } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { Goal, Member } from "@/lib/types";
-import { GOAL_COLOR, Mark, Petals, Photo, Star, Stars } from "./art";
+import { GOAL_COLOR, Mark, Petals, Photo } from "./art";
 import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "./sheets";
 import { Avatar, cx, RingAvatar } from "./ui";
 
@@ -48,19 +48,18 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
   return (
     <div className="scroll-area h-full pb-8">
       <div className="px-4 pt-2">
-        <Photo of="matcha" dim={0.52} at="50% 56%" className="min-h-[212px] rounded-[28px] p-5 pb-[108px] text-white">
-          <Stars at={[[86, 39, 22, "var(--butter-2)", 12], [80, 49, 12, "#fff", -10], [7, 42, 16, "var(--pink)", 10]]} />
+        <Photo of="matcha" dim={0.62} at="50% 58%" className="min-h-[236px] rounded-[24px] p-5 pb-[108px] text-white">
           <header className="relative flex items-start justify-between gap-3">
             <h1 className="display hero min-w-0 pt-0.5 text-butter">
               {n < 1 ? `Starts ${formatDay(c.start_date, { weekday: "long" })}` : over && day === today ? "You made it" : `Day ${n}${c.length_days ? ` of ${c.length_days}` : ""}`}
             </h1>
-            <button type="button" onClick={openSettings} aria-label="Your profile and settings" className="press shrink-0 rounded-full ring-[3px] ring-white"><Avatar name={me!.name} color={me!.color} size={44} /></button>
+            <button type="button" onClick={openSettings} aria-label="Your profile and settings" className="press shrink-0 rounded-full ring-2 ring-white"><Avatar name={me!.name} color={me!.color} size={44} /></button>
           </header>
         </Photo>
       </div>
 
-      <div className="relative mx-6 -mt-[88px] rounded-[24px] bg-white px-3 pb-3.5 pt-3 shadow-[0_8px_30px_rgb(70_50_40/0.14)]">
-        <p className="mb-2 flex min-h-6 items-center justify-between px-1 text-sm"><span className="font-bold">{formatDay(day, { weekday: "long", month: "long", day: "numeric" })}</span>{day !== today && <button type="button" className="-my-2 py-2 font-bold text-blue" onClick={() => setDay(today)}>Back to today</button>}</p>
+      <div className="relative mx-6 -mt-[88px] rounded-[24px] bg-white px-3 pb-3.5 pt-3 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]">
+        <p className="mb-2 flex min-h-6 items-center justify-between px-1 text-sm"><span className="font-semibold">{formatDay(day, { weekday: "long", month: "long", day: "numeric" })}</span>{day !== today && <button type="button" className="-my-2 py-2 font-semibold underline decoration-ink/30 underline-offset-4" onClick={() => setDay(today)}>Back to today</button>}</p>
         <div className="grid grid-cols-7 gap-1" role="group" aria-label="This week">
           {weekOf(day).map((d) => {
             const k = coreDone(entries, mine, d);
@@ -68,10 +67,10 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
             return (
               <button key={d} type="button" disabled={off} onClick={() => setDay(d)} aria-pressed={d === day}
                 aria-label={`${formatDay(d, { weekday: "long", month: "long", day: "numeric" })}${off ? "" : `, ${k} of 4 done`}`} className="press flex flex-col items-center gap-1 disabled:!opacity-100">
-                <span className={cx("text-xs", d === today ? "font-bold text-ink" : "text-soft")}>{formatDay(d, { weekday: "narrow" })}</span>
-                <span className={cx("relative grid aspect-square w-full max-w-11 place-items-center overflow-hidden rounded-full", !off && "bg-cream", d === day && "ring-2 ring-ink ring-offset-2")}>
+                <span className={cx("text-xs", d === today ? "font-semibold text-ink" : "text-soft")}>{formatDay(d, { weekday: "narrow" })}</span>
+                <span className={cx("relative grid aspect-square w-full max-w-11 place-items-center overflow-hidden rounded-full", !off && "bg-cream", d === day && "ring-[1.5px] ring-ink ring-offset-2")}>
                   {!off && <span className="absolute inset-x-0 bottom-0 bg-pink transition-[height] duration-500" style={{ height: `${k * 25}%` }} />}
-                  <span className={cx("relative text-[15px] tabular-nums", off ? "text-soft/60" : "font-bold text-ink")}>{Number(d.slice(8))}</span>
+                  <span className={cx("relative text-[15px] tabular-nums", off ? "text-soft/60" : "font-medium text-ink")}>{Number(d.slice(8))}</span>
                 </span>
               </button>
             );
@@ -96,43 +95,43 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
       {over && day === today && (
         <button type="button" onClick={openRecap} className="press mx-4 mt-6 flex w-[calc(100%-32px)] items-center gap-4 rounded-[24px] bg-pink p-5 text-left">
           <Mark size={52} />
-          <span className="flex-1"><span className="display title block">{plural(c.length_days ?? 0, "day")}, together</span><span className="mt-1 block text-sm">Finished {formatDay(lastDay(c)!, { month: "long", day: "numeric" })}. Look back, or start a new round from the Circle tab.</span></span>
+          <span className="flex-1"><span className="display title block">{plural(c.length_days ?? 0, "day")} done</span><span className="mt-1 block text-sm">Finished {formatDay(lastDay(c)!, { month: "long", day: "numeric" })}. Look back, or start a new round from the Circle tab.</span></span>
         </button>
       )}
 
       <section className="px-4 pt-8" aria-label="Shared goals">
         <AnimatePresence mode="popLayout" initial={false}>
           {done === 4 ? (
-            <motion.div key="closed" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", bounce: 0.25, duration: 0.6 }} className="mb-3 flex items-center gap-4 rounded-[24px] bg-pink p-5">
-              <Mark size={54} />
-              <div className="flex-1">
-                <h2 className="display title">{n >= 1 ? `Day ${n} is closed` : "All done"}</h2>
-                <p className="mt-1 text-sm">{day !== today ? "All four goals, done." : closedToday.length ? `${closedToday.map((m) => m.name).join(" and ")} finished too.` : "You’re the first one today."}</p>
-              </div>
-              {members.length > 1 && <button type="button" onClick={() => setTab("circle")} aria-label="Cheer on your circle" className="press grid size-11 place-items-center rounded-full bg-white"><ChevronRight size={20} /></button>}
-            </motion.div>
+            <motion.button key="closed" type="button" onClick={() => setTab("circle")} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.5 }} className="mb-3 flex w-full items-center gap-3.5 rounded-[24px] bg-pink p-4 text-left">
+              <Mark size={44} />
+              <span className="min-w-0 flex-1">
+                <span role="heading" aria-level={2} className="display title block">{n >= 1 ? `Day ${n} is closed` : "All done"}</span>
+                <span className="mt-0.5 block text-sm">{day !== today ? "All four goals, done." : members.length < 2 ? "All four goals, done." : closedToday.length === members.length - 1 ? "Everyone finished today." : closedToday.length ? `${closedToday.map((m) => m.name).join(" and ")} finished too. Cheer the rest on.` : "You’re first today. Cheer the others on."}</span>
+              </span>
+              <ChevronRight size={20} className="shrink-0" />
+            </motion.button>
           ) : (
             <motion.div key="open" exit={{ opacity: 0 }} className="mb-3">
               <h2 className="display title">{done === 0 ? "Four to close the day" : `${4 - done} left to close the day`}</h2>
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="grid grid-cols-2 gap-3">{coreCards(c).map((card, i) => <Tile key={card.key} card={card} tilt={[-1.6, 1.4, 1.2, -1.5][i]} openCount={() => setCount(card)} />)}</div>
+        <div className="grid grid-cols-2 gap-3">{coreCards(c).map((card) => <Tile key={card.key} card={card} openCount={() => setCount(card)} />)}</div>
       </section>
 
       <section className="px-4 pt-8" aria-label="Your own goals">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="display title">Just for you</h2>
-          {personal.length > 0 && <button type="button" onClick={() => setEdit({ open: true, goal: null })} className="press flex h-11 items-center gap-1 rounded-full bg-ink px-4 text-sm font-bold text-butter"><Plus size={16} />Add</button>}
+          {personal.length > 0 && <button type="button" onClick={() => setEdit({ open: true, goal: null })} className="press -mr-2 flex h-11 items-center gap-1 px-2 font-semibold"><Plus size={17} />Add</button>}
         </div>
         {personal.length ? (
-          <div className="divide-y divide-ink/8 rounded-[24px] bg-butter px-2 py-1.5">
+          <div className="divide-y divide-line rounded-[24px] bg-white px-2 shadow-[inset_0_0_0_1px_var(--line)]">
             {personal.map((card) => <Note key={card.key} card={card} openCount={() => setCount(card)} onEdit={() => setEdit({ open: true, goal: card.goal! })} />)}
           </div>
         ) : (
-          <button type="button" onClick={() => setEdit({ open: true, goal: null })} className="press flex w-full items-center gap-4 rounded-[24px] bg-butter p-4 text-left">
-            <span className="grid size-12 place-items-center rounded-full bg-white"><Plus size={22} /></span>
-            <span><span className="block font-bold">Add a goal of your own</span><span className="text-sm text-soft">Private unless you decide to share it</span></span>
+          <button type="button" onClick={() => setEdit({ open: true, goal: null })} className="press flex w-full items-center gap-4 rounded-[24px] bg-white p-4 text-left shadow-[inset_0_0_0_1px_var(--line)]">
+            <span className="grid size-11 place-items-center rounded-full bg-cream"><Plus size={22} /></span>
+            <span><span className="block font-semibold">Add a goal of your own</span><span className="text-sm text-soft">Private unless you decide to share it</span></span>
           </button>
         )}
       </section>
@@ -140,7 +139,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
       {showInstall && (
         <div className="mx-4 mt-8 flex items-center gap-3 rounded-[24px] bg-white py-3 pl-4 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)]">
           <Smartphone size={22} className="shrink-0" />
-          <button type="button" onClick={() => setInstall(true)} className="flex-1 text-left"><span className="block font-semibold">Add to your home screen</span><span className="text-sm text-soft">Opens like an app, with reminders</span></button>
+          <button type="button" onClick={() => setInstall(true)} className="min-h-11 flex-1 text-left"><span className="block font-semibold">Add to your home screen</span><span className="text-sm text-soft">Opens like an app, with reminders</span></button>
           <button type="button" aria-label="Hide" onClick={() => { localStorage.setItem("baddies-install-hidden", "1"); setShowInstall(false); }} className="press grid size-11 shrink-0 place-items-center"><X size={18} /></button>
         </div>
       )}
@@ -167,32 +166,33 @@ function useCard(card: GoalCard) {
   };
 }
 
-const pop = { initial: { scale: 0, rotate: -40 }, animate: { scale: 1, rotate: 0 }, transition: { type: "spring", bounce: 0.5, duration: 0.5 } } as const;
+const pop = { initial: { scale: 0.4, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: "spring", bounce: 0.3, duration: 0.4 } } as const;
 
-/** A shared goal, as a photo. Finishing it turns the photo into a little print with a sticker on it. */
-function Tile({ card, tilt, openCount }: { card: GoalCard; tilt: number; openCount: () => void }) {
+/** A shared goal. The words sit under the photo, so the photo stays bright, and the action always sits in the same corner. */
+function Tile({ card, openCount }: { card: GoalCard; openCount: () => void }) {
   const { value, done, counts, hint, toggle, add } = useCard(card);
-  const main = counts ? openCount : toggle;
+  const main = counts ? openCount : toggle, color = GOAL_COLOR[card.core!];
   return (
-    <motion.div initial={false} animate={{ rotate: done ? tilt : 0, padding: done ? 7 : 0 }} transition={{ type: "spring", bounce: 0.35, duration: 0.55 }}
-      className={cx("aspect-[4/5] rounded-[24px] bg-white transition-shadow duration-300", done && "shadow-[0_6px_22px_rgb(70_50_40/0.18)]")}>
-      <Photo of={card.core!} dim={done ? 0.52 : 0.56} className="h-full rounded-[inherit] text-white">
-        <button type="button" onClick={main} aria-pressed={counts ? undefined : done} className="absolute inset-0 flex flex-col p-4 text-left">
-          <span className={"display -mb-1 line-clamp-4 break-words pb-1 text-xl text-butter"}>{card.title}</span>
-          <span className="mt-2 text-[13px] font-semibold leading-snug tabular-nums">{hint}</span>
+    <div className="flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[inset_0_0_0_1px_var(--line)]">
+      <Photo of={card.core!} dim={0} className="aspect-[4/3]">
+        <button type="button" tabIndex={-1} aria-hidden onClick={main} className="absolute inset-0" />
+        {counts && <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-white/70"><span className="block h-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / card.target) * 100)}%`, background: color }} /></span>}
+      </Photo>
+      <div className="flex flex-1 items-center gap-1 pl-3.5 pr-2">
+        <button type="button" onClick={main} aria-pressed={counts ? undefined : done} className="flex min-w-0 flex-1 flex-col justify-center self-stretch py-3 text-left">
+          <span className="line-clamp-3 break-words font-semibold leading-snug">{card.title}</span>
+          <span className="mt-0.5 text-sm tabular-nums text-soft">{hint || "Not yet"}</span>
         </button>
-        {counts && !done && <span aria-hidden className="absolute inset-x-4 bottom-[68px] h-1.5 overflow-hidden rounded-full bg-white/40"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / card.target) * 100)}%`, background: GOAL_COLOR[card.core!] }} /></span>}
         {counts && !done ? (
-          <button type="button" onClick={add} className="press absolute bottom-3 left-3 flex h-11 items-center gap-1 rounded-full bg-white pl-3 pr-4 text-sm font-bold text-ink"><Plus size={16} />{card.step} {card.unit}</button>
+          <button type="button" onClick={add} aria-label={`Add ${card.step} ${card.unit}`} className="press grid size-11 shrink-0 place-items-center rounded-full bg-cream text-sm font-semibold">+{card.step}</button>
         ) : (
-          <button type="button" onClick={main} aria-label={done ? `${card.title}: done. Tap to change` : `Mark done: ${card.title}`} className="press absolute bottom-2.5 right-2.5 grid size-12 place-items-center">
-            {done ? <motion.span {...pop} className="grid size-11 place-items-center rounded-full text-ink ring-[3px] ring-white" style={{ background: GOAL_COLOR[card.core!] }}><Check size={22} strokeWidth={3.2} /></motion.span>
-              : <span className="size-9 rounded-full border-[2.5px] border-white bg-ink/25" />}
+          <button type="button" onClick={main} aria-label={done ? `${card.title}: done. Tap to change` : `Mark done: ${card.title}`} className="press grid size-11 shrink-0 place-items-center">
+            {done ? <motion.span {...pop} className="grid size-9 place-items-center rounded-full" style={{ background: color }}><Check size={18} strokeWidth={2.8} /></motion.span>
+              : <span className="size-9 rounded-full border-[1.5px] border-ink/30" />}
           </button>
         )}
-        {done && <span aria-hidden className="pointer-events-none absolute bottom-4 left-4 flex items-end gap-1"><Star size={20} color={GOAL_COLOR[card.core!]} tilt={-10} /><Star size={12} tilt={12} /></span>}
-      </Photo>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -203,13 +203,13 @@ function Note({ card, openCount, onEdit }: { card: GoalCard; openCount: () => vo
   return (
     <div className="flex items-center gap-1 py-1.5">
       <button type="button" onClick={main} aria-label={done ? `${card.title}: done. Tap to change` : `Mark done: ${card.title}`} className="press grid size-11 shrink-0 place-items-center">
-        <span className={cx("grid size-7 place-items-center rounded-full", done ? "bg-ink text-butter" : "border-2 border-ink/45")}>{done && <motion.span {...pop}><Check size={16} strokeWidth={3.4} /></motion.span>}</span>
+        <span className={cx("grid size-7 place-items-center rounded-full", done ? "bg-pink text-ink" : "border-[1.5px] border-ink/35")}>{done && <motion.span {...pop}><Check size={16} strokeWidth={3.4} /></motion.span>}</span>
       </button>
       <button type="button" onClick={main} aria-pressed={counts ? undefined : done} className="min-w-0 flex-1 py-1.5 text-left">
-        <span className={cx("line-clamp-2 block text-[16px] font-bold leading-snug", done && "opacity-55")}>{card.title} <span aria-hidden>{card.emoji}</span></span>
+        <span className={cx("line-clamp-2 block text-[16px] font-semibold leading-snug", done && "text-soft")}><span aria-hidden>{card.emoji}</span> {card.title}</span>
         <span className="block text-sm tabular-nums text-soft">{hint}</span>
       </button>
-      {counts && !done && <button type="button" onClick={add} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-white pl-3 pr-3.5 text-sm font-bold"><Plus size={15} />{card.step} {card.unit}</button>}
+      {counts && !done && <button type="button" onClick={add} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-cream pl-3 pr-3.5 text-sm font-semibold"><Plus size={15} />{card.step} {card.unit}</button>}
       <button type="button" onClick={onEdit} aria-label={`Edit ${card.title}`} className="press grid size-11 shrink-0 place-items-center text-soft"><Pencil size={15} /></button>
     </div>
   );

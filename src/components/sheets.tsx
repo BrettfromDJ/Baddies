@@ -45,7 +45,7 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
         {CORE.map((g) => {
           const ok = entryOf(entries, m.id, today, g)?.done;
           return (
-            <li key={g} className={cx("relative text-center text-[13px]", ok ? "font-bold" : "font-medium text-soft")}>
+            <li key={g} className={cx("relative text-center text-[13px]", ok ? "font-semibold" : "font-medium text-soft")}>
               <Photo of={g} dim={0} className={cx("aspect-square w-full rounded-[18px]", !ok && "opacity-45 grayscale")} />
               {ok && <span className="absolute -right-1 -top-1.5 grid size-7 place-items-center rounded-full ring-2 ring-paper" style={{ background: GOAL_COLOR[g] }}><Check size={14} strokeWidth={3.4} /></span>}
               <span className="mt-1.5 block">{CORE_LABEL[g]}</span>
@@ -80,17 +80,17 @@ export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: 
     <Sheet open={card !== null} onClose={onClose} title={shown.core === "water" ? "Water" : shown.title}>
       {(() => {
         const text = <>
-          <p className="display text-[72px] !leading-none tabular-nums" aria-live="polite">{value}</p>
-          <p className="font-bold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
-          <span aria-hidden className="mt-4 block h-3 overflow-hidden rounded-full bg-white/50"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
+          <p className="display text-[64px] !leading-none tabular-nums" aria-live="polite">{value}</p>
+          <p className="font-semibold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
+          <span aria-hidden className="mt-4 block h-2 overflow-hidden rounded-full bg-white/40"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
         </>;
-        return shown.core ? <Photo of={shown.core} dim={0.5} words="bottom" className="flex h-64 flex-col justify-end rounded-[24px] p-5 text-white">{text}</Photo>
+        return shown.core ? <Photo of={shown.core} dim={0.64} words="bottom" className="flex h-60 flex-col justify-end rounded-[24px] p-5 text-white">{text}</Photo>
           : <div className="flex h-64 flex-col justify-end rounded-[24px] bg-butter p-5"><span className="mb-auto text-5xl">{shown.emoji}</span>{text}</div>;
       })()}
       <div className="mt-4 flex gap-2">
         <button type="button" aria-label={`Take away ${shown.step}`} disabled={value === 0} onClick={() => setValue(shown, value - shown.step)} className="press grid h-13 flex-1 place-items-center rounded-full bg-cream-2"><Minus size={20} /></button>
         <>
-          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 min-w-0 flex-1 rounded-full bg-ink font-bold text-butter">+{n}</button>)}
+          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 min-w-0 flex-1 rounded-full bg-ink font-semibold text-white">+{n}</button>)}
         </>
       </div>
       <button type="button" className="mx-auto mt-2 block p-3 text-sm font-semibold text-soft" onClick={() => setValue(shown, 0)}>Start over</button>
@@ -137,7 +137,7 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
         <Switch label="Share with my circle" on={g.shared} onChange={(shared) => put({ shared })} />
       </div>
       <Button type="submit" disabled={!g.title.trim()}>{goal ? "Save" : "Add goal"}</Button>
-      {goal && <button type="button" className="mx-auto !mt-2 block p-3 text-sm font-bold text-danger" onClick={() => { void saveGoal({ ...goal, archived: true }); onClose(); }}>Remove this goal</button>}
+      {goal && <button type="button" className="mx-auto !mt-2 block p-3 text-sm font-semibold text-danger" onClick={() => { void saveGoal({ ...goal, archived: true }); onClose(); }}>Remove this goal</button>}
     </form>
   );
 }
@@ -173,7 +173,7 @@ export function InstallSteps({ ios }: { ios: boolean }) {
     : [{ icon: <span className="text-xl leading-none">⋮</span>, text: "Open your browser’s menu", more: "" }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home screen or Install", more: "" }];
   return (
     <ol className="space-y-2">
-      {steps.map((s) => <li key={s.text} className="flex items-center gap-4 rounded-[20px] bg-cream p-3 pr-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white">{s.icon}</span><span><span className="block font-bold">{s.text}</span>{s.more && <span className="block text-sm text-soft">{s.more}</span>}</span></li>)}
+      {steps.map((s) => <li key={s.text} className="flex items-center gap-4 rounded-[20px] bg-cream p-3 pr-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white">{s.icon}</span><span><span className="block font-semibold">{s.text}</span>{s.more && <span className="block text-sm text-soft">{s.more}</span>}</span></li>)}
     </ol>
   );
 }

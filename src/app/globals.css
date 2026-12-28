@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f8f5f1;
-  --cream: #f1ece6;
+  --paper: #faf8f5;
+  --cream: #f2eeea;
   --cream-2: #e6dfd7;
   --ink: #2a2421;
   --soft: #70665f;
-  --line: #e9e3dc;
+  --line: #e9e4de;
   --pink: #f7b3cf;
   --pink-2: #fde3ec;
   --butter: #fdf8bd;
@@ -64,19 +64,19 @@
 
 /* Headings: one weight, and one size and one color per heading. Three sizes: hero (photos), title, and text-xl for small cards. */
 @utility display {
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.1;
 }
 @utility hero {
-  font-size: clamp(30px, 10vw, 40px);
+  font-size: clamp(28px, 9vw, 36px);
 }
 @utility title {
-  font-size: 25px;
+  font-size: 22px;
 }
 /* Big standalone numbers. */
 @utility stat {
-  font-size: 48px;
+  font-size: 40px;
   line-height: 1;
 }
 @utility press {

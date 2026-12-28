@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { coreDone } from "@/lib/goals";
 import { useApp } from "@/lib/store";
-import { Photo, Stars } from "./art";
+import { Photo } from "./art";
 import { Button, Choice, cx, RingAvatar } from "./ui";
 
 const NOTES = ["So happy to be here!", "We’ve got this", "Cheering for you"];
@@ -21,8 +21,7 @@ export function WelcomeToCircle({ onClose }: { onClose: () => void }) {
   return createPortal(
     <motion.div role="dialog" aria-modal aria-label={`Welcome to ${circle!.name}`} className="fixed inset-0 z-50 mx-auto flex max-w-[480px] flex-col bg-paper pt-[env(safe-area-inset-top)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ y: "100%" }} transition={{ type: "spring", bounce: 0, duration: 0.5 }}>
       <div className="scroll-area flex-1 px-4 pb-6 pt-2">
-        <Photo of="hands" dim={0.54} className="min-h-[clamp(150px,26dvh,210px)] rounded-[28px] p-5 text-white">
-          <Stars at={[[84, 66, 26, "var(--butter-2)", 12], [76, 80, 14, "#fff", -10], [7, 78, 18, "var(--pink)", -12]]} />
+        <Photo of="hands" dim={0.62} className="min-h-[clamp(150px,26dvh,210px)] rounded-[24px] p-5 text-white">
           <h1 className="display hero relative break-words text-butter">Welcome to {circle!.name}</h1>
         </Photo>
         <h2 className="display title mt-7">Meet your circle</h2>
@@ -31,7 +30,7 @@ export function WelcomeToCircle({ onClose }: { onClose: () => void }) {
           {others.map((m) => (
             <button key={m.id} type="button" aria-pressed={m.id === person.id} onClick={() => setTo(m.id)} className={cx("press flex min-w-0 flex-col items-center gap-1.5 rounded-[20px] px-1 py-2.5 transition-colors", m.id === person.id && "bg-pink-2")}>
               <RingAvatar name={m.name} color={m.color} done={coreDone(entries, m.id, today)} size={60} />
-              <span className={cx("w-full truncate text-center text-sm", m.id === person.id && "font-bold")}>{m.name}</span>
+              <span className={cx("w-full truncate text-center text-sm", m.id === person.id && "font-semibold")}>{m.name}</span>
             </button>
           ))}
         </div>
