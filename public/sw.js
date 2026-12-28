@@ -30,7 +30,7 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("push", (e) => {
   const d = e.data?.json() ?? {};
-  e.waitUntil(self.registration.showNotification(d.title || "Baddies", {
+  e.waitUntil(self.registration.showNotification(d.title || "Bloom Society", {
     body: d.body, tag: d.tag, renotify: Boolean(d.tag), icon: "/icon-192.png", badge: "/badge.png", data: { url: d.url || "/" },
   }));
 });

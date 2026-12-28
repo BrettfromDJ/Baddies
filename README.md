@@ -1,4 +1,4 @@
-# Baddies
+# Bloom Society
 
 A small circle of people keeping four shared daily goals (eating, water, workout, reading) plus their own, and cheering each other on. It's a website that installs to a phone's home screen.
 
