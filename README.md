@@ -1,0 +1,31 @@
+# Posy
+
+A small circle of people keeping four shared daily goals (eating, water, workout, reading) plus their own, and cheering each other on. It's a website that installs to a phone's home screen.
+
+Posy is a placeholder name. It's set in `src/lib/config.ts` (and the fallback title in `public/sw.js`).
+
+**Stack:** Next.js on Vercel, Supabase (sign-in, database, live updates), Tailwind, web push.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+With no environment variables it runs as a **demo** with sample people, saved only on that device.
+
+## Going live
+
+1. Create a Supabase project and run `supabase/migrations/`.
+2. Auth > Emails: set up an email sender (SMTP). Supabase's built-in one only reaches the project's own team. Put `{{ .Token }}` in both the **Magic Link** and **Confirm signup** templates, and set the code length to 6.
+3. Fill in the variables from `.env.example` in Vercel, then redeploy.
+4. Fill in and run `supabase/schedule.sql` for reminders.
+
+## How it works
+
+- A day is **closed** when all four shared goals are done. A missed day resets the streak, never the progress.
+- A person is in one circle at a time. Personal goals are private unless shared.
+- Privacy rules live in the database. `npm run test:db` checks them on a throwaway local Postgres; `npm test` covers dates, streaks and recaps.
+- Check-offs save on the phone first and sync when online (`src/lib/store.ts`).

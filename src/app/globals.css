@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f6f3ec;
+  --cream-2: #ece7dc;
+  --ink: #1f1a1d;
+  --soft: #6b6469;
+  --line: #ebe7df;
+  --forest: #07291f;
+  --forest-2: #0d382b;
+  --forest-3: #164a3a;
+  --rose: #f3a9de;
+  --olive: #4a6a08;
+  --blue: #1b73a8;
+  --magenta: #b8336f;
+  --burgundy: #64291f;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+@theme inline {
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-forest: var(--forest);
+  --color-forest-2: var(--forest-2);
+  --color-forest-3: var(--forest-3);
+  --color-rose: var(--rose);
+  --color-olive: var(--olive);
+  --color-blue: var(--blue);
+  --color-magenta: var(--magenta);
+  --color-burgundy: var(--burgundy);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Libre Caslon Condensed Variable", "Iowan Old Style", Georgia, serif;
+}
+
+@layer base {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #fff; }
+  body {
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  button, a, label { touch-action: manipulation; cursor: pointer; -webkit-touch-callout: none; }
+  /* 16px stops iPhones from zooming in on focus. */
+  input, textarea { font-size: 16px; -webkit-user-select: text; user-select: text; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  input:focus-visible, textarea:focus-visible, [data-vaul-drawer]:focus-visible { outline: none; }
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+@utility press {
+  transition: transform 160ms var(--ease), opacity 160ms;
+  &:active { transform: scale(0.965); }
+  &:disabled { opacity: 0.4; }
+}
+@utility scroll-area {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility no-bar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* The whole app sits in one fixed frame, so only the content inside it scrolls. */
+.frame {
+  position: fixed;
+  inset: 0;
+  margin-inline: auto;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  padding-top: env(safe-area-inset-top);
+}
+[data-keyboard] .frame { inset: var(--vv-top, 0) 0 auto 0; height: var(--vv-height, 100%); }
+[data-keyboard] .tabbar { display: none; }
+@media (min-width: 640px) {
+  body { background: var(--cream); }
+  .frame { box-shadow: 0 0 0 1px var(--line); }
+}
+
+@keyframes petal {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); opacity: 0; }
+}
+.petal { animation: petal var(--t) cubic-bezier(0.3, 0.2, 0.6, 1) var(--d) both; }
+@media (prefers-reduced-motion: reduce) {
+  .petal { display: none; }
+}

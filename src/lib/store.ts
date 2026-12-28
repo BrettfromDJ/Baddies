@@ -1,0 +1,226 @@
+import { create } from "zustand";
+import { IS_DEMO } from "./config";
+import { todayStr } from "./dates";
+import { demoBackend } from "./demo";
+import { entryKey, type EntryMap, type GoalCard } from "./goals";
+import { supabaseBackend } from "./supabase";
+import type { Backend, Circle, CircleDraft, Entry, Goal, Member, Message, Profile, Reaction, Snapshot } from "./types";
+
+export type Status = "loading" | "signedOut" | "needsProfile" | "needsCircle" | "ready" | "failed";
+export type Tab = "today" | "circle" | "chat" | "progress";
+
+const CACHE = "posy-cache-1";
+const OUTBOX = "posy-outbox-1";
+
+let backend: Backend | null = null;
+export const api = () => (backend ??= IS_DEMO ? demoBackend() : supabaseBackend());
+
+const readJson = <T,>(key: string, fallback: T): T => {
+  try { return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback; } catch { return fallback; }
+};
+const writeJson = (key: string, v: unknown) => {
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* full or blocked: the app still works, just without the saved copy */ }
+};
+
+interface State {
+  status: Status;
+  me: Profile | null;
+  circle: Circle | null;
+  members: Member[];
+  goals: Goal[];
+  entries: EntryMap;
+  cheers: Snapshot["cheers"];
+  messages: Message[];
+  reactions: Reaction[];
+  today: string;
+  /** The day being viewed on the Today screen. */
+  day: string;
+  tab: Tab;
+  readUpTo: string;
+  toast: { text: string; id: number } | null;
+
+  start(): Promise<void>;
+  refresh(): Promise<void>;
+  tick(): void;
+  setTab(t: Tab): void;
+  setDay(d: string): void;
+  say(text: string): void;
+  setValue(card: GoalCard, value: number): void;
+  saveGoal(g: Goal): Promise<void>;
+  cheer(to: string, emoji: string, note: string): Promise<void>;
+  send(body: string): Promise<boolean>;
+  react(messageId: string, emoji: string): void;
+  saveProfile(p: Omit<Profile, "id">): Promise<void>;
+  updateCircle(c: CircleDraft): Promise<void>;
+  signOut(): Promise<void>;
+  clear(): void;
+}
+
+let toastId = 0;
+let flushing = false;
+/** Counts local edits, so a slower reload never overwrites something just tapped. */
+let edits = 0;
+
+const toMap = (list: Entry[]) => Object.fromEntries(list.map((e) => [entryKey(e.user_id, e.day, e.goal), e])) as EntryMap;
+const blank = { me: null, circle: null, members: [], goals: [], entries: {}, cheers: [], messages: [], reactions: [] };
+
+export const useApp = create<State>((set, get) => {
+  /** Sends check-offs that haven't reached the server yet, including ones made offline. */
+  async function flush() {
+    if (flushing) return;
+    flushing = true;
+    try {
+      for (;;) {
+        const box = readJson<EntryMap>(OUTBOX, {});
+        const key = Object.keys(box)[0];
+        if (!key) break;
+        await api().saveEntry(box[key]);
+        const now = readJson<EntryMap>(OUTBOX, {});
+        if (now[key]?.updated_at === box[key].updated_at) {
+          delete now[key];
+          writeJson(OUTBOX, now);
+        }
+      }
+    } finally {
+      flushing = false;
+    }
+  }
+
+  function apply(s: Snapshot) {
+    const pending = readJson<EntryMap>(OUTBOX, {});
+    set({ ...s, entries: { ...toMap(s.entries), ...pending }, status: !s.me ? "needsProfile" : !s.circle ? "needsCircle" : "ready" });
+  }
+
+  return {
+    status: "loading",
+    ...blank,
+    today: "2000-01-01",
+    day: "2000-01-01",
+    tab: "today",
+    readUpTo: "",
+    toast: null,
+
+    async start() {
+      const today = todayStr();
+      set({ today, day: today, readUpTo: readJson("posy-read", "") });
+      try {
+        if (!(await api().hasSession())) return set({ status: "signedOut" });
+      } catch {
+        return set({ status: "signedOut" });
+      }
+      // Show the last known state right away, then catch up.
+      const cached = readJson<Snapshot | null>(CACHE, null);
+      if (cached?.me && cached.circle) apply(cached);
+      await get().refresh();
+    },
+
+    async refresh() {
+      const before = edits;
+      try {
+        // Anything unsent stays queued and is laid over what loads.
+        await flush().catch(() => {});
+        const s = await api().load();
+        if (before !== edits) return;
+        writeJson(CACHE, s);
+        apply(s);
+      } catch {
+        if (get().status === "loading") set({ status: "failed" });
+      }
+    },
+
+    tick() {
+      const now = todayStr();
+      const { today, day } = get();
+      if (now !== today) set({ today: now, day: day === today ? now : day });
+    },
+
+    setTab: (tab) => set({ tab }),
+    setDay: (day) => set({ day }),
+    say: (text) => set({ toast: { text, id: ++toastId } }),
+
+    setValue(card, value) {
+      const { me, day, entries } = get();
+      if (!me) return;
+      const v = Math.max(0, Math.min(100000, value));
+      const e: Entry = { user_id: me.id, day, goal: card.key, value: v, done: v >= card.target, updated_at: new Date().toISOString() };
+      const key = entryKey(me.id, day, card.key);
+      edits++;
+      set({ entries: { ...entries, [key]: e } });
+      writeJson(OUTBOX, { ...readJson<EntryMap>(OUTBOX, {}), [key]: e });
+      flush().catch(() => { if (!navigator.onLine) get().say("Saved here. It'll sync when you're back online."); });
+    },
+
+    async saveGoal(g) {
+      const old = get().goals;
+      const isNew = !old.some((x) => x.id === g.id);
+      edits++;
+      set({ goals: isNew ? [...old, g] : old.map((x) => (x.id === g.id ? g : x)) });
+      try { await api().saveGoal(g, isNew); } catch { set({ goals: old }); get().say("That didn't save. Try again?"); }
+    },
+
+    async cheer(to_user, emoji, note) {
+      const { me, circle, cheers } = get();
+      const c = { id: crypto.randomUUID(), from_user: me!.id, to_user, emoji, note, created_at: new Date().toISOString() };
+      edits++;
+      set({ cheers: [c, ...cheers] });
+      try { await api().sendCheer(c, circle!.id); } catch {
+        set((s) => ({ cheers: s.cheers.filter((x) => x.id !== c.id) }));
+        get().say("Your cheer didn't send. Try again?");
+      }
+    },
+
+    async send(body) {
+      const { me, circle, messages } = get();
+      const m = { id: crypto.randomUUID(), user_id: me!.id, body, created_at: new Date().toISOString() };
+      edits++;
+      set({ messages: [...messages, m] });
+      try { await api().sendMessage(m, circle!.id); return true; } catch {
+        set((s) => ({ messages: s.messages.filter((x) => x.id !== m.id) }));
+        get().say("That message didn't send. Try again?");
+        return false;
+      }
+    },
+
+    react(message_id, emoji) {
+      const { me, circle, reactions } = get();
+      const mine = reactions.find((r) => r.message_id === message_id && r.user_id === me!.id);
+      const on = mine?.emoji !== emoji;
+      const r = { message_id, user_id: me!.id, emoji };
+      edits++;
+      set({ reactions: [...reactions.filter((x) => x !== mine), ...(on ? [r] : [])] });
+      api().setReaction(r, circle!.id, on).catch(() => { set({ reactions }); get().say("That didn't save. Try again?"); });
+    },
+
+    async saveProfile(p) {
+      await api().saveProfile(p, !get().me);
+      await get().refresh();
+    },
+    async updateCircle(c) {
+      await api().updateCircle(get().circle!.id, c);
+      await get().refresh();
+    },
+
+    async signOut() {
+      try {
+        const sub = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+        if (sub) { await api().removePush(sub.endpoint); await sub.unsubscribe(); }
+      } catch { /* signing out matters more */ }
+      await api().signOut();
+      get().clear();
+    },
+    clear() {
+      for (const k of [CACHE, OUTBOX, "posy-read"]) localStorage.removeItem(k);
+      edits++;
+      set({ ...blank, status: "signedOut", tab: "today", readUpTo: "", day: get().today });
+    },
+  };
+});
+
+export function markChatRead() {
+  const { messages, readUpTo } = useApp.getState();
+  const last = messages.at(-1)?.created_at ?? "";
+  if (last > readUpTo) {
+    writeJson("posy-read", last);
+    useApp.setState({ readUpTo: last });
+  }
+}

@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { APP_NAME, IS_DEMO } from "@/lib/config";
+import { pushState, turnOnPush, type PushState } from "@/lib/device";
+import { api, useApp } from "@/lib/store";
+import { InstallSheet } from "./sheets";
+import { Avatar, Button, ColorPicker, cx, Field, inputClass, Sheet, Switch, useAction } from "./ui";
+
+export function Settings({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return <Sheet open={open} onClose={onClose} title="You"><Body onClose={onClose} /></Sheet>;
+}
+
+function Body({ onClose }: { onClose: () => void }) {
+  const { me, circle, members, saveProfile, signOut, refresh, clear, say } = useApp();
+  const { id: _, ...initial } = me!;
+  const [p, setP] = useState(initial);
+  const [push, setPush] = useState<PushState | null>(null);
+  const [install, setInstall] = useState(false);
+  const [sure, setSure] = useState<"" | "leave" | "delete">("");
+  const { busy, run } = useAction();
+  useEffect(() => { pushState().then(setPush, () => setPush("unsupported")); }, []);
+  const changed = JSON.stringify(p) !== JSON.stringify(initial);
+
+  const enable = () => run(async () => {
+    const s = await turnOnPush();
+    setPush(s);
+    say(s === "on" ? "Notifications are on" : "Notifications are still off");
+  }, IS_DEMO ? "Notifications turn on once the app is live." : "Couldn't turn on notifications. Try again?");
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4"><Avatar name={p.name || "?"} color={p.color} size={72} /><div className="flex-1"><Field label="Your name"><input className={inputClass} value={p.name} maxLength={30} autoComplete="given-name" onChange={(e) => setP({ ...p, name: e.target.value })} /></Field></div></div>
+      <ColorPicker value={p.color} onChange={(color) => setP({ ...p, color })} />
+
+      <div className="rounded-3xl bg-cream p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex-1"><p className="font-semibold">Evening nudge</p><p className="text-sm text-soft">Only if you still have goals left</p></div>
+          <Switch label="Evening nudge" on={p.reminder_on} onChange={(reminder_on) => setP({ ...p, reminder_on })} />
+        </div>
+        {p.reminder_on && <label className="mt-3 flex items-center justify-between border-t border-ink/8 pt-3"><span>Remind me at</span><input type="time" required step={900} value={p.reminder_time} onChange={(e) => e.target.value && setP({ ...p, reminder_time: e.target.value })} className="h-11 rounded-xl bg-white px-3" /></label>}
+        <div className="mt-3 border-t border-ink/8 pt-3">
+          {push === "on" ? <p className="text-sm font-semibold text-olive">Notifications are on for this phone</p>
+            : push === "blocked" ? <p className="text-sm text-soft">Notifications are blocked. Turn them on for {APP_NAME} in your phone&rsquo;s settings.</p>
+            : push === "needsInstall" ? <Button small onClick={() => setInstall(true)}>Add to home screen to get notifications</Button>
+            : push === "unsupported" ? <p className="text-sm text-soft">This browser can&rsquo;t show notifications.</p>
+            : <Button small disabled={busy || !push} onClick={() => void enable()}>Turn on notifications</Button>}
+        </div>
+      </div>
+
+      <Button disabled={busy || !changed || !p.name.trim()} onClick={() => void run(async () => {
+        await saveProfile({ ...p, name: p.name.trim(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        say("Saved"); onClose();
+      })}>Save changes</Button>
+
+      <div className="divide-y divide-line border-t border-line font-semibold">
+        <button type="button" className="block w-full py-4 text-left" onClick={() => void run(signOut)}>Sign out</button>
+        <Confirm on={sure === "leave"} label={`Leave ${circle!.name}`} yes="Yes, leave the circle" text={members.length === 1 ? "You're the only one here, so the circle will be deleted." : "Your own goals and history stay with you."} busy={busy} ask={() => setSure("leave")} cancel={() => setSure("")}
+          go={() => void run(async () => { await api().leaveCircle(); onClose(); await refresh(); })} />
+        <Confirm on={sure === "delete"} label="Delete my account" yes="Yes, delete everything" text="This removes your profile, goals, history and messages for good." busy={busy} danger ask={() => setSure("delete")} cancel={() => setSure("")}
+          go={() => void run(async () => { await api().deleteAccount(); clear(); })} />
+      </div>
+      <InstallSheet open={install} onClose={() => setInstall(false)} />
+    </div>
+  );
+}
+
+function Confirm({ on, label, yes, text, danger, busy, ask, cancel, go }: { on: boolean; label: string; yes: string; text: string; danger?: boolean; busy: boolean; ask: () => void; cancel: () => void; go: () => void }) {
+  if (!on) return <button type="button" onClick={ask} className={cx("block w-full py-4 text-left", danger && "text-burgundy")}>{label}</button>;
+  return (
+    <div className="py-4"><p>{label}?</p><p className="mt-1 font-normal text-soft">{text}</p>
+      <div className="mt-3 flex flex-wrap gap-2"><Button small disabled={busy} onClick={go} className="!bg-burgundy">{yes}</Button><Button small kind="cream" onClick={cancel}>Cancel</Button></div></div>
+  );
+}
