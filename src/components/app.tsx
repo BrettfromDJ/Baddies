@@ -57,14 +57,24 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
 
     // Phones slide the keyboard over the page. Shrink the app to what's still visible instead.
     const vv = window.visualViewport;
+    let full = vv?.height ?? 0, open = false;
     const fit = () => {
       if (!vv) return;
       const el = document.documentElement;
       const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "") && !document.activeElement?.closest("[data-vaul-drawer]");
-      el.toggleAttribute("data-keyboard", typing && innerHeight - vv.height > 120);
+      // Compare with the height before typing: some phones shrink innerHeight along with the keyboard.
+      if (!typing) full = Math.max(vv.height, innerHeight);
+      const was = open;
+      open = typing && full - vv.height > 120;
+      el.toggleAttribute("data-keyboard", open);
       el.style.setProperty("--vv-height", `${vv.height}px`);
+      // iPhones also push the whole page up to reveal the field. It already fits, so put the page back.
+      if ((open || was) && (scrollY || vv.offsetTop)) scrollTo(0, 0);
       el.style.setProperty("--vv-top", `${vv.offsetTop}px`);
+      if (open && !was) document.activeElement?.scrollIntoView({ block: "nearest" });
     };
+    const left = () => setTimeout(fit, 60);
+    document.addEventListener("focusout", left);
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
     return () => {
@@ -73,6 +83,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
       removeEventListener("online", awake);
       navigator.serviceWorker?.removeEventListener("message", onMessage);
       clearInterval(timer);
+      document.removeEventListener("focusout", left);
       vv?.removeEventListener("resize", fit);
       vv?.removeEventListener("scroll", fit);
     };

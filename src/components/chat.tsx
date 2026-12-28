@@ -16,13 +16,21 @@ export function Chat({ active }: { active: boolean }) {
   const list = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const atEnd = useRef(true);
+  const height = useRef(0);
 
   const toEnd = () => { const el = list.current; if (el && atEnd.current) el.scrollTop = el.scrollHeight; };
   useLayoutEffect(toEnd, [messages, active]);
-  // Stay at the newest message when the keyboard opens and shrinks the list.
+  // When the keyboard opens or closes, keep the same messages just above the text box.
   useEffect(() => {
-    const o = new ResizeObserver(toEnd);
-    if (list.current) o.observe(list.current);
+    const el = list.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => {
+      const before = height.current;
+      height.current = el.clientHeight;
+      if (atEnd.current) toEnd();
+      else if (before && el.clientHeight) el.scrollTop += before - el.clientHeight;
+    });
+    o.observe(el);
     return () => o.disconnect();
   }, []);
   useEffect(() => { if (active && !document.hidden) markChatRead(); }, [active, messages]);
@@ -42,8 +50,10 @@ export function Chat({ active }: { active: boolean }) {
         <h1 className="display text-[30px]">{circle!.name}</h1>
         <span className="flex -space-x-2">{members.slice(0, 5).map((m) => <span key={m.id} className="rounded-full ring-2 ring-paper"><Avatar name={m.name} color={m.color} size={30} /></span>)}</span>
       </header>
-      <div ref={list} className="scroll-area flex-1 px-4 py-4" onScroll={(e) => { const t = e.currentTarget; atEnd.current = t.scrollHeight - t.scrollTop - t.clientHeight < 60; }}>
-        {!messages.length && <div className="grid h-full place-items-center text-center"><div><p className="display text-[34px]">Say hello</p><p className="mt-2 text-soft">Only the people in your circle can read this.</p></div></div>}
+      <div ref={list} className="scroll-area flex-1 px-4 py-4" onScroll={(e) => { const t = e.currentTarget; if (t.clientHeight !== height.current) return; /* the keyboard moved it, not a person */ atEnd.current = t.scrollHeight - t.scrollTop - t.clientHeight < 60; }}>
+        {/* Short chats sit at the bottom, next to the text box. */}
+        <div className="flex min-h-full flex-col justify-end">
+        {!messages.length && <div className="grid flex-1 place-items-center text-center"><div><p className="display text-[34px]">Say hello</p><p className="mt-2 text-soft">Only the people in your circle can read this.</p></div></div>}
         {messages.map((m, i) => {
           const prev = messages[i - 1], mine = m.user_id === me!.id;
           const day = toDay(new Date(m.created_at)), newDay = !prev || toDay(new Date(prev.created_at)) !== day;
@@ -72,9 +82,11 @@ export function Chat({ active }: { active: boolean }) {
             </div>
           );
         })}
+        </div>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex items-end gap-2 border-t border-line px-4 py-2.5">
         <textarea ref={box} rows={1} value={text} maxLength={1000} placeholder="Message your circle" aria-label="Message" enterKeyHint="send"
+          onTouchEnd={(e) => { if (document.activeElement !== e.currentTarget) { e.preventDefault(); e.currentTarget.focus({ preventScroll: true }); } }}
           onChange={(e) => { setText(e.target.value); e.target.style.height = "0"; e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`; }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
           className="h-11 min-h-11 flex-1 resize-none rounded-[22px] bg-white px-4 py-2.5 leading-6 shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-soft/70" />
