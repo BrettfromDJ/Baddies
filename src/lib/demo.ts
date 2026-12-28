@@ -119,6 +119,7 @@ export function demoBackend(): Backend {
       if (on) d.reactions.push(r);
     }),
     savePush: async () => {},
+    testPush: async () => "",
     removePush: async () => {},
     subscribe: () => () => {},
   };

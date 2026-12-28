@@ -18,14 +18,22 @@ function Body({ onClose }: { onClose: () => void }) {
   const [push, setPush] = useState<PushState | null>(null);
   const [install, setInstall] = useState(false);
   const [sure, setSure] = useState<"" | "leave" | "delete">("");
+  const [result, setResult] = useState("");
   const { busy, run } = useAction();
   useEffect(() => { pushState().then(setPush, () => setPush("unsupported")); }, []);
   const changed = JSON.stringify(p) !== JSON.stringify(initial);
 
   const enable = () => run(async () => {
-    const s = await turnOnPush();
+    setResult("");
+    let s: PushState;
+    try { s = await turnOnPush(); } catch (e) {
+      if (!IS_DEMO) setResult(`This phone couldn't be set up (${(e as Error).message.slice(0, 120)}).`);
+      throw e;
+    }
     setPush(s);
-    say(s === "on" ? "Notifications are on" : "Notifications are still off");
+    if (s !== "on") return say("Notifications are still off");
+    const problem = await api().testPush();
+    setResult(problem ? `The test didn't send (${problem}).` : "Test sent. It should arrive in a few seconds.");
   }, IS_DEMO ? "Notifications turn on once the app is live." : "Couldn't turn on notifications. Try again?");
 
   return (
@@ -40,11 +48,12 @@ function Body({ onClose }: { onClose: () => void }) {
         </div>
         {p.reminder_on && <label className="mt-3 flex items-center justify-between border-t border-ink/8 pt-3"><span>Remind me at</span><input type="time" required step={900} value={p.reminder_time} onChange={(e) => e.target.value && setP({ ...p, reminder_time: e.target.value })} className="h-11 rounded-xl bg-white px-3" /></label>}
         <div className="mt-3 border-t border-ink/8 pt-3">
-          {push === "on" ? <p className="text-sm font-semibold text-olive">Notifications are on for this phone</p>
+          {push === "on" ? <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-olive">Notifications are on for this phone</p><Button small kind="white" disabled={busy} onClick={() => void enable()}>Send a test</Button></div>
             : push === "blocked" ? <p className="text-sm text-soft">Notifications are blocked. Turn them on for {APP_NAME} in your phone&rsquo;s settings.</p>
             : push === "needsInstall" ? <Button small onClick={() => setInstall(true)}>Add to home screen to get notifications</Button>
             : push === "unsupported" ? <p className="text-sm text-soft">This browser can&rsquo;t show notifications.</p>
             : <Button small disabled={busy || !push} onClick={() => void enable()}>Turn on notifications</Button>}
+          {result && <p role="status" className="mt-2 break-words text-sm text-soft">{result}</p>}
         </div>
       </div>
 

@@ -9,8 +9,8 @@ export async function POST(req: Request) {
   const { kind, id } = await req.json().catch(() => ({}));
   // A first notification to the phone that just turned them on, so people can see it worked.
   if (kind === "hello") {
-    await pushTo([user], { title: "Notifications are on 🌷", body: "You'll hear from your circle here.", url: "/", tag: "hello" });
-    return new Response(null, { status: 204 });
+    const result = await pushTo([user], { title: "Notifications are on 🌷", body: "You'll hear from your circle here.", url: "/", tag: "hello" });
+    return Response.json(result);
   }
   if (typeof id !== "string" || (kind !== "cheer" && kind !== "message")) return new Response(null, { status: 400 });
 

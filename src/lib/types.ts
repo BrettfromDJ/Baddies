@@ -108,6 +108,8 @@ export interface Backend {
   sendMessage(m: Message, circleId: string): Promise<void>;
   setReaction(r: Reaction, circleId: string, on: boolean): Promise<void>;
   savePush(sub: { endpoint: string; p256dh: string; auth: string }): Promise<void>;
+  /** Sends this person a notification now. Returns what went wrong, or nothing if it was sent. */
+  testPush(): Promise<string>;
   removePush(endpoint: string): Promise<void>;
   /** Calls back whenever someone in the circle changes something. */
   subscribe(circleId: string, onChange: () => void): () => void;

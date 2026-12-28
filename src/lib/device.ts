@@ -27,7 +27,12 @@ export async function turnOnPush(): Promise<PushState> {
   if (IS_DEMO || !VAPID_KEY) throw new Error("not set up");
   if ((await Notification.requestPermission()) !== "granted") return pushState();
   const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID_KEY });
+  const subscribe = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID_KEY });
+  const sub = await subscribe().catch(async () => {
+    // A leftover registration made with an older key blocks a new one. Clear it and try once more.
+    await (await reg.pushManager.getSubscription())?.unsubscribe();
+    return subscribe();
+  });
   const { keys } = sub.toJSON();
   await api().savePush({ endpoint: sub.endpoint, p256dh: keys!.p256dh, auth: keys!.auth });
   return "on";
