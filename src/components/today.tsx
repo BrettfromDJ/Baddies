@@ -50,7 +50,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
   return (
     <div className="scroll-area h-full pb-8">
       <div className="page-top px-4 pt-2">
-        <Photo of="matcha" dim={0.62} at="50% 58%" className="min-h-[236px] rounded-[24px] p-5 pb-[108px] text-on-photo">
+        <Photo top of="matcha" dim={0.62} at="50% 58%" className="min-h-[236px] rounded-[24px] p-5 pb-[108px] text-on-photo">
           <header className="relative flex items-start justify-between gap-3">
             <h1 className="display hero min-w-0 pt-0.5 text-on-photo-title">
               {n < 1 ? `Starts ${formatDay(c.start_date, { weekday: "long" })}` : over && day === today ? "You made it" : `Day ${n}${c.length_days ? ` of ${c.length_days}` : ""}`}
@@ -94,7 +94,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
         </button>
       </div>
 
-      {skin === "boutique" && <Ticker />}
+      {skin !== "original" && <Ticker />}
 
       {over && day === today && (
         <button type="button" onClick={openRecap} className="press mx-4 mt-6 flex w-[calc(100%-32px)] items-center gap-4 rounded-[24px] bg-pink p-5 text-left">
@@ -106,7 +106,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
       <section className="px-4 pt-8" aria-label="Shared goals">
         <AnimatePresence mode="popLayout" initial={false}>
           {done === 4 ? (
-            <motion.button key="closed" type="button" onClick={() => setTab("circle")} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.5 }} className="mb-3 flex w-full items-center gap-3.5 rounded-[24px] bg-pink p-4 text-left">
+            <motion.button key="closed" type="button" onClick={() => setTab("circle")} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.5 }} className="day-closed mb-3 flex w-full items-center gap-3.5 rounded-[24px] bg-pink p-4 text-left">
               <Mark size={44} />
               <span className="min-w-0 flex-1">
                 <span role="heading" aria-level={2} className="display title block">{n >= 1 ? `Day ${n} is closed` : "All done"}</span>

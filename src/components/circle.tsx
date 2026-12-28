@@ -27,7 +27,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
   return (
     <div className="scroll-area h-full pb-8">
       <div className="page-top px-4 pt-2">
-        <Photo of="hands" dim={0.62} className="min-h-[212px] rounded-[24px] p-5 pb-[108px] text-on-photo">
+        <Photo top of="hands" dim={0.62} className="min-h-[212px] rounded-[24px] p-5 pb-[108px] text-on-photo">
           <header className="relative flex items-start justify-between gap-3">
             <h1 className="display hero min-w-0 break-words pt-0.5 text-on-photo-title">{c.name}</h1>
             <div className="flex gap-2">

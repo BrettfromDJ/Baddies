@@ -116,7 +116,7 @@
   max-width: 480px;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background: var(--bar, var(--paper));
   padding-top: env(safe-area-inset-top);
 }
 [data-keyboard] .frame { inset: var(--vv-top, 0) 0 auto 0; height: var(--vv-height, 100%); }

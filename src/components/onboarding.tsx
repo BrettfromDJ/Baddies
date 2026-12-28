@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { isInstalled, isIOS } from "@/lib/device";
+import { matchBar } from "@/lib/skin";
 import { api, useApp } from "@/lib/store";
 import { Mark, Photo } from "./art";
 import { CircleForm, InstallSteps } from "./sheets";
@@ -16,7 +17,7 @@ export const saveInvite = (c: string) => { try { if (c) localStorage.setItem(INV
 
 function Screen({ title, text, back, children }: { title: string; text?: ReactNode; back?: () => void; children: ReactNode }) {
   return (
-    <div className="scroll-area h-full px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4">
+    <div className="scroll-area h-full bg-paper px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4">
       {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-2 mb-5 grid size-11 place-items-center"><ArrowLeft size={22} /></button> : <div className="mb-6 pt-1"><Mark size={56} petal="var(--pink)" /></div>}
       <h1 className="display hero">{title}</h1>
       {text && <p className="mt-3 text-base text-soft">{text}</p>}
@@ -34,6 +35,8 @@ export function Welcome({ invite }: { invite: string }) {
   const { refresh, say } = useApp();
   useEffect(() => { if (invite) api().peekCircle(invite).then(setCircle, () => {}); }, [invite]);
 
+  useEffect(matchBar, [step]);
+
   const sendCode = () => run(() => api().sendCode(email.trim().toLowerCase()), "Couldn’t send a code. Check the email address, or wait a minute and try again.");
   const verify = async (c: string) => {
     const ok = await run(() => api().verifyCode(email.trim().toLowerCase(), c), "That code didn’t work. Check it, or send a new one.");
@@ -42,7 +45,7 @@ export function Welcome({ invite }: { invite: string }) {
 
   if (step === "hello")
     return (
-      <Photo of="friends" frame="wide" dim={0.56} at="50% 100%" className="flex h-full flex-col justify-between text-on-photo [margin-top:calc(env(safe-area-inset-top)*-1)]">
+      <Photo top of="friends" frame="wide" dim={0.56} at="50% 100%" className="flex h-full flex-col justify-between text-on-photo [margin-top:calc(env(safe-area-inset-top)*-1)]">
         <div className="relative px-5 pt-[calc(env(safe-area-inset-top)+36px)]">
           <h1 className="display break-words text-on-photo-title text-[clamp(36px,11.4vw,46px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
         </div>

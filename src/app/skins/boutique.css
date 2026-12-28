@@ -28,6 +28,9 @@
   --petal-3: #f98a4b;
   --mono: "Space Mono", ui-monospace, monospace;
   --scallop: 11px;
+  --ticker: var(--butter);
+  --ticker-font: 700 11px/1 var(--mono);
+  --ticker-case: uppercase;
 
   /* Type */
   & .display { font-family: "Aleo Variable", Georgia, serif; font-weight: 420; letter-spacing: -0.035em; }
@@ -37,13 +40,10 @@
   /* Solid blocks where the original darkens a photo behind words */
   & [data-photo] {
     border-radius: 0;
-    background: var(--block);
-    & > [data-shade] { display: none; }
     &[data-photo="matcha"], &[data-photo="friends"] { --block: var(--pink); }
     &[data-photo="hands"] { --block: var(--sky); }
     &[data-photo="desk"] { --block: #ffb79f; }
     &:is([data-photo="water"], [data-photo="workout"], [data-photo="eat"], [data-photo="read"]) { --block: var(--cream); }
-    &[data-frame="none"] > img { display: none; }
     &[data-frame="side"] > img, &[data-frame="wide"] > img {
       z-index: 0;
       mask:
@@ -53,36 +53,22 @@
         radial-gradient(circle closest-side, #000 97%, #0000) left top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) no-repeat round,
         radial-gradient(circle closest-side, #000 97%, #0000) right top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) no-repeat round;
     }
-    &[data-frame="side"] > img { inset: 16px 16px auto auto; width: 132px; height: 132px; }
-    &[data-frame="side"] > * { max-width: calc(100% - 140px); }
-    &[data-frame="side"] > :is(img, span[aria-hidden]) { max-width: none; }
-    &[data-frame="wide"] > img { --scallop: 16px; inset: 33% 20px auto; width: calc(100% - 40px); height: 37%; object-position: 50% 72% !important; }
-  }
-  @media (max-height: 700px) { & [data-photo][data-frame="wide"] > img { top: 29%; height: 33%; } }
-  @media (max-width: 360px) {
-    & [data-photo][data-frame="side"] > img { width: 88px; height: 88px; }
-    & [data-photo][data-frame="side"] > :not(img, span[aria-hidden]) { max-width: calc(100% - 92px); }
+    &[data-frame="wide"] > img { --scallop: 16px; }
   }
   /* The recap is a run of full-screen cards, so no two in a row share a color */
   & [aria-label="Weekly recap"] {
     & [data-photo="matcha"] { --block: #ffb79f; }
     & [data-photo="hands"][data-frame="none"] { --block: var(--lilac); }
-    & [data-frame="wide"] > img { top: 42%; }
   }
-  & .on-shade { background: none; }
 
   /* The top of each tab: edge to edge, ending in scallops */
   & .page-top {
-    padding: 0;
     & > [data-photo] {
-      min-height: 0;
-      padding-bottom: 128px;
       mask:
         linear-gradient(#000 0 0) top / 100% calc(100% - 20px) no-repeat,
         radial-gradient(circle at 50% 0, #000 19.500px, #0000 20px) bottom / 40px 20.500px round no-repeat;
     }
   }
-  & .page-top.short > [data-photo] { padding-bottom: 88px; }
 
   /* The one raised card on a page */
   & .page-card { box-shadow: 5px 5px 0 var(--ink); }
@@ -109,13 +95,7 @@
   & [data-kind="cream"] { background: var(--sky); }
   & [data-kind]:disabled { background: var(--cream-2) !important; }
 
-  /* A finished goal fills its card with that goal's color */
-  & .goal-tile { box-shadow: none; transition: background 400ms; }
-  & .goal-tile[data-done] {
-    background: var(--goal);
-    & .text-soft { color: var(--ink); }
-    & .goal-check { background: var(--ink) !important; color: var(--paper); }
-  }
+  & .goal-tile[data-done] .goal-check { background: var(--ink) !important; color: var(--paper); }
 
   /* Tab bar */
   & .tabbar {
@@ -136,10 +116,3 @@
       radial-gradient(circle at 50% 100%, #000 13px, #0000 13.500px) top / 27px 13.500px round no-repeat;
   }
 }
-
-.ticker { overflow: hidden; white-space: nowrap; background: var(--butter); font: 700 11px/1 var(--mono); text-transform: uppercase; }
-.ticker > div { display: inline-flex; animation: ticker var(--run) linear infinite; }
-.ticker span { display: inline-flex; align-items: center; gap: 14px; padding: 11px 14px 11px 0; }
-@keyframes ticker { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker > div { animation: none; } }
-[data-skin="boutique"] .recap-go { display: none; }

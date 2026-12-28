@@ -1,0 +1,37 @@
+/* What every look except the original shares: words sit on solid color, and photos get frames of their own.
+   Each skin's file adds its colors, type and the shapes of its edges. */
+[data-skin]:not([data-skin="original"]) {
+  & [data-photo] {
+    background: var(--block);
+    & > [data-shade] { display: none; }
+    &[data-frame="none"] > img { display: none; }
+    &[data-frame="side"] > img { inset: 16px 16px auto auto; width: 132px; height: 132px; }
+    &[data-frame="side"] > * { max-width: calc(100% - 140px); }
+    &[data-frame="side"] > :is(img, span[aria-hidden]) { max-width: none; }
+    &[data-frame="wide"] > img { inset: 33% 20px auto; width: calc(100% - 40px); height: 37%; object-position: 50% 72% !important; }
+  }
+  @media (max-height: 700px) { & [data-photo][data-frame="wide"] > img { top: 29%; height: 33%; } }
+  @media (max-width: 360px) {
+    & [data-photo][data-frame="side"] > img { width: 88px; height: 88px; }
+    & [data-photo][data-frame="side"] > :not(img, span[aria-hidden]) { max-width: calc(100% - 92px); }
+  }
+  & [aria-label="Weekly recap"] [data-photo][data-frame="wide"] > img { top: 42%; }
+  & .on-shade { background: none; }
+  & .recap-go { display: none; }
+
+  /* The top of each tab runs edge to edge */
+  & .page-top { padding: 0; }
+  & .page-top > [data-photo] { min-height: 0; padding-bottom: 128px; }
+  & .page-top.short > [data-photo] { padding-bottom: 88px; }
+
+  /* A finished goal fills its card with that goal's color */
+  & .goal-tile { box-shadow: none; transition: background 400ms; }
+  & .goal-tile[data-done] { background: var(--goal); }
+  & .goal-tile[data-done] .text-soft { color: var(--ink); }
+}
+
+.ticker { overflow: hidden; white-space: nowrap; background: var(--ticker); font: var(--ticker-font); text-transform: var(--ticker-case); }
+.ticker > div { display: inline-flex; animation: ticker var(--run) linear infinite; }
+.ticker span { display: inline-flex; align-items: center; gap: 14px; padding: 11px 14px 11px 0; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker > div { animation: none; } }

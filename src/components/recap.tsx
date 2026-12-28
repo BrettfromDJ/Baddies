@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { addDays, formatDay, startOfWeek } from "@/lib/dates";
 import { coreDone } from "@/lib/goals";
 import { weeklyRecap } from "@/lib/stats";
+import { matchBar } from "@/lib/skin";
 import { useApp } from "@/lib/store";
 import { Photo, PHOTOS } from "./art";
 import { Avatar, Button } from "./ui";
@@ -56,12 +57,13 @@ export function Recap({ onClose }: { onClose: () => void }) {
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
   });
+  useEffect(() => { matchBar(); return matchBar; }, [i]);
   const s = slides[i];
   return createPortal(
     <motion.div role="dialog" aria-modal aria-label="Weekly recap" className="fixed inset-0 z-50 mx-auto max-w-[480px] overflow-hidden" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", bounce: 0, duration: 0.5 }}>
       <AnimatePresence initial={false}>
-        <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0 isolate flex flex-col justify-center px-7 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+72px)]" style={{ background: s.bg, color: s.fg }}>
-          {s.photo ? <Photo of={s.photo} frame={s.photo === "friends" ? "wide" : "none"} dim={s.photo === "friends" ? 0.6 : 0.56} words={s.photo === "friends" ? "top" : "all"} className="!absolute inset-0 -z-10" /> : null}
+        <motion.div key={i} data-top={s.photo ? undefined : true} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0 isolate flex flex-col justify-center px-7 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+72px)]" style={{ background: s.bg, color: s.fg }}>
+          {s.photo ? <Photo top of={s.photo} frame={s.photo === "friends" ? "wide" : "none"} dim={s.photo === "friends" ? 0.6 : 0.56} words={s.photo === "friends" ? "top" : "all"} className="!absolute inset-0 -z-10" /> : null}
           <button type="button" aria-label="Back" onClick={back} className="absolute inset-y-0 left-0 z-10 w-1/3" />
           <button type="button" aria-label="Next" onClick={next} className="absolute inset-y-0 right-0 z-10 w-2/3" />
           <motion.div initial={{ y: 18 }} animate={{ y: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}>{s.body}</motion.div>

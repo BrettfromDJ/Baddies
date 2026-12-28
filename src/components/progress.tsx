@@ -24,7 +24,7 @@ export function Progress() {
   return (
     <div className="scroll-area h-full pb-8">
       <div className="page-top short px-4 pt-2">
-        <Photo of="desk" dim={0.6} className="flex flex-col gap-6 rounded-[24px] p-5 pb-[60px] text-on-photo">
+        <Photo top of="desk" dim={0.6} className="flex flex-col gap-6 rounded-[24px] p-5 pb-[60px] text-on-photo">
           <h1 className="display hero relative text-on-photo-title">Your progress</h1>
           <div className="relative flex gap-10">
             <p><span className="display stat block">{run}</span><span className="mt-1 block text-sm font-semibold">{run === 1 ? "day" : "days"} in a row</span></p>
@@ -45,8 +45,8 @@ export function Progress() {
             const k = coreDone(entries, me!.id, d), off = d < from || d > today;
             return (
               <button key={i} type="button" disabled={off} onClick={() => { setDay(d); setTab("today"); }} aria-label={`${formatDay(d, { month: "long", day: "numeric" })}${off ? "" : `, ${k} of 4 done`}`}
-                className={cx("press relative grid aspect-square place-items-center overflow-hidden rounded-full disabled:!opacity-100", !off && "bg-cream", d === today && "ring-[1.5px] ring-ink ring-offset-2")}>
-                {!off && k > 0 && <span className="absolute inset-0" style={{ background: k === 4 ? "var(--pink)" : "var(--pink-2)" }} />}
+                className={cx("press relative grid aspect-square place-items-center overflow-hidden rounded-full disabled:!opacity-100", !off && "bg-cream", !off && k > 0 && "has-bloom", d === today && "ring-[1.5px] ring-ink ring-offset-2")}>
+                {!off && k > 0 && <span className="bloom-day absolute inset-0" style={{ background: k === 4 ? "var(--pink)" : "var(--pink-2)" }} />}
                 <span className={cx("relative text-[13px] tabular-nums", off ? "text-soft/60" : "font-medium")}>{Number(d.slice(8))}</span>
               </button>
             );

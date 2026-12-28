@@ -17,10 +17,10 @@ const FOCUS: Record<keyof typeof PHOTOS, string> = { desk: "50% 30%", eat: "72% 
 
 /** A photo with words on top. dim darkens only the part behind the words, so the photo itself stays bright.
  * frame says how a skin with solid blocks sets the photo: left out, small beside the words, or wide below them. */
-export function Photo({ of, dim = 0.6, words = "top", at, frame = "none", className = "", children }: { of: keyof typeof PHOTOS; dim?: number; words?: "top" | "bottom" | "all"; at?: string; frame?: "none" | "side" | "wide"; className?: string; children?: ReactNode }) {
+export function Photo({ of, dim = 0.6, words = "top", at, frame = "none", top, className = "", children }: { of: keyof typeof PHOTOS; dim?: number; words?: "top" | "bottom" | "all"; at?: string; frame?: "none" | "side" | "wide"; top?: boolean; className?: string; children?: ReactNode }) {
   const shade = (o: number) => `rgb(30 24 21 / ${(dim * o).toFixed(3)})`;
   return (
-    <div data-photo={of} data-frame={dim > 0 ? frame : undefined} className={`relative isolate overflow-hidden bg-cream-2 ${className}`}>
+    <div data-photo={of} data-top={top || undefined} data-frame={dim > 0 ? frame : undefined} className={`relative isolate overflow-hidden bg-cream-2 ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={PHOTOS[of].src} alt="" draggable={false} className="absolute inset-0 -z-10 size-full object-cover" style={{ objectPosition: at ?? FOCUS[of] }} />
       {dim > 0 && <span data-shade aria-hidden className="absolute inset-0 -z-10" style={{ background: words === "all" ? shade(1) : `linear-gradient(to ${words === "top" ? "bottom" : "top"}, ${shade(1)}, ${shade(0.92)} 28%, ${shade(0.4)} 62%, ${shade(0.12)})` }} />}

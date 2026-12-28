@@ -4,6 +4,7 @@ import { create } from "zustand";
 export const SKINS = [
   { id: "original", name: "Original", bar: "#faf8f5" },
   { id: "boutique", name: "Boutique", bar: "#ffe8dc" },
+  { id: "groovy", name: "Groovy", bar: "#fbe8d0" },
 ] as const;
 export type Skin = (typeof SKINS)[number]["id"];
 
@@ -17,6 +18,7 @@ export const useSkin = create<{ skin: Skin; load(): void; choose(s: Skin): void 
     document.documentElement.dataset.skin = skin;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SKINS.find((s) => s.id === skin)!.bar);
     set({ skin });
+    matchBar();
   };
   return {
     skin: "original",
@@ -32,3 +34,19 @@ export const useSkin = create<{ skin: Skin; load(): void; choose(s: Skin): void 
     },
   };
 });
+
+/** Colors the strip behind the phone's clock to match whatever is at the top of the screen.
+ * iPhones read that color from a fixed element at the top edge, but only when one appears or leaves, so a short-lived one makes them look again. */
+export function matchBar() {
+  requestAnimationFrame(() => {
+    const root = document.documentElement;
+    const tops = root.dataset.skin && root.dataset.skin !== "original" ? [...document.querySelectorAll<HTMLElement>("[data-top]")].filter((e) => e.checkVisibility()) : [];
+    const color = tops.length ? getComputedStyle(tops[tops.length - 1]).backgroundColor : "var(--paper)";
+    root.style.setProperty("--bar", color);
+    const strip = document.createElement("div");
+    strip.style.cssText = "position:fixed;inset:0 0 auto;height:16px;z-index:2147483647;pointer-events:none;background:var(--bar)";
+    document.body.append(strip);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(strip).backgroundColor);
+    requestAnimationFrame(() => requestAnimationFrame(() => strip.remove()));
+  });
+}

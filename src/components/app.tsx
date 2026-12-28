@@ -4,7 +4,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { CalendarDays, CircleCheck, MessageCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isInstalled, listenForInstall } from "@/lib/device";
-import { useSkin } from "@/lib/skin";
+import { matchBar, useSkin } from "@/lib/skin";
 import { api, useApp, type Tab } from "@/lib/store";
 import { Mark } from "./art";
 import { Chat } from "./chat";
@@ -101,6 +101,8 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
     return () => { clearTimeout(t); stop(); };
   }, [circleId]);
 
+  useEffect(matchBar, [status]);
+
   // Someone already in a circle opened an invite link.
   useEffect(() => {
     if (status !== "ready" || !savedInvite()) return;
@@ -114,8 +116,8 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="frame">
-        {status === "loading" && <div className="grid h-full place-items-center"><Mark size={84} petal="var(--pink)" /></div>}
-        {status === "failed" && <div className="grid h-full place-items-center px-8 text-center"><div><p className="display title">Can&rsquo;t connect right now</p><p className="mb-5 mt-2 text-soft">Check your internet and try again.</p><Button onClick={() => { useApp.setState({ status: "loading" }); void useApp.getState().refresh(); }}>Try again</Button></div></div>}
+        {status === "loading" && <div className="grid h-full place-items-center bg-paper"><Mark size={84} petal="var(--pink)" /></div>}
+        {status === "failed" && <div className="grid h-full place-items-center bg-paper px-8 text-center"><div><p className="display title">Can&rsquo;t connect right now</p><p className="mb-5 mt-2 text-soft">Check your internet and try again.</p><Button onClick={() => { useApp.setState({ status: "loading" }); void useApp.getState().refresh(); }}>Try again</Button></div></div>}
         {status === "signedOut" && <Welcome invite={invite} />}
         {status === "needsProfile" && <NewProfile />}
         {status === "needsCircle" && <FindCircle invite={invite} onJoined={() => setJoined(true)} />}
@@ -136,11 +138,12 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
 function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings: () => void }) {
   const { tab, setTab, messages, readUpTo, me } = useApp();
   const unread = messages.some((m) => m.user_id !== me!.id && m.created_at > readUpTo);
+  useEffect(() => { matchBar(); return matchBar; }, [tab]);
   // Every tab stays in place, so each keeps its scroll position.
   const panel = (id: Tab) => ({ hidden: tab !== id, className: "absolute inset-0" });
   return (
     <>
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 bg-paper">
         <div {...panel("today")}><Today openSettings={openSettings} openRecap={openRecap} /></div>
         <div {...panel("circle")}><CircleTab openRecap={openRecap} /></div>
         <div {...panel("chat")}><Chat active={tab === "chat"} /></div>
