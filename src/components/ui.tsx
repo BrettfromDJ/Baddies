@@ -91,7 +91,7 @@ export function Sheet({ open, onClose, title, children, hideTitle }: { open: boo
   return (
     <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} noBodyStyles>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/45" />
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/45" />
         <Drawer.Content aria-describedby={undefined} className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-[480px] flex-col rounded-t-[28px] bg-paper">
           <Drawer.Handle className="!mt-2.5 !h-1 !w-9 !bg-cream-2" />
           <div className={cx("flex items-start justify-between gap-4 px-5 pt-5", hideTitle && "sr-only")}>

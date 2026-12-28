@@ -29,11 +29,12 @@ export function PhotoPicker({ name, color, size, center, children }: { name: str
 
   const link = "press relative min-h-11 text-sm font-semibold";
   const choose = () => file.current?.click();
+  const remove = () => void run(async () => { await setPhoto(null); setFresh(null); setOpen(false); say("Photo removed"); }, "Couldn’t remove it. Try again?");
   return (
     <div className={cx(center && "flex flex-col items-center")}>
       <input ref={file} type="file" accept="image/*" hidden aria-label="Choose a photo" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="flex items-center gap-4">
-        <button type="button" onClick={choose} disabled={busy} aria-hidden tabIndex={-1} data-round className="press relative shrink-0 rounded-full">
+        <button type="button" onClick={() => { if (!src) return choose(); setImg(null); setOpen(true); }} disabled={busy} aria-label={src ? "Change or remove your photo" : "Choose a photo"} data-round className="press relative shrink-0 rounded-full">
           <Avatar name={name || "?"} color={color} size={size} src={src ?? null} />
           <span className={cx("absolute grid place-items-center rounded-full bg-white shadow-[inset_0_0_0_1px_var(--line)]", size < 90 ? "-bottom-1 -right-1 size-6.5" : "bottom-0 right-0 size-8")}><Camera size={size < 90 ? 14 : 16} /></span>
         </button>
@@ -41,9 +42,16 @@ export function PhotoPicker({ name, color, size, center, children }: { name: str
       </div>
       <div className="mt-1.5 flex gap-5">
         <button type="button" onClick={choose} disabled={busy} className={link}>{src ? "Change photo" : "Add a photo"}</button>
-        {src && <button type="button" disabled={busy} className={cx(link, "text-soft")} onClick={() => void run(async () => { await setPhoto(null); setFresh(null); say("Photo removed"); }, "Couldn’t remove it. Try again?")}>Remove</button>}
+        {src && <button type="button" disabled={busy} className={link} onClick={remove}>Remove photo</button>}
       </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Position your photo">
+      <Sheet open={open} onClose={() => setOpen(false)} title={img ? "Position your photo" : "Your photo"}>
+        {!img && (
+          <>
+            <div className="mb-6 flex justify-center"><Avatar name={name || "?"} color={color} size={140} src={src ?? null} /></div>
+            <Button onClick={choose} disabled={busy}>Choose a new photo</Button>
+            <Button kind="cream" className="mt-2" onClick={remove} disabled={busy}>{busy ? "Removing…" : "Remove photo"}</Button>
+          </>
+        )}
         {img && <Cropper key={img.src} img={img} busy={busy} onDone={(jpeg) => void run(async () => { setFresh(await setPhoto(jpeg)); setOpen(false); say("Photo saved"); }, "Your photo didn’t save. Try again?")} />}
       </Sheet>
     </div>
