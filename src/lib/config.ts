@@ -1,5 +1,7 @@
 /** The one place the app's name lives. */
 export const APP_NAME = "Bloom Society";
+/** Where the app lives. Push services use it to know who is sending. */
+export const APP_URL = "https://www.bloomsociety.app";
 export const TAGLINE = "Good days, kept together.";
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";

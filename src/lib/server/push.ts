@@ -1,6 +1,6 @@
 import "server-only";
 import { sendNotification, setVapidDetails } from "web-push";
-import { VAPID_KEY } from "../config";
+import { APP_URL, VAPID_KEY } from "../config";
 import { admin } from "./admin";
 
 export interface Push { title: string; body: string; url: string; tag: string }
@@ -9,9 +9,9 @@ export interface Push { title: string; body: string; url: string; tag: string }
 const SERVICES = [/^fcm\.googleapis\.com$/, /\.push\.apple\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
 
 export async function pushTo(userIds: string[], push: Push) {
-  const secret = process.env.VAPID_PRIVATE_KEY;
-  if (!userIds.length || !secret || !VAPID_KEY || !process.env.VAPID_SUBJECT) return;
-  setVapidDetails(process.env.VAPID_SUBJECT, VAPID_KEY, secret);
+  const secret = process.env.VAPID_PRIVATE_KEY?.trim();
+  if (!userIds.length || !secret || !VAPID_KEY) return;
+  setVapidDetails(APP_URL, VAPID_KEY, secret);
   const db = admin();
   const { data } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").in("user_id", userIds);
   await Promise.all(

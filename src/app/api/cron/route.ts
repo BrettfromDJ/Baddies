@@ -9,7 +9,7 @@ export const maxDuration = 60;
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
 function allowed(req: Request) {
-  const want = Buffer.from(`Bearer ${process.env.CRON_SECRET}`);
+  const want = Buffer.from(`Bearer ${process.env.CRON_SECRET?.trim()}`);
   const got = Buffer.from(req.headers.get("authorization") ?? "");
   return Boolean(process.env.CRON_SECRET) && want.length === got.length && timingSafeEqual(want, got);
 }

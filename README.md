@@ -20,8 +20,8 @@ With no environment variables it runs as a **demo** with sample people, saved on
 
 1. Create a Supabase project and run `supabase/migrations/`.
 2. Auth > Emails: set up an email sender (SMTP). Supabase's built-in one only reaches the project's own team. Put `{{ .Token }}` in both the **Magic Link** and **Confirm signup** templates, and set the code length to 6.
-3. Fill in the variables from `.env.example` in Vercel (`NEXT_PUBLIC_` ones as Config, the rest as Secret), then redeploy. New values only apply to new deployments.
-4. Fill in and run `supabase/schedule.sql` for reminders.
+3. Run `supabase/schedule.sql` for notifications. It shows two values to copy.
+4. Fill in the variables from `.env.example` in Vercel (`NEXT_PUBLIC_` ones as Config, the rest as Secret), then redeploy. New values only apply to new deployments.
 
 ## How it works
 
