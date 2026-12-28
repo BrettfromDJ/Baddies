@@ -16,7 +16,7 @@ import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "../she
 import { pop, useCard, useToday } from "../today";
 import { Avatar, cx, RingAvatar } from "../ui";
 import { burst } from "./fx";
-import { Big, Charm, DayFlower, GOAL_CHARM, GoalCharm, Strand, Strip } from "./kit";
+import { Big, Charm, DayFlower, GOAL_CHARM, GoalCharm, Strip } from "./kit";
 import { DayClosed } from "./moments";
 import { Hang, Liquid, Spin, type SpinHandle, type Spins } from "./toy";
 
@@ -63,7 +63,7 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
     <div className="scroll-area h-full pb-10">
       <header data-top className="glow relative overflow-hidden pb-3 [container-type:inline-size]">
         <div className="flex items-center justify-between px-4 pt-2">
-          <Strand word={me!.name.split(" ")[0]} />
+          <Charm of="aster" className="size-10" />
           <button type="button" onClick={openSettings} aria-label="Your profile and settings" data-round className="press grid size-12 shrink-0 place-items-center"><Avatar id={me!.id} name={me!.name} color={me!.color} size={48} /></button>
         </div>
         <h1 aria-label={title} className="relative mt-3 px-3"><Big text={n < 1 ? "SOON" : finished ? "DONE" : `DAY ${n}`} /></h1>

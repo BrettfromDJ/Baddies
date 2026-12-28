@@ -120,6 +120,9 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
 
   useEffect(matchBar, [status]);
 
+  // Signing out from the You panel leaves it open, and it would block whatever the next person sees.
+  useEffect(() => { if (status !== "ready") { setSettings(false); setRecap(false); } }, [status]);
+
   // Someone already in a circle opened an invite link.
   useEffect(() => {
     if (status !== "ready" || !savedInvite()) return;

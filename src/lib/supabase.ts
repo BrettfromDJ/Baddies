@@ -20,7 +20,7 @@ export function supabaseBackend(): Backend {
   const uid = async () => (await db.auth.getSession()).data.session?.user.id ?? "";
 
   /** Asks the server to send a phone notification. The message itself is already saved, so failures are quiet. */
-  async function notify(kind: "cheer" | "message" | "bloom", id: string) {
+  async function notify(kind: "cheer" | "message" | "bloom" | "charm", id: string) {
     const token = (await db.auth.getSession()).data.session?.access_token;
     await fetch("/api/notify", {
       method: "POST",
@@ -186,6 +186,7 @@ export function supabaseBackend(): Backend {
       await run(db.from("awards").upsert(kinds.map((kind) => ({ user_id, kind })), { onConflict: "user_id,kind", ignoreDuplicates: true }));
     },
     announceBloom: (day) => notify("bloom", day),
+    announceCharms: (kinds) => notify("charm", kinds.join()),
     savePush: async (s) => { await run(db.rpc("save_push", { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth })); },
     async testPush() {
       const token = (await db.auth.getSession()).data.session?.access_token;

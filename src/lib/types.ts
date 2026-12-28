@@ -154,6 +154,8 @@ export interface Backend {
   saveEarned(kinds: string[]): Promise<void>;
   /** Lets the circle know that everyone closed this day. The server checks, and tells people once. */
   announceBloom(day: string): Promise<void>;
+  /** Lets the circle know about charms I just earned and saved. */
+  announceCharms(kinds: string[]): Promise<void>;
   savePush(sub: { endpoint: string; p256dh: string; auth: string }): Promise<void>;
   /** Sends this person a notification now. Returns what went wrong, or nothing if it was sent. */
   testPush(): Promise<string>;

@@ -102,7 +102,7 @@ export function Cropper({ img, busy, onDone, tall, action = "Use this photo", wo
   return (
     <div data-vaul-no-drag>
       <div onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); if (fingers.current.size < 2) fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); }} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}
-        className={cx("relative mx-auto touch-none cursor-grab select-none overflow-hidden bg-cream-2 active:cursor-grabbing", tall ? "rounded-[20px]" : "rounded-full")} style={{ width: SW, height: SH }}>
+        className={cx("relative mx-auto touch-none cursor-grab select-none overflow-hidden bg-cream-2 active:cursor-grabbing", tall ? "rounded-[20px]" : "pin-crop rounded-full")} style={{ width: SW, height: SH }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img.src} alt="Your photo" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-w-none" style={{ width: w * base, height: h * base, transform: `translate(-50%, -50%) translate(${v.x}px, ${v.y}px) scale(${v.z})` }} />
       </div>

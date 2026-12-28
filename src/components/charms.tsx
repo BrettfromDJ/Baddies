@@ -59,7 +59,9 @@ import { Button, cx } from "./ui";
 
 const PICTURE: Record<string, { src: string }> = { apple, bolt, bouquet, butterfly, cake, camera, can, chick, cloud, clover3, clover4, comet, cone, crown, cupcake, diamond, disco, dome, flame, gemring, gift, key, ladybug, lemon, letter, medal, moon, owl, peach, polaroid, pompom, rainbow, rocket, shell, sprout, sun, sunflower, swan, tail, teacup, teddy, trophy, winged, worm };
 const useBox = create<{ open: boolean }>(() => ({ open: false }));
-const openBox = () => useBox.setState({ open: true });
+export const openCharms = () => useBox.setState({ open: true });
+
+export const pictureOf = (id: string) => PICTURE[id].src;
 
 export function AwardCharm({ id, earned = true, className }: { id: string; earned?: boolean; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -92,7 +94,7 @@ export function CharmShelf() {
   const next = all.filter((a) => !have.has(a.id) && !a.secret).sort((a, b) => left(a, facts) / a.need - left(b, facts) / b.need || a.need - b.need).slice(0, 3);
   return (
     <section className="px-4 pt-10" aria-label="Your charms">
-      <div className="flex items-end justify-between gap-3"><h2 className="display title">Your charms</h2><button type="button" className="pill press" onClick={openBox}>See all {all.length}</button></div>
+      <div className="flex items-end justify-between gap-3"><h2 className="display title">Your charms</h2><button type="button" className="pill press" onClick={openCharms}>See all {all.length}</button></div>
       <p className="mt-1 text-soft">{got ? `${got} earned so far` : "Finish a goal to earn your first one"}</p>
       {newest.length > 0 && <div className="glow panel mt-4 grid grid-cols-4 gap-1 rounded-[16px] px-2 py-3">{newest.map((a) => <button key={a.id} type="button" onClick={(e) => burst(e.currentTarget, { count: 8, power: 0.8 })} className="press flex flex-col items-center text-center"><AwardCharm id={a.id} className="w-full" /><span className="mt-1 text-[12.5px] font-semibold leading-tight text-ink">{a.title}</span></button>)}</div>}
       {next.length > 0 && <h3 className="mb-1 mt-6 font-semibold">Almost yours</h3>}
@@ -192,6 +194,8 @@ function Earning() {
   const { me, earned, earn } = useApp();
   const { now, saved } = useMyCharms();
   const [show, setShow] = useState<string[]>([]);
+  // Earned, but not shown yet because something else was on screen.
+  const waiting = useRef(new Set<string>());
   const mine = now.join(), kept = [...saved.keys()].join();
   useEffect(() => {
     // A second’s wait, so a goal tapped by accident and undone doesn’t count.
@@ -199,11 +203,14 @@ function Earning() {
     const look = () => {
       const ids = mine ? mine.split(",") : [], have = new Set(kept ? kept.split(",") : []);
       const unsaved = ids.filter((id) => !have.has(id));
-      if (earned && unsaved.length) earn(unsaved);
       const local = readLocal(me!.id) ?? [];
-      const fresh = unsaved.filter((id) => !local.includes(id));
+      const added = unsaved.filter((id) => !local.includes(id) && !waiting.current.has(id));
+      added.forEach((id) => waiting.current.add(id));
+      if (earned && unsaved.length) earn(unsaved, added);
+      const fresh = [...waiting.current];
       if (fresh.length) {
         if (document.querySelector('[role="dialog"]') || document.hidden) { t = setTimeout(look, 700); return; }
+        waiting.current.clear();
         setShow(fresh);
       }
       try { localStorage.setItem(localKey(me!.id), JSON.stringify([...new Set([...local, ...have, ...ids])])); } catch { /* shows again next time */ }
@@ -239,7 +246,7 @@ function Unlocked({ ids, onClose }: { ids: string[]; onClose: () => void }) {
         <h2 className="display hero mt-3 !text-ink">{one ? one.title : `${ids.length} charms for you`}</h2>
         <p className="mt-1.5 text-[17px] font-medium">{one ? one.how : "For everything you’ve already done."}</p>
         <Button className="mt-5" onClick={onClose}>Love it</Button>
-        <button type="button" className="mt-1 p-3 text-sm font-semibold" onClick={() => { onClose(); openBox(); }}>See all my charms</button>
+        <button type="button" className="mt-1 p-3 text-sm font-semibold" onClick={() => { onClose(); openCharms(); }}>See all my charms</button>
       </motion.div>
     </motion.div>,
     document.body,

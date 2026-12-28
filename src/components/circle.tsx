@@ -9,6 +9,7 @@ import { streak } from "@/lib/stats";
 import { api, useApp } from "@/lib/store";
 import type { Member } from "@/lib/types";
 import { GOAL_COLOR, Photo } from "./art";
+import { BraceletSection } from "./bracelet";
 import { GardenCard } from "./garden";
 import { PhotoWall } from "./moments";
 import { CircleForm, MemberSheet, plural } from "./sheets";
@@ -71,6 +72,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
       )}
 
       <GardenCard active={tab === "circle"} />
+      <BraceletSection active={tab === "circle"} />
       <PhotoWall />
 
       <button type="button" onClick={openRecap} className="press mx-4 mt-8 block w-[calc(100%-32px)] text-left text-on-photo">

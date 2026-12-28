@@ -66,8 +66,8 @@ interface State {
   reactMoment(id: string, emoji: string): void;
   /** Makes sure these photos can be shown. */
   needUrls(files: string[]): void;
-  /** Keeps charms I’ve just earned. */
-  earn(kinds: string[]): void;
+  /** Keeps charms I’ve earned, and tells the circle about the new ones. */
+  earn(kinds: string[], fresh: string[]): void;
   saveProfile(p: Omit<Profile, "id">): Promise<void>;
   /** Saves or removes my photo, and returns its address. */
   setPhoto(jpeg: Blob | null): Promise<string | null>;
@@ -271,14 +271,17 @@ export const useApp = create<State>((set, get) => {
         writeJson(URLS, Object.fromEntries(Object.entries(momentUrls).filter(([, u]) => !u.url.startsWith("blob:") && !u.url.startsWith("data:"))));
       }, () => { /* the frame stays empty, and the next look tries again */ }).finally(() => want.forEach((f) => asking.delete(f)));
     },
-    earn(kinds) {
+    earn(kinds, fresh) {
       const { me, earned } = get();
       if (!earned) return;
       const now = new Date().toISOString();
       edits++;
       set({ earned: [...kinds.map((kind): Earned => ({ user_id: me!.id, kind, earned_at: now })), ...earned] });
       // If this fails, the next load sees they’re missing and saves them then.
-      api().saveEarned(kinds).catch(() => {});
+      api().saveEarned(kinds).then(() => {
+        // A whole batch at once is someone catching up on old days, not news.
+        if (fresh.length && fresh.length <= 3) return api().announceCharms(fresh);
+      }).catch(() => {});
     },
 
     async saveProfile(p) {

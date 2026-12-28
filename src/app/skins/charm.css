@@ -91,6 +91,11 @@
   & .done-flower { background: url(../../charms/p_gold.webp) center / contain no-repeat; }
   & .goal-bar { background: linear-gradient(90deg, #9cbcff, #cfa5f5, #ff8fe0); }
   & .person { background: center / 104% no-repeat; }
+  /* A photo fills the whole flower, like an enamel pin: cut to its shape, a hair of their color around it, glass on top. */
+  & .pin { inset: 0.5%; }
+  & .pin, & .pin-crop { mask: url(../../charms/p_pink.webp) center / 104% 104% no-repeat; }
+  & .pin::after, & .pin-crop::after { content: ""; position: absolute; inset: 0; background: url(../../charms/pin.webp) center / 104% 104% no-repeat; pointer-events: none; }
+  & .pin-crop { border-radius: 0; }
   & .person[data-color="olive"] { background-image: url(../../charms/p_olive.webp); }
   & .person[data-color="blue"] { background-image: url(../../charms/p_blue.webp); }
   & .person[data-color="pink"] { background-image: url(../../charms/p_pink.webp); }

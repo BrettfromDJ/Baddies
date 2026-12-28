@@ -23,7 +23,7 @@ function unpack(name: Name) {
 }
 
 /** The same soft studio the charms are lit in: a lilac room with big white, pink and blue lights. */
-function studio() {
+export function studio() {
   const s = new Scene();
   const box = (color: string, power: number, size: [number, number, number], at: [number, number, number]) => {
     const m = new Mesh(new BoxGeometry(...size), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: power > 1 ? DoubleSide : BackSide }));

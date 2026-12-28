@@ -129,7 +129,7 @@ export function FindCircle({ invite, onJoined }: { invite: string; onJoined: () 
     return (
       <Screen title="Start a circle" text="You can change any of this later." back={() => setStep("choose")}>
         <CircleForm initial={{ name: "", start_date: today, length_days: 75, eat_goal: "Eat clean", water_oz: 80, workout_min: 45, read_pages: 10 }} today={today} submit="Create circle" busy={busy}
-          onSubmit={(c) => void run(async () => { await api().createCircle(c); await finish(); })} />
+          onSubmit={(c) => void run(async () => { await api().createCircle(c); onJoined(); await finish(); })} />
       </Screen>
     );
   if (step === "join")

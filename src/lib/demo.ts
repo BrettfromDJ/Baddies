@@ -154,6 +154,7 @@ export function demoBackend(): Backend {
     }),
     saveEarned: async (kinds) => change((d) => { d.earned!.push(...kinds.map((kind) => ({ user_id: ME, kind, earned_at: new Date().toISOString() }))); }),
     announceBloom: async () => {},
+    announceCharms: async () => {},
     savePush: async () => {},
     testPush: async () => "",
     removePush: async () => {},

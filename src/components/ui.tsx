@@ -31,7 +31,7 @@ export function Avatar({ id, name, color, size = 40, src }: { id?: string; name:
     <span className="person relative grid shrink-0 place-items-center font-semibold leading-none text-ink" data-color={COLORS[color] ? color : "olive"} style={{ width: size, height: size, fontSize: size * 0.4 }} aria-hidden>
       {[...name.trim()][0]?.toUpperCase()}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {photo && photo !== broken && <img src={photo} alt="" draggable={false} onError={() => setBroken(photo)} className="absolute left-[18%] top-[19%] size-[64%] rounded-full object-cover" />}
+      {photo && photo !== broken && <span className="pin absolute"><img src={photo} alt="" draggable={false} onError={() => setBroken(photo)} className="size-full object-cover" /></span>}
     </span>
   );
   return (

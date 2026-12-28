@@ -9,6 +9,7 @@ import { streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { Member } from "@/lib/types";
 import { CircleSettings, useCircle } from "../circle";
+import { BraceletSection } from "../bracelet";
 import { GardenHero } from "../garden";
 import { PhotoWall } from "../moments";
 import { MemberSheet } from "../sheets";
@@ -38,7 +39,9 @@ export function CharmCircle({ openRecap }: { openRecap: () => void }) {
         <GardenHero active={tab === "circle"} />
       </header>
 
-      <section className="px-4 pt-9" aria-label="Members">
+      <BraceletSection active={tab === "circle"} />
+
+      <section className="px-4 pt-10" aria-label="Members">
         <h2 className="display title">Everyone today</h2>
         <ul className="mt-1">
           {[...members].sort((a, b) => Number(b.id === me!.id) - Number(a.id === me!.id)).map((m) => {
