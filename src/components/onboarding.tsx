@@ -1,14 +1,13 @@
 "use client";
 
-import { ArrowLeft, ChevronRight } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { isInstalled, isIOS } from "@/lib/device";
 import { api, useApp } from "@/lib/store";
-import { Avatar, COLORS, Flower, FULL, useBar } from "./flower";
+import { Mark, Photo, Stars } from "./art";
 import { CircleForm, InstallSteps } from "./sheets";
-import { Button, ColorPicker, cx, Field, inputClass, rowClass, TextButton, useAction } from "./ui";
+import { Avatar, Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
 
 const INVITE = "baddies-invite";
 export const savedInvite = () => { try { return localStorage.getItem(INVITE) ?? ""; } catch { return ""; } };
@@ -16,11 +15,11 @@ export const saveInvite = (c: string) => { try { if (c) localStorage.setItem(INV
 
 function Screen({ title, text, back, children }: { title: string; text?: ReactNode; back?: () => void; children: ReactNode }) {
   return (
-    <div className="scroll-area under-bar h-full px-6 pb-[calc(env(safe-area-inset-bottom)+24px)]">
-      {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-3 mb-4 grid size-11 place-items-center"><ArrowLeft size={24} strokeWidth={1.8} /></button> : <div className="mb-6 pt-2"><Flower petals={FULL} tone={COLORS.pink} size={52} /></div>}
-      <h1 className="display title">{title}</h1>
-      {text && <p className="mt-1.5 text-soft">{text}</p>}
-      <div className="mt-7">{children}</div>
+    <div className="scroll-area h-full px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4">
+      {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-2 mb-5 grid size-11 place-items-center"><ArrowLeft size={22} /></button> : <div className="mb-6 pt-1"><Mark size={56} petal="#f7b3cf" /></div>}
+      <h1 className="display hero">{title}</h1>
+      {text && <p className="mt-3 text-base text-soft">{text}</p>}
+      <div className="mt-8">{children}</div>
     </div>
   );
 }
@@ -32,7 +31,6 @@ export function Welcome({ invite }: { invite: string }) {
   const [circle, setCircle] = useState<string | null>(null);
   const { busy, run } = useAction();
   const { refresh, say } = useApp();
-  useBar("#f4a51c", step === "hello");
   useEffect(() => { if (invite) api().peekCircle(invite).then(setCircle, () => {}); }, [invite]);
 
   const sendCode = () => run(() => api().sendCode(email.trim().toLowerCase()), "Couldn’t send a code. Check the email address, or wait a minute and try again.");
@@ -43,25 +41,24 @@ export function Welcome({ invite }: { invite: string }) {
 
   if (step === "hello")
     return (
-      <div className="relative isolate flex h-full flex-col overflow-hidden" style={{ background: COLORS.gold.a }}>
-        <div aria-hidden className="absolute inset-0 -z-10">
-          <motion.div initial={{ scale: 0.6, rotate: -50 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 1.4 }} className="absolute -left-[42%] -top-[22dvh] aspect-square w-[140%] max-w-[66dvh]"><Flower petals={FULL} tone={COLORS.pink} size="100%" detail turn={22} /></motion.div>
-          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.25, duration: 1.1, delay: 0.25 }} className="absolute -right-[22%] top-[29dvh] aspect-square w-[72%] max-w-[36dvh]"><Flower petals={FULL} tone={{ ...COLORS.gold, a: "#fff1d2" }} size="100%" detail turn={60} /></motion.div>
+      <Photo of="friends" dim={0.46} at="50% 100%" className="flex h-full flex-col justify-between text-white [margin-top:calc(env(safe-area-inset-top)*-1)]">
+        <Stars at={[[84, 37, 28, "var(--butter-2)", 12], [6, 45, 20, "var(--pink)", -12], [88, 47, 13, "#fff", 9]]} />
+        <div className="relative px-5 pt-[calc(env(safe-area-inset-top)+36px)]">
+          <h1 className="display break-words text-butter text-[clamp(40px,13vw,52px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
         </div>
-        <div className="mt-auto px-6 pb-[calc(env(safe-area-inset-bottom)+24px)]">
-          <h1 className="display hero break-words">{circle ? `Come join ${circle}` : "Four goals a day, with your people"}</h1>
-          <p className="mb-6 mt-3">{circle ? "Share your daily goals and cheer each other on." : "You’re a flower. Every goal you finish fills a petal, and everyone in your circle sees you bloom."}</p>
-          <Button onClick={() => setStep(isIOS() && !isInstalled() ? "install" : "email")}>{circle ? "Accept invite" : "Get started"}</Button>
+        <div className="relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
+          <p className="mb-5 text-[17px] font-semibold">{circle ? "You’ve been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
+          <Button kind="white" onClick={() => setStep(isIOS() && !isInstalled() ? "install" : "email")}>{circle ? "Accept invite" : "Get started"}</Button>
         </div>
-      </div>
+      </Photo>
     );
   // An iPhone's home screen app starts signed out, so add it first and sign in once, over there.
   if (step === "install")
     return (
       <Screen title="First, add it to your home screen" text="It opens like any other app, and it’s how cheers and reminders reach your phone. You’ll sign in there." back={() => setStep("hello")}>
         <InstallSteps ios />
-        {invite && <p className="mt-5 text-[15px] text-soft">Your invite comes with you. If you’re ever asked, the code is <strong className="whitespace-nowrap font-semibold tracking-wide text-ink">{invite}</strong>.</p>}
-        <TextButton className="mt-3" onClick={() => setStep("email")}>Sign in here instead</TextButton>
+        {invite && <p className="mt-5 text-center text-sm text-soft">Your invite comes with you. If you’re ever asked, the code is <strong className="whitespace-nowrap font-bold tracking-wide text-ink">{invite}</strong>.</p>}
+        <button type="button" className="mx-auto mt-3 block p-3 text-sm font-semibold text-soft" onClick={() => setStep("email")}>Sign in here instead</button>
       </Screen>
     );
   if (step === "email")
@@ -77,7 +74,7 @@ export function Welcome({ invite }: { invite: string }) {
     <Screen title="Check your email" text={<>We sent a code to <strong className="break-words font-semibold text-ink">{email}</strong>.{IS_DEMO && " This is a demo, so any 6 digits will work."}</>} back={() => { setStep("email"); setCode(""); }}>
       <input className={cx(inputClass, "display h-18 text-center !text-[38px] tracking-[0.2em]")} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} aria-label="6-digit code" placeholder="000000" disabled={busy} value={code}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); setCode(v); if (v.length === 6) void verify(v); }} />
-      <TextButton disabled={busy} className="mt-3" onClick={() => void sendCode().then((ok) => ok && say("New code sent"))}>Send a new code</TextButton>
+      <button type="button" disabled={busy} className="mx-auto mt-3 block p-3 font-bold text-blue" onClick={() => void sendCode().then((ok) => ok && say("New code sent"))}>Send a new code</button>
     </Screen>
   );
 }
@@ -85,14 +82,14 @@ export function Welcome({ invite }: { invite: string }) {
 export function NewProfile() {
   const { saveProfile } = useApp();
   const [name, setName] = useState("");
-  const [color, setColor] = useState(() => Object.keys(COLORS)[Math.floor(Math.random() * 7)]);
+  const [color, setColor] = useState(() => Object.keys(COLORS)[Math.floor(Math.random() * 6)]);
   const { busy, run } = useAction();
   return (
-    <Screen title="Pick your flower" text="This is how your circle will see you.">
+    <Screen title="Nice to meet you" text="This is how your circle will see you.">
       <form className="space-y-7" onSubmit={(e) => { e.preventDefault(); void run(() => saveProfile({ name: name.trim(), color, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, reminder_on: true, reminder_time: "19:30" })); }}>
-        <div className="flex justify-center py-1"><Avatar name={name || "?"} color={color} size={148} /></div>
+        <div className="flex justify-center py-1"><Avatar name={name || "?"} color={color} size={112} /></div>
         <Field label="Your name"><input className={inputClass} value={name} maxLength={30} autoFocus autoComplete="given-name" onChange={(e) => setName(e.target.value)} placeholder="First name" /></Field>
-        <ColorPicker value={color} onChange={setColor} />
+        <div><p className="mb-3 text-sm font-semibold">Pick a color</p><ColorPicker value={color} onChange={setColor} /></div>
         <Button type="submit" disabled={busy || !name.trim()}>Continue</Button>
       </form>
     </Screen>
@@ -124,10 +121,11 @@ export function FindCircle({ invite, onJoined }: { invite: string; onJoined: () 
     );
   return (
     <Screen title="Find your people" text="A circle shares four daily goals: eating, water, a workout and reading.">
-      {([["join", "I have an invite", "Join a circle with a code"], ["create", "Start a new circle", "Set the goals, then invite everyone"]] as const).map(([to, title, text]) => (
-        <button key={to} type="button" onClick={() => setStep(to)} className={cx(rowClass, "press w-full py-4 text-left")}><span className="flex-1"><span className="block font-semibold">{title}</span><span className="block text-soft">{text}</span></span><ChevronRight size={22} strokeWidth={1.8} /></button>
-      ))}
-      <div className="border-t border-line pt-3"><TextButton className="!text-soft" onClick={() => void run(signOut)}>Sign out</TextButton></div>
+      <div className="space-y-3">
+        <button type="button" onClick={() => setStep("join")} className="press block w-full text-left text-white"><Photo of="hands" dim={0.5} words="bottom" className="flex h-48 flex-col justify-end rounded-[28px] p-5"><span className="display title block text-butter">I have an invite</span><span className="mt-1 block text-sm font-semibold">Join a circle with a code</span></Photo></button>
+        <button type="button" onClick={() => setStep("create")} className="press block w-full text-left text-white"><Photo of="desk" dim={0.5} words="bottom" className="flex h-48 flex-col justify-end rounded-[28px] p-5"><span className="display title block text-butter">Start a new circle</span><span className="mt-1 block text-sm font-semibold">Set the goals, then invite everyone</span></Photo></button>
+      </div>
+      <button type="button" className="mx-auto mt-6 block p-3 text-sm font-semibold text-soft" onClick={() => void run(signOut)}>Sign out</button>
     </Screen>
   );
 }

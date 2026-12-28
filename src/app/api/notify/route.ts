@@ -20,8 +20,8 @@ export async function POST(req: Request) {
 
   if (kind === "cheer") {
     const { data: c } = await db.from("cheers").update({ notified_at: now })
-      .eq("id", id).eq("from_user", user).is("notified_at", null).select("to_user, note").maybeSingle();
-    if (c && me) await pushTo([c.to_user], { title: `${me.name} sent you a flower`, body: c.note || "Open it in your circle.", url: "/?tab=circle", tag: `cheer-${id}` });
+      .eq("id", id).eq("from_user", user).is("notified_at", null).select("to_user, emoji, note").maybeSingle();
+    if (c && me) await pushTo([c.to_user], { title: `${me.name} cheered you on ${c.emoji}`, body: c.note || "Keep going, you've got this.", url: "/?tab=circle", tag: `cheer-${id}` });
   } else {
     const { data: m } = await db.from("messages").update({ notified_at: now })
       .eq("id", id).eq("user_id", user).is("notified_at", null).select("body, circle_id").maybeSingle();

@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { CalendarDays, CircleCheck, MessageCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isInstalled, listenForInstall } from "@/lib/device";
-import { coreDone } from "@/lib/goals";
 import { api, useApp, type Tab } from "@/lib/store";
+import { Mark } from "./art";
 import { Chat } from "./chat";
 import { CircleTab } from "./circle";
-import { COLORS, colorOf, Flower, FULL, useBar } from "./flower";
 import { FindCircle, NewProfile, savedInvite, saveInvite, Welcome } from "./onboarding";
 import { Progress } from "./progress";
 import { Recap } from "./recap";
@@ -16,11 +16,11 @@ import { Today } from "./today";
 import { Button, cx } from "./ui";
 import { WelcomeToCircle } from "./welcome";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "today", label: "Today" },
-  { id: "circle", label: "Circle" },
-  { id: "chat", label: "Chat" },
-  { id: "progress", label: "Days" },
+const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
+  { id: "today", label: "Today", icon: CircleCheck },
+  { id: "circle", label: "Circle", icon: Users },
+  { id: "chat", label: "Chat", icon: MessageCircle },
+  { id: "progress", label: "Progress", icon: CalendarDays },
 ];
 
 export function App({ invite: fromLink = "" }: { invite?: string }) {
@@ -112,7 +112,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="frame">
-        {status === "loading" && <div className="grid h-full place-items-center"><span className="animate-pulse"><Flower petals={FULL} tone={COLORS.pink} size={84} /></span></div>}
+        {status === "loading" && <div className="grid h-full place-items-center"><Mark size={84} petal="#f7b3cf" /></div>}
         {status === "failed" && <div className="grid h-full place-items-center px-8 text-center"><div><p className="display title">Can&rsquo;t connect right now</p><p className="mb-5 mt-2 text-soft">Check your internet and try again.</p><Button onClick={() => { useApp.setState({ status: "loading" }); void useApp.getState().refresh(); }}>Try again</Button></div></div>}
         {status === "signedOut" && <Welcome invite={invite} />}
         {status === "needsProfile" && <NewProfile />}
@@ -132,9 +132,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
 }
 
 function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings: () => void }) {
-  const { tab, setTab, messages, readUpTo, me, entries, day } = useApp();
-  const tone = colorOf(me!.color);
-  useBar(tab === "today" ? (coreDone(entries, me!.id, day) === 4 ? tone.a : tone.t) : tab === "circle" ? "#e4efe3" : "#ffffff");
+  const { tab, setTab, messages, readUpTo, me } = useApp();
   const unread = messages.some((m) => m.user_id !== me!.id && m.created_at > readUpTo);
   // Every tab stays in place, so each keeps its scroll position.
   const panel = (id: Tab) => ({ hidden: tab !== id, className: "absolute inset-0" });
@@ -146,14 +144,14 @@ function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings
         <div {...panel("chat")}><Chat active={tab === "chat"} /></div>
         <div {...panel("progress")}><Progress /></div>
       </div>
-      <nav className="tabbar flex shrink-0 justify-between border-t border-line bg-paper px-3 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5" aria-label="Main">
-        {TABS.map(({ id, label }) => {
+      <nav className="tabbar grid shrink-0 grid-cols-4 border-t border-line bg-paper pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5" aria-label="Main">
+        {TABS.map(({ id, label, icon: Icon }) => {
           const on = tab === id;
           return (
             <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => { if (on) document.querySelector("main .scroll-area:not([hidden] *)")?.scrollTo({ top: id === "chat" ? 1e9 : 0, behavior: "smooth" }); setTab(id); }}
-              className={cx("press relative h-13 px-4", on ? "font-semibold text-ink" : "text-soft")}>
+              className={cx("press flex flex-col items-center gap-0.5 py-1 text-xs", on ? "font-bold text-ink" : "font-medium text-soft")}>
+              <span className={cx("relative grid h-8 w-14 place-items-center rounded-full transition-colors", on && "bg-pink")}><Icon size={22} strokeWidth={on ? 2.4 : 1.8} />{id === "chat" && unread && !on && <span className="absolute right-3 top-0.5 size-3 rounded-full bg-danger ring-2 ring-white"><span className="sr-only">New messages</span></span>}</span>
               {label}
-              {id === "chat" && unread && !on && <span className="absolute right-1.5 top-3 size-2 rounded-full bg-danger"><span className="sr-only">New messages</span></span>}
             </button>
           );
         })}
@@ -172,7 +170,7 @@ function Toast() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-5 z-[70] flex justify-center" style={{ top: "calc(env(safe-area-inset-top) + 12px)" }}>
       <AnimatePresence>
-        {toast && <motion.p key={toast.id} initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.45 }} className="absolute max-w-[420px] rounded-full bg-ink px-5 py-3 text-center font-semibold text-white">{toast.text}</motion.p>}
+        {toast && <motion.p key={toast.id} initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.45 }} className="absolute max-w-[420px] rounded-full bg-ink px-5 py-3 text-center text-sm font-bold text-butter shadow-lg">{toast.text}</motion.p>}
       </AnimatePresence>
     </div>
   );

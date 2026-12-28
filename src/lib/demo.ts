@@ -3,7 +3,7 @@ import { CORE } from "./goals";
 import type { Backend, Entry, Snapshot } from "./types";
 
 /** Sample people and history, so every screen can be tried before a database exists. Saved on the device only. */
-const KEY = "baddies-demo-4";
+const KEY = "baddies-demo-3";
 const ME = "me";
 
 function seed(): Snapshot {
@@ -33,13 +33,13 @@ function seed(): Snapshot {
   add("nora", today, "water", 40, false);
   return {
     me: { id: ME, name: "Dana", color: "pink", timezone: "America/Phoenix", reminder_on: true, reminder_time: "19:30" },
-    circle: { id: "demo", name: "The Sunday Table", invite_code: "DEMO2345", start_date: start, length_days: 75, eat_goal: "Eat clean", water_oz: 80, workout_min: 45, read_pages: 10 },
+    circle: { id: "demo", name: "The Sunday Table", invite_code: "DEMO2345", start_date: start, length_days: 75, eat_goal: "Eat clean, feel radiant", water_oz: 80, workout_min: 45, read_pages: 10 },
     members: [
       { id: ME, name: "Dana", color: "pink", role: "owner", joined_on: start },
-      { id: "maya", name: "Maya", color: "gold", role: "member", joined_on: start },
+      { id: "maya", name: "Maya", color: "olive", role: "member", joined_on: start },
       { id: "jess", name: "Jess", color: "blue", role: "member", joined_on: start },
-      { id: "nora", name: "Nora", color: "plum", role: "member", joined_on: start },
-      { id: "ellie", name: "Ellie", color: "tomato", role: "member", joined_on: start },
+      { id: "nora", name: "Nora", color: "tomato", role: "member", joined_on: start },
+      { id: "ellie", name: "Ellie", color: "plum", role: "member", joined_on: start },
     ],
     goals: [
       { id: "g1", user_id: ME, title: "Morning stretch", emoji: "🌤️", target: 1, unit: "", step: 1, shared: false, archived: false },

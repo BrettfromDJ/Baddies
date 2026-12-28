@@ -66,8 +66,8 @@ export function weeklyRecap(m: EntryMap, circle: Circle, members: Member[], chee
   });
   type Row = (typeof per)[number];
   const kinds: { title: string; score: (r: Row) => number; detail: (r: Row) => string }[] = [
-    { title: "Most days in bloom", score: (r) => r.closed, detail: (r) => `${r.closed} full ${r.closed === 1 ? "day" : "days"}` },
-    { title: "Biggest cheerleader", score: (r) => r.cheers, detail: (r) => `${r.cheers} ${r.cheers === 1 ? "flower" : "flowers"} sent` },
+    { title: "Closed the most days", score: (r) => r.closed, detail: (r) => `${r.closed} full ${r.closed === 1 ? "day" : "days"}` },
+    { title: "Biggest cheerleader", score: (r) => r.cheers, detail: (r) => `${r.cheers} ${r.cheers === 1 ? "cheer" : "cheers"} sent` },
     { title: "Bookworm", score: (r) => r.read, detail: (r) => `${r.read * circle.read_pages} pages read` },
     { title: "Always moving", score: (r) => r.workout, detail: (r) => `${r.workout} ${r.workout === 1 ? "workout" : "workouts"}` },
     { title: "Best hydrated", score: (r) => r.water, detail: (r) => `${r.water} oz of water` },

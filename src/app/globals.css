@@ -1,19 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #ffffff;
-  --cream: #f4f2f2;
-  --cream-2: #e4e0e1;
-  --ink: #1d1a1b;
-  --soft: #696365;
-  --line: #e8e5e6;
-  --leafy: #e4efe3;
-  --stem: #2d6a45;
-  --danger: #b3203f;
+  --paper: #f8f5f1;
+  --cream: #f1ece6;
+  --cream-2: #e6dfd7;
+  --ink: #2a2421;
+  --soft: #70665f;
+  --line: #e9e3dc;
+  --pink: #f7b3cf;
+  --pink-2: #fde3ec;
+  --butter: #fdf8bd;
+  --butter-2: #f6df7a;
+  --sky: #a9cdf0;
+  --lilac: #cdb8ea;
+  --sage: #b9d59a;
+  --leaf: #4d6b2c;
+  --blue: #2a6596;
+  --danger: #a32c4a;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
-/* Strong color belongs to people (see flower.tsx). Everything else is ink on white. */
 @theme inline {
   --color-paper: var(--paper);
   --color-cream: var(--cream);
@@ -21,7 +27,15 @@
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-line: var(--line);
-  --color-leafy: var(--leafy);
+  --color-pink: var(--pink);
+  --color-pink-2: var(--pink-2);
+  --color-butter: var(--butter);
+  --color-butter-2: var(--butter-2);
+  --color-sky: var(--sky);
+  --color-lilac: var(--lilac);
+  --color-sage: var(--sage);
+  --color-leaf: var(--leaf);
+  --color-blue: var(--blue);
   --color-danger: var(--danger);
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -31,9 +45,8 @@
   body {
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1.4;
+    font-size: 15px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -45,27 +58,26 @@
   input, textarea { font-size: 16px; -webkit-user-select: text; user-select: text; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   input:focus-visible, textarea:focus-visible, [data-vaul-drawer]:focus-visible { outline: none; }
 }
 
-/* Headings: one weight. Two sizes: title everywhere, hero for the invite and the recap. */
+/* Headings: one weight, and one size and one color per heading. Three sizes: hero (photos), title, and text-xl for small cards. */
 @utility display {
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  line-height: 1.1;
-}
-@utility title {
-  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 @utility hero {
-  font-size: clamp(36px, 11.2vw, 46px);
-  letter-spacing: -0.032em;
-  line-height: 1.04;
+  font-size: clamp(30px, 10vw, 40px);
 }
-/* The one inset every screen shares, and the space for the phone's status bar. */
-@utility under-bar {
-  padding-top: calc(env(safe-area-inset-top) + 14px);
+@utility title {
+  font-size: 25px;
+}
+/* Big standalone numbers. */
+@utility stat {
+  font-size: 48px;
+  line-height: 1;
 }
 @utility press {
   transition: transform 160ms var(--ease), opacity 160ms;
@@ -93,6 +105,7 @@
   display: flex;
   flex-direction: column;
   background: var(--paper);
+  padding-top: env(safe-area-inset-top);
 }
 [data-keyboard] .frame { inset: var(--vv-top, 0) 0 auto 0; height: var(--vv-height, 100%); }
 [data-keyboard] .tabbar { display: none; }
@@ -101,19 +114,12 @@
   .frame { box-shadow: 0 0 0 1px var(--line); }
 }
 
-/* Petals grow from the center of the flower. */
-.petal { transform-origin: 50px 50px; transition: transform 650ms cubic-bezier(0.3, 1.45, 0.5, 1); }
-.tone { transition: fill 600ms, stroke 600ms; }
-/* A finished day floods the top of the screen with your color, outwards from the flower. */
-.flood { clip-path: circle(0 at 50% 52%); transition: clip-path 900ms var(--ease); }
-.flood[data-on] { clip-path: circle(120% at 50% 52%); }
-@keyframes bloom {
-  0% { transform: scale(0.9) rotate(-90deg); }
-  60% { transform: scale(1.05) rotate(4deg); }
-  100% { transform: none; }
+@keyframes petal {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); opacity: 0; }
 }
-.bloom { animation: bloom 1100ms var(--ease); }
+.petal { animation: petal var(--t) cubic-bezier(0.3, 0.2, 0.6, 1) var(--d) both; }
 @media (prefers-reduced-motion: reduce) {
-  .petal, .tone, .flood { transition: none; }
-  .bloom { animation: none; }
+  .petal { display: none; }
 }

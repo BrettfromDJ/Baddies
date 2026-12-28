@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { pushState, turnOnPush, type PushState } from "@/lib/device";
 import { api, useApp } from "@/lib/store";
-import { Avatar } from "./flower";
 import { InstallSheet } from "./sheets";
-import { Button, ColorPicker, cx, Field, inputClass, Sheet, Switch, useAction } from "./ui";
+import { Avatar, Button, ColorPicker, cx, Field, inputClass, Sheet, Switch, useAction } from "./ui";
 
 export function Settings({ open, onClose }: { open: boolean; onClose: () => void }) {
   return <Sheet open={open} onClose={onClose} title="You"><Body onClose={onClose} /></Sheet>;
@@ -39,22 +38,22 @@ function Body({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4"><Avatar name={p.name || "?"} color={p.color} size={84} /><div className="flex-1"><Field label="Your name"><input className={inputClass} value={p.name} maxLength={30} autoComplete="given-name" onChange={(e) => setP({ ...p, name: e.target.value })} /></Field></div></div>
+      <div className="flex items-center gap-4"><Avatar name={p.name || "?"} color={p.color} size={72} /><div className="flex-1"><Field label="Your name"><input className={inputClass} value={p.name} maxLength={30} autoComplete="given-name" onChange={(e) => setP({ ...p, name: e.target.value })} /></Field></div></div>
       <ColorPicker value={p.color} onChange={(color) => setP({ ...p, color })} />
 
-      <div className="border-y border-line py-4">
+      <div className="rounded-3xl bg-cream p-4">
         <div className="flex items-center gap-3">
-          <div className="flex-1"><p>Evening nudge</p><p className="text-[15px] text-soft">Only if you still have goals left</p></div>
+          <div className="flex-1"><p className="font-semibold">Evening nudge</p><p className="text-sm text-soft">Only if you still have goals left</p></div>
           <Switch label="Evening nudge" on={p.reminder_on} onChange={(reminder_on) => setP({ ...p, reminder_on })} />
         </div>
-        {p.reminder_on && <label className="mt-3 flex items-center justify-between border-t border-line pt-3"><span>Remind me at</span><input type="time" required step={900} value={p.reminder_time} onChange={(e) => e.target.value && setP({ ...p, reminder_time: e.target.value })} className="h-11 rounded-xl bg-cream px-3" /></label>}
-        <div className="mt-3 border-t border-line pt-3">
-          {push === "on" ? <div className="flex items-center justify-between gap-3"><p className="text-[15px]">Notifications are on for this phone</p><Button small kind="cream" disabled={busy} onClick={() => void enable()}>Send a test</Button></div>
-            : push === "blocked" ? <p className="text-[15px] text-soft">Notifications are blocked. Turn them on for {APP_NAME} in your phone&rsquo;s settings.</p>
+        {p.reminder_on && <label className="mt-3 flex items-center justify-between border-t border-ink/8 pt-3"><span>Remind me at</span><input type="time" required step={900} value={p.reminder_time} onChange={(e) => e.target.value && setP({ ...p, reminder_time: e.target.value })} className="h-11 rounded-xl bg-white px-3" /></label>}
+        <div className="mt-3 border-t border-ink/8 pt-3">
+          {push === "on" ? <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-leaf">Notifications are on for this phone</p><Button small kind="white" disabled={busy} onClick={() => void enable()}>Send a test</Button></div>
+            : push === "blocked" ? <p className="text-sm text-soft">Notifications are blocked. Turn them on for {APP_NAME} in your phone&rsquo;s settings.</p>
             : push === "needsInstall" ? <Button small onClick={() => setInstall(true)}>Add to home screen to get notifications</Button>
-            : push === "unsupported" ? <p className="text-[15px] text-soft">This browser can&rsquo;t show notifications.</p>
+            : push === "unsupported" ? <p className="text-sm text-soft">This browser can&rsquo;t show notifications.</p>
             : <Button small disabled={busy || !push} onClick={() => void enable()}>Turn on notifications</Button>}
-          {result && <p role="status" className="mt-2 break-words text-[15px] text-soft">{result}</p>}
+          {result && <p role="status" className="mt-2 break-words text-sm text-soft">{result}</p>}
         </div>
       </div>
 
@@ -63,7 +62,7 @@ function Body({ onClose }: { onClose: () => void }) {
         say("Saved"); onClose();
       })}>Save changes</Button>
 
-      <div className="divide-y divide-line border-t border-line">
+      <div className="divide-y divide-line border-t border-line font-semibold">
         <button type="button" className="block w-full py-4 text-left" onClick={() => void run(signOut)}>Sign out</button>
         <Confirm on={sure === "leave"} label={`Leave ${circle!.name}`} yes="Yes, leave the circle" text={members.length === 1 ? "You’re the only one here, so the circle will be deleted." : "Your own goals and history stay with you."} busy={busy} ask={() => setSure("leave")} cancel={() => setSure("")}
           go={() => void run(async () => { await api().leaveCircle(); onClose(); await refresh(); })} />
