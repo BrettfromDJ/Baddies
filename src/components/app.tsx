@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { CalendarDays, CircleCheck, MessageCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { listenForInstall } from "@/lib/device";
+import { isInstalled, listenForInstall } from "@/lib/device";
 import { api, useApp, type Tab } from "@/lib/store";
 import { Mark } from "./art";
 import { Chat } from "./chat";
@@ -14,6 +14,7 @@ import { Recap } from "./recap";
 import { Settings } from "./settings";
 import { Today } from "./today";
 import { Button, cx } from "./ui";
+import { WelcomeToCircle } from "./welcome";
 
 const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
   { id: "today", label: "Today", icon: CircleCheck },
@@ -27,6 +28,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
   const circleId = useApp((s) => s.circle?.id);
   const [recap, setRecap] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [joined, setJoined] = useState(false);
   const [invite, setInvite] = useState(fromLink);
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
       navigator.serviceWorker.addEventListener("message", onMessage);
     }
 
-    // Phones slide the keyboard over the page. Shrink the app to what's still visible instead.
+    // Phones slide the keyboard over the page. Shrink the app to what’s still visible instead.
     const vv = window.visualViewport;
     let full = vv?.height ?? 0, open = false;
     const fit = () => {
@@ -101,7 +103,8 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
   useEffect(() => {
     if (status !== "ready" || !savedInvite()) return;
     const { circle, say } = useApp.getState();
-    if (savedInvite() !== circle!.invite_code) say(`You're already in ${circle!.name}`);
+    // An app added from an invite opens at that invite every time, so stay quiet there.
+    if (savedInvite() !== circle!.invite_code && !isInstalled()) say(`You’re already in ${circle!.name}`);
     saveInvite("");
     if (location.pathname !== "/") history.replaceState(null, "", "/");
   }, [status]);
@@ -110,14 +113,15 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
     <MotionConfig reducedMotion="user">
       <main className="frame">
         {status === "loading" && <div className="grid h-full place-items-center"><Mark size={84} petal="#f7b3cf" /></div>}
-        {status === "failed" && <div className="grid h-full place-items-center px-8 text-center"><div><p className="display text-[34px]">Can&rsquo;t connect right now</p><p className="mb-5 mt-2 text-soft">Check your internet and try again.</p><Button onClick={() => { useApp.setState({ status: "loading" }); void useApp.getState().refresh(); }}>Try again</Button></div></div>}
+        {status === "failed" && <div className="grid h-full place-items-center px-8 text-center"><div><p className="display title">Can&rsquo;t connect right now</p><p className="mb-5 mt-2 text-soft">Check your internet and try again.</p><Button onClick={() => { useApp.setState({ status: "loading" }); void useApp.getState().refresh(); }}>Try again</Button></div></div>}
         {status === "signedOut" && <Welcome invite={invite} />}
         {status === "needsProfile" && <NewProfile />}
-        {status === "needsCircle" && <FindCircle invite={invite} />}
+        {status === "needsCircle" && <FindCircle invite={invite} onJoined={() => setJoined(true)} />}
         {status === "ready" && (
           <>
             <Tabs openRecap={() => setRecap(true)} openSettings={() => setSettings(true)} />
             <Settings open={settings} onClose={() => setSettings(false)} />
+            <AnimatePresence>{joined && <WelcomeToCircle onClose={() => setJoined(false)} />}</AnimatePresence>
             <AnimatePresence>{recap && <Recap onClose={() => setRecap(false)} />}</AnimatePresence>
           </>
         )}
@@ -145,7 +149,7 @@ function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings
           const on = tab === id;
           return (
             <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => { if (on) document.querySelector("main .scroll-area:not([hidden] *)")?.scrollTo({ top: id === "chat" ? 1e9 : 0, behavior: "smooth" }); setTab(id); }}
-              className={cx("press flex flex-col items-center gap-0.5 py-1 text-[11px]", on ? "font-bold text-ink" : "font-medium text-soft")}>
+              className={cx("press flex flex-col items-center gap-0.5 py-1 text-xs", on ? "font-bold text-ink" : "font-medium text-soft")}>
               <span className={cx("relative grid h-8 w-14 place-items-center rounded-full transition-colors", on && "bg-pink")}><Icon size={22} strokeWidth={on ? 2.4 : 1.8} />{id === "chat" && unread && !on && <span className="absolute right-3 top-0.5 size-3 rounded-full bg-danger ring-2 ring-white"><span className="sr-only">New messages</span></span>}</span>
               {label}
             </button>

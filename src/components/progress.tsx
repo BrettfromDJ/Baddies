@@ -19,27 +19,27 @@ export function Progress() {
   const s = rangeStats(entries, me!.id, from, to);
   const run = streak(entries, me!.id, today);
   const canBack = month > from.slice(0, 7), canNext = month < today.slice(0, 7);
-  const arrow = "press grid size-10 place-items-center rounded-full bg-cream disabled:!opacity-30";
+  const arrow = "press grid size-11 place-items-center rounded-full bg-cream disabled:!opacity-30";
 
   return (
     <div className="scroll-area h-full pb-8">
-      <div className="px-3 pt-2">
-        <Photo of="desk" dim={0.44} className="h-[clamp(300px,45dvh,370px)] rounded-[28px] p-5 text-white">
-          <Stars at={[[70, 34, 20, "var(--butter-2)", 12], [78, 26, 12, "#fff", -8]]} />
-          <h1 className="on-photo relative"><span className="display block text-[clamp(44px,14vw,58px)]">your</span><span className="display block text-[clamp(44px,14vw,58px)] text-butter">progress</span></h1>
-          <div className="on-photo relative mt-5 flex gap-8">
-            <p><span className="display block text-[56px] tabular-nums">{run}</span><span className="mt-1 block text-sm font-semibold">{run === 1 ? "day" : "days"} in a row</span></p>
-            <p><span className="display block text-[56px] tabular-nums">{s.closed}</span><span className="mt-1 block text-sm font-semibold">of {s.days} days closed</span></p>
+      <div className="px-4 pt-2">
+        <Photo of="desk" dim={0.44} words="all" className="flex flex-col gap-6 rounded-[28px] p-5 pb-[60px] text-white">
+          <Stars at={[[87, 40, 22, "var(--butter-2)", 12], [81, 52, 12, "#fff", -8]]} />
+          <h1 className="display hero relative text-butter">Your progress</h1>
+          <div className="relative flex gap-10">
+            <p><span className="display stat block">{run}</span><span className="mt-1 block text-sm font-semibold">{run === 1 ? "day" : "days"} in a row</span></p>
+            <p><span className="display stat block">{s.closed}</span><span className="mt-1 block text-sm font-semibold">of {s.days} days closed</span></p>
           </div>
         </Photo>
       </div>
-      <section className="relative mx-5 -mt-10 rounded-[24px] bg-white p-4 shadow-[0_8px_30px_rgb(70_50_40/0.14)]" aria-label="Calendar">
+      <section className="relative mx-6 -mt-10 rounded-[24px] bg-white p-4 shadow-[0_8px_30px_rgb(70_50_40/0.14)]" aria-label="Calendar">
         <div className="flex items-center justify-between">
           <button type="button" aria-label="Earlier month" disabled={!canBack} onClick={() => setMonth(addMonths(month, -1))} className={arrow}><ChevronLeft size={18} /></button>
-          <h2 className="display text-[22px]">{formatDay(`${month}-01`, { month: "long", year: "numeric" })}</h2>
+          <h2 className="display text-xl">{formatDay(`${month}-01`, { month: "long", year: "numeric" })}</h2>
           <button type="button" aria-label="Later month" disabled={!canNext} onClick={() => setMonth(addMonths(month, 1))} className={arrow}><ChevronRight size={18} /></button>
         </div>
-        <div className="mt-3 grid grid-cols-7 gap-1.5 text-center">
+        <div className="mt-2 grid grid-cols-7 gap-1.5 text-center">
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="pb-1 text-xs text-soft" aria-hidden>{d}</span>)}
           {monthGrid(month).map((d, i) => {
             if (!d) return <span key={i} />;
@@ -56,8 +56,8 @@ export function Progress() {
         <p className="mt-4 flex gap-5 px-1 text-xs text-soft"><span className="flex items-center gap-2"><i className="size-3 rounded-full bg-pink" />Closed</span><span className="flex items-center gap-2"><i className="size-3 rounded-full bg-pink-2" />Partly done</span></p>
       </section>
 
-      <section className="px-5 pt-8" aria-label="By goal">
-        <h2 className="display mb-1.5 text-[30px]">Goal by goal</h2>
+      <section className="px-4 pt-8" aria-label="By goal">
+        <h2 className="display title mb-1">Goal by goal</h2>
         {CORE.map((g) => (
           <div key={g} className="flex items-center gap-3.5 border-b border-line py-3.5 last:border-0">
             <Photo of={g} dim={0} className="size-13 shrink-0 rounded-[14px]" />
@@ -68,7 +68,7 @@ export function Progress() {
           </div>
         ))}
       </section>
-      <p className="mx-5 mt-4 rounded-[22px] bg-butter p-4">Your best streak is <strong className="font-bold">{s.best} {s.best === 1 ? "day" : "days"}</strong>. A missed day restarts the streak, but every closed day still counts.</p>
+      <p className="mx-4 mt-5 rounded-[24px] bg-butter p-4">Your best streak is <strong className="font-bold">{s.best} {s.best === 1 ? "day" : "days"}</strong>. A missed day restarts the streak, but every closed day still counts.</p>
     </div>
   );
 }

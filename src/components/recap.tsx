@@ -20,32 +20,32 @@ export function Recap({ onClose }: { onClose: () => void }) {
   const week = addDays(lastWeek, 6) >= c.start_date ? lastWeek : startOfWeek(today);
   const r = useMemo(() => weeklyRecap(entries, c, members, cheers, week), [entries, c, members, cheers, week]);
   const range = `${formatDay(r.days[0], { month: "short", day: "numeric" })} to ${formatDay(r.days[6], { month: "short", day: "numeric" })}`;
-  const big = "text-butter display text-[clamp(88px,30vw,132px)] leading-[0.9] tabular-nums";
+  const big = "display text-[clamp(80px,26vw,112px)] !leading-none";
 
   const slides: { photo?: keyof typeof PHOTOS; bg: string; fg: string; body: ReactNode }[] = [
     {
       photo: "friends", bg: "", fg: "#fff",
-      body: <><h2><span className="display block text-[clamp(60px,20vw,84px)] text-butter">Your week</span> <span className="display block text-[clamp(44px,14vw,60px)]">{week === lastWeek ? "together" : "so far"}</span></h2><p className="mb-[44dvh] mt-4 text-lg font-semibold">{c.name}, {range}</p></>,
+      body: <><h2 className="display hero text-butter">{week === lastWeek ? "Your week together" : "Your week so far"}</h2><p className="mb-[46dvh] mt-2 text-lg font-semibold">{c.name}, {range}</p></>,
     },
     {
-      photo: "matcha", bg: "", fg: "var(--butter)",
-      body: <><p className="text-lg font-semibold text-white">Between you, you finished</p><p className={`${big} my-3`}>{r.goalsDone}</p><p className="display text-[36px] text-white">{r.goalsDone === 1 ? "goal" : "goals"}</p>
-        <dl className="mt-10 grid grid-cols-2 gap-x-4 gap-y-6 text-white">{([[r.pages, "pages read"], [r.workouts, "workouts"], [r.waterOz, "oz of water"], [r.fullDays, "full days closed"]] as const).map(([n, l]) => <div key={l} className="flex flex-col-reverse"><dt className="text-white">{l}</dt><dd className="display text-[36px]">{n.toLocaleString()}</dd></div>)}</dl></>,
+      photo: "matcha", bg: "", fg: "#fff",
+      body: <><p className={big}>{r.goalsDone}</p><p className="mt-2 text-lg font-semibold">{r.goalsDone === 1 ? "goal" : "goals"} finished between you</p>
+        <dl className="mt-10 grid grid-cols-2 gap-x-4 gap-y-6 text-white">{([[r.pages, "pages read"], [r.workouts, "workouts"], [r.waterOz, "oz of water"], [r.fullDays, "full days closed"]] as const).map(([n, l]) => <div key={l} className="flex flex-col-reverse"><dt className="text-white">{l}</dt><dd className="display title">{n.toLocaleString()}</dd></div>)}</dl></>,
     },
     {
       bg: "var(--pink)", fg: "var(--ink)",
-      body: <><h2 className="display text-[46px]">A gold star for everyone</h2>
-        <ul className="scroll-area mt-7 max-h-[56dvh] space-y-4">{r.awards.map((a) => <li key={a.member.id} className="flex items-center gap-4"><Avatar name={a.member.name} color={a.member.color === "pink" ? "gold" : a.member.color} size={52} /><div className="min-w-0"><p className="display text-[24px]">{a.title}</p><p className="mt-1 truncate">{a.member.id === me!.id ? "You" : a.member.name}, {a.detail}</p></div></li>)}</ul></>,
+      body: <><h2 className="display hero">A gold star for everyone</h2>
+        <ul className="scroll-area relative z-20 mt-6 max-h-[60dvh] space-y-[clamp(10px,2dvh,16px)]">{r.awards.map((a) => <li key={a.member.id} className="flex items-center gap-4"><Avatar name={a.member.name} color={a.member.color === "pink" ? "gold" : a.member.color} size={52} /><div className="min-w-0"><p className="text-lg font-bold leading-snug">{a.title}</p><p className="truncate">{a.member.id === me!.id ? "You" : a.member.name}, {a.detail}</p></div></li>)}</ul></>,
     },
     {
       bg: "var(--sky)", fg: "var(--ink)",
-      body: <><h2 className="display text-[46px]">And here&rsquo;s your week</h2>
+      body: <><h2 className="display hero">And here&rsquo;s your week</h2>
         <div className="mt-9 flex h-52 items-end gap-2">{r.days.map((d) => { const k = coreDone(entries, me!.id, d); return <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><motion.div initial={{ height: 0 }} animate={{ height: `${10 + k * 20}%` }} transition={{ type: "spring", bounce: 0.2, duration: 0.8 }} className="w-full rounded-2xl" style={{ background: k === 4 ? "var(--butter-2)" : "rgb(255 255 255 / .6)" }} /><span className="text-sm">{formatDay(d, { weekday: "narrow" })}</span><span className="sr-only">{k} of 4</span></div>; })}</div>
         <p className="mt-7 text-lg">{(() => { const n = r.days.filter((d) => coreDone(entries, me!.id, d) === 4).length; return n ? `You closed ${n} ${n === 1 ? "day" : "days"}. The gold ones are all yours.` : "Every goal you checked off counts. Next week is wide open."; })()}</p></>,
     },
     {
       photo: "hands", bg: "", fg: "#fff",
-      body: <><p className="text-lg font-semibold">You all sent</p><p className={`${big} my-3`}>{r.cheers}</p><p className="display text-[36px]">{r.cheers === 1 ? "cheer" : "cheers"}</p><p className="mt-5 text-lg">{r.cheers ? "Keep them coming." : "Someone could use one this week."}</p>
+      body: <><p className={big}>{r.cheers}</p><p className="mt-2 text-lg font-semibold">{r.cheers === 1 ? "cheer" : "cheers"} sent to each other</p><p className="mt-1 text-lg">{r.cheers ? "Keep them coming." : "Someone could use one this week."}</p>
         <Button kind="white" className="relative z-20 mt-9" onClick={() => { setTab("chat"); onClose(); }}>Say well done in chat</Button></>,
     },
   ];
@@ -61,10 +61,10 @@ export function Recap({ onClose }: { onClose: () => void }) {
     <motion.div role="dialog" aria-modal aria-label="Weekly recap" className="fixed inset-0 z-50 mx-auto max-w-[480px] overflow-hidden" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", bounce: 0, duration: 0.5 }}>
       <AnimatePresence initial={false}>
         <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0 isolate flex flex-col justify-center px-7 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+72px)]" style={{ background: s.bg, color: s.fg }}>
-          {s.photo ? <Photo of={s.photo} dim={s.photo === "friends" ? 0.3 : 0.46} words={s.photo === "friends" ? "top" : "all"} className="!absolute inset-0 -z-10" /> : <Stars at={[[80, 13, 34, "#fff", 12], [68, 18, 18, "var(--butter)", -10], [8, 88, 26, "#fff", -14], [84, 90, 16, "var(--butter)", 8]]} />}
+          {s.photo ? <Photo of={s.photo} dim={s.photo === "friends" ? 0.46 : 0.5} words={s.photo === "friends" ? "top" : "all"} className="!absolute inset-0 -z-10" /> : <Stars at={[[82, 11, 30, "#fff", 12], [74, 11, 14, "var(--butter)", -10], [7, 93, 22, "#fff", -14], [88, 94, 14, "var(--butter)", 8]]} />}
           <button type="button" aria-label="Back" onClick={back} className="absolute inset-y-0 left-0 z-10 w-1/3" />
           <button type="button" aria-label="Next" onClick={next} className="absolute inset-y-0 right-0 z-10 w-2/3" />
-          <motion.div initial={{ y: 18 }} animate={{ y: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} className={s.photo && "on-photo"}>{s.body}</motion.div>
+          <motion.div initial={{ y: 18 }} animate={{ y: 0 }} transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}>{s.body}</motion.div>
         </motion.div>
       </AnimatePresence>
       <div className="absolute inset-x-5 z-20 flex items-center gap-3" style={{ top: "calc(env(safe-area-inset-top) + 14px)", color: s.fg }}>

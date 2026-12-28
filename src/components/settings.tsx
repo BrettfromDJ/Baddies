@@ -27,14 +27,14 @@ function Body({ onClose }: { onClose: () => void }) {
     setResult("");
     let s: PushState;
     try { s = await turnOnPush(); } catch (e) {
-      if (!IS_DEMO) setResult(`This phone couldn't be set up (${(e as Error).message.slice(0, 120)}).`);
+      if (!IS_DEMO) setResult(`This phone couldn’t be set up (${(e as Error).message.slice(0, 120)}).`);
       throw e;
     }
     setPush(s);
     if (s !== "on") return say("Notifications are still off");
     const problem = await api().testPush();
-    setResult(problem ? `The test didn't send (${problem}).` : "Test sent. It should arrive in a few seconds.");
-  }, IS_DEMO ? "Notifications turn on once the app is live." : "Couldn't turn on notifications. Try again?");
+    setResult(problem ? `The test didn’t send (${problem}).` : "Test sent. It should arrive in a few seconds.");
+  }, IS_DEMO ? "Notifications turn on once the app is live." : "Couldn’t turn on notifications. Try again?");
 
   return (
     <div className="space-y-6">
@@ -64,7 +64,7 @@ function Body({ onClose }: { onClose: () => void }) {
 
       <div className="divide-y divide-line border-t border-line font-semibold">
         <button type="button" className="block w-full py-4 text-left" onClick={() => void run(signOut)}>Sign out</button>
-        <Confirm on={sure === "leave"} label={`Leave ${circle!.name}`} yes="Yes, leave the circle" text={members.length === 1 ? "You're the only one here, so the circle will be deleted." : "Your own goals and history stay with you."} busy={busy} ask={() => setSure("leave")} cancel={() => setSure("")}
+        <Confirm on={sure === "leave"} label={`Leave ${circle!.name}`} yes="Yes, leave the circle" text={members.length === 1 ? "You’re the only one here, so the circle will be deleted." : "Your own goals and history stay with you."} busy={busy} ask={() => setSure("leave")} cancel={() => setSure("")}
           go={() => void run(async () => { await api().leaveCircle(); onClose(); await refresh(); })} />
         <Confirm on={sure === "delete"} label="Delete my account" yes="Yes, delete everything" text="This removes your profile, goals, history and messages for good." busy={busy} danger ask={() => setSure("delete")} cancel={() => setSure("")}
           go={() => void run(async () => { await api().deleteAccount(); clear(); })} />

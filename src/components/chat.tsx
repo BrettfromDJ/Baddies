@@ -46,14 +46,14 @@ export function Chat({ active }: { active: boolean }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b border-line px-5 pb-3 pt-3">
-        <h1 className="display text-[30px]">{circle!.name}</h1>
-        <span className="flex -space-x-2">{members.slice(0, 5).map((m) => <span key={m.id} className="rounded-full ring-2 ring-paper"><Avatar name={m.name} color={m.color} size={30} /></span>)}</span>
+      <header className="flex items-center justify-between border-b border-line px-4 pb-3 pt-3">
+        <h1 className="display title min-w-0 truncate pb-0.5">{circle!.name}</h1>
+        <span className="flex shrink-0 -space-x-2">{members.slice(0, 5).map((m) => <span key={m.id} className="rounded-full ring-2 ring-paper"><Avatar name={m.name} color={m.color} size={30} /></span>)}</span>
       </header>
       <div ref={list} className="scroll-area flex-1 px-4 py-4" onScroll={(e) => { const t = e.currentTarget; if (t.clientHeight !== height.current) return; /* the keyboard moved it, not a person */ atEnd.current = t.scrollHeight - t.scrollTop - t.clientHeight < 60; }}>
         {/* Short chats sit at the bottom, next to the text box. */}
         <div className="flex min-h-full flex-col justify-end">
-        {!messages.length && <div className="grid flex-1 place-items-center text-center"><div><p className="display text-[34px]">Say hello</p><p className="mt-2 text-soft">Only the people in your circle can read this.</p></div></div>}
+        {!messages.length && <div className="grid flex-1 place-items-center text-center"><div><p className="display title">Say hello</p><p className="mt-2 text-soft">Only the people in your circle can read this.</p></div></div>}
         {messages.map((m, i) => {
           const prev = messages[i - 1], mine = m.user_id === me!.id;
           const day = toDay(new Date(m.created_at)), newDay = !prev || toDay(new Date(prev.created_at)) !== day;
@@ -64,7 +64,7 @@ export function Chat({ active }: { active: boolean }) {
           const open = picked === m.id;
           return (
             <div key={m.id}>
-              {newDay && <p className="py-3 text-center text-xs text-soft">{day === today ? "Today" : formatDay(day, { weekday: "long", month: "short", day: "numeric" })}</p>}
+              {newDay && <p className="pb-0 pt-5 text-center text-xs text-soft">{day === today ? "Today" : formatDay(day, { weekday: "long", month: "short", day: "numeric" })}</p>}
               <div className={cx("flex items-end gap-2", mine && "justify-end", first ? "mt-3" : "mt-1")}>
                 {!mine && <span className="w-8 shrink-0">{first && <Avatar name={who?.name ?? "?"} color={who?.color ?? "olive"} size={32} />}</span>}
                 <div className={cx("flex max-w-[78%] flex-col", mine ? "items-end" : "items-start")}>
@@ -89,7 +89,7 @@ export function Chat({ active }: { active: boolean }) {
           onTouchEnd={(e) => { if (document.activeElement !== e.currentTarget) { e.preventDefault(); e.currentTarget.focus({ preventScroll: true }); } }}
           onChange={(e) => { setText(e.target.value); e.target.style.height = "0"; e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`; }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
-          className="h-11 min-h-11 flex-1 resize-none rounded-[22px] bg-white px-4 py-2.5 leading-6 shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-soft/70" />
+          className="h-11 min-h-11 flex-1 resize-none rounded-[24px] bg-white px-4 py-2.5 leading-6 shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-soft/70" />
         <button type="submit" aria-label="Send" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} className="press grid size-11 shrink-0 place-items-center rounded-full bg-ink text-butter"><ArrowUp size={20} /></button>
       </form>
     </div>

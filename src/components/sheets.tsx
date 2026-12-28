@@ -15,7 +15,7 @@ import { Button, Choice, cx, Field, inputClass, RingAvatar, Sheet, Stepper, Swit
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const CHEERS = ["👏", "⭐", "💪", "🔥", "❤️", "🎉"];
 
-/** Someone's day, and a way to cheer them on. */
+/** Someone’s day, and a way to cheer them on. */
 export function MemberSheet({ member, onClose }: { member: Member | null; onClose: () => void }) {
   // Keep the last person on screen while the sheet slides away.
   const [shown, setShown] = useState(member);
@@ -38,10 +38,10 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
     <>
       <div className="flex flex-col items-center text-center">
         <RingAvatar name={m.name} color={m.color} done={done} size={92} />
-        <h2 className="as-typed mt-3 text-[32px]" aria-hidden>{m.name}</h2>
+        <h2 className="display title mt-3" aria-hidden>{m.name}</h2>
         <p className="mt-1 text-soft">{done === 4 ? "Closed the day" : `${done} of 4 today`}{run > 0 && `, ${run}-day streak`}</p>
       </div>
-      <ul className="mt-5 grid grid-cols-4 gap-2">
+      <ul className="mt-6 grid grid-cols-4 gap-2.5">
         {CORE.map((g) => {
           const ok = entryOf(entries, m.id, today, g)?.done;
           return (
@@ -57,9 +57,9 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
       {extra.map((c) => (
         <p key={c.key} className="mt-2 flex items-center gap-2 rounded-2xl bg-cream px-4 py-3"><span>{c.emoji}</span><span className="flex-1">{c.title}</span><span className="text-sm text-soft">{entryOf(entries, m.id, today, c.key)?.done ? "Done" : "Not yet"}</span></p>
       ))}
-      <div className="mt-5 flex justify-between" role="group" aria-label="Pick a cheer">
+      <div className="mt-6 flex justify-between gap-2" role="group" aria-label="Pick a cheer">
         {CHEERS.map((c) => (
-          <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={() => setEmoji(c)} className={cx("press grid size-13 place-items-center rounded-full text-[26px]", c === emoji ? "bg-pink" : "bg-white")}>{c}</button>
+          <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={() => setEmoji(c)} className={cx("press grid aspect-square min-w-0 max-w-13 flex-1 place-items-center rounded-full text-[clamp(20px,6.4vw,26px)]", c === emoji ? "bg-pink" : "bg-white")}>{c}</button>
         ))}
       </div>
       <input className={cx(inputClass, "mt-4")} placeholder="Add a note, if you like" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />
@@ -75,25 +75,25 @@ export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: 
   useEffect(() => { if (card) setShown(card); }, [card]);
   if (!shown || !me) return null;
   const value = entryOf(entries, me.id, day, shown.key)?.value ?? 0;
-  const quick = shown.core === "water" ? [8, 12, 16, 24, 32] : [1, 2, 5].map((n) => n * shown.step);
+  const quick = shown.core === "water" ? [8, 16, 24, 32] : [1, 2, 5].map((n) => n * shown.step);
   return (
     <Sheet open={card !== null} onClose={onClose} title={shown.core === "water" ? "Water" : shown.title}>
       {(() => {
         const text = <>
-          <p className="display text-[84px] tabular-nums" aria-live="polite">{value}</p>
-          <p className="mt-1 font-bold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
+          <p className="display text-[72px] !leading-none tabular-nums" aria-live="polite">{value}</p>
+          <p className="font-bold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
           <span aria-hidden className="mt-4 block h-3 overflow-hidden rounded-full bg-white/50"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
         </>;
-        return shown.core ? <Photo of={shown.core} dim={0.5} words="bottom" className="on-photo flex h-64 flex-col justify-end rounded-[24px] p-5 text-white">{text}</Photo>
+        return shown.core ? <Photo of={shown.core} dim={0.5} words="bottom" className="flex h-64 flex-col justify-end rounded-[24px] p-5 text-white">{text}</Photo>
           : <div className="flex h-64 flex-col justify-end rounded-[24px] bg-butter p-5"><span className="mb-auto text-5xl">{shown.emoji}</span>{text}</div>;
       })()}
-      <div className="mt-6 flex items-center justify-center gap-2">
-        <button type="button" aria-label={`Take away ${shown.step}`} disabled={value === 0} onClick={() => setValue(shown, value - shown.step)} className="press grid size-13 place-items-center rounded-full bg-cream"><Minus size={20} /></button>
-        <div className="no-bar flex gap-2 overflow-x-auto">
-          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 shrink-0 rounded-full bg-ink px-4 font-bold text-butter">+{n}</button>)}
-        </div>
+      <div className="mt-4 flex gap-2">
+        <button type="button" aria-label={`Take away ${shown.step}`} disabled={value === 0} onClick={() => setValue(shown, value - shown.step)} className="press grid h-13 flex-1 place-items-center rounded-full bg-cream-2"><Minus size={20} /></button>
+        <>
+          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 min-w-0 flex-1 rounded-full bg-ink font-bold text-butter">+{n}</button>)}
+        </>
       </div>
-      <button type="button" className="mx-auto mt-4 block p-2 text-sm font-semibold text-soft" onClick={() => setValue(shown, 0)}>Start over</button>
+      <button type="button" className="mx-auto mt-2 block p-3 text-sm font-semibold text-soft" onClick={() => setValue(shown, 0)}>Start over</button>
     </Sheet>
   );
 }
@@ -119,7 +119,7 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
   };
   return (
     <form onSubmit={save} className="space-y-5">
-      <Field label="What's the goal?"><input className={inputClass} value={g.title} maxLength={60} onChange={(e) => put({ title: e.target.value })} placeholder="Journal before bed" /></Field>
+      <Field label="What’s the goal?"><input className={inputClass} value={g.title} maxLength={60} onChange={(e) => put({ title: e.target.value })} placeholder="Journal before bed" /></Field>
       <div role="group" aria-label="Icon" className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
         {EMOJI.map((e) => <button key={e} type="button" aria-label={e} aria-pressed={g.emoji === e} onClick={() => put({ emoji: e })} className={cx("press grid size-12 shrink-0 place-items-center rounded-2xl text-2xl", g.emoji === e ? "bg-white ring-2 ring-inset ring-ink" : "bg-cream")}>{e}</button>)}
       </div>
@@ -137,12 +137,12 @@ function GoalForm({ goal, onClose }: { goal: Goal | null; onClose: () => void })
         <Switch label="Share with my circle" on={g.shared} onChange={(shared) => put({ shared })} />
       </div>
       <Button type="submit" disabled={!g.title.trim()}>{goal ? "Save" : "Add goal"}</Button>
-      {goal && <button type="button" className="mx-auto block p-2 text-sm font-semibold text-danger" onClick={() => { void saveGoal({ ...goal, archived: true }); onClose(); }}>Remove this goal</button>}
+      {goal && <button type="button" className="mx-auto !mt-2 block p-3 text-sm font-bold text-danger" onClick={() => { void saveGoal({ ...goal, archived: true }); onClose(); }}>Remove this goal</button>}
     </form>
   );
 }
 
-/** The circle's name, challenge length and shared targets. Used when creating and when editing. */
+/** The circle’s name, challenge length and shared targets. Used when creating and when editing. */
 export function CircleForm({ initial, today, submit, busy, onSubmit }: { initial: CircleDraft; today: string; submit: string; busy: boolean; onSubmit: (c: CircleDraft) => void }) {
   const [c, setC] = useState(initial);
   const put = (p: Partial<CircleDraft>) => setC((x) => ({ ...x, ...p }));
@@ -167,21 +167,25 @@ export function CircleForm({ initial, today, submit, busy, onSubmit }: { initial
   );
 }
 
-/** How to put the app on a home screen. Apple doesn't let a site do it for you. */
+export function InstallSteps({ ios }: { ios: boolean }) {
+  const steps = ios
+    ? [{ icon: <Share size={20} />, text: "Tap Share", more: "Don’t see it? Tap the ••• button first." }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home Screen", more: "You may need to scroll down a little." }, { icon: <Plus size={20} />, text: "Tap Add, then open it from there", more: "Look for the pink daisy." }]
+    : [{ icon: <span className="text-xl leading-none">⋮</span>, text: "Open your browser’s menu", more: "" }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home screen or Install", more: "" }];
+  return (
+    <ol className="space-y-2">
+      {steps.map((s) => <li key={s.text} className="flex items-center gap-4 rounded-[20px] bg-cream p-3 pr-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white">{s.icon}</span><span><span className="block font-bold">{s.text}</span>{s.more && <span className="block text-sm text-soft">{s.more}</span>}</span></li>)}
+    </ol>
+  );
+}
+
+/** How to put the app on a home screen. Apple doesn’t let a site do it for you. */
 export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open && typeof navigator === "undefined") return null;
   const ios = open && isIOS();
-  const steps = ios
-    ? [{ icon: <Share size={20} />, text: "Tap the Share button in Safari" }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home Screen" }, { icon: <Plus size={20} />, text: "Tap Add, then open it from your home screen" }]
-    : [{ icon: <span className="text-xl leading-none">⋮</span>, text: "Open your browser's menu" }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home screen or Install" }];
   return (
     <Sheet open={open} onClose={onClose} title={`Put ${APP_NAME} on your home screen`}>
       <p className="text-soft">It opens full screen like any other app, and it&rsquo;s how you get cheers and reminders on your phone.</p>
-      {open && canPromptInstall() ? <Button className="mt-5" onClick={() => { void promptInstall(); onClose(); }}>Add it now</Button> : (
-        <ol className="mt-5 space-y-2">
-          {steps.map((s) => <li key={s.text} className="flex items-center gap-4 rounded-2xl bg-cream p-3 pr-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white">{s.icon}</span><span className="font-semibold">{s.text}</span></li>)}
-        </ol>
-      )}
+      {open && canPromptInstall() ? <Button className="mt-5" onClick={() => { void promptInstall(); onClose(); }}>Add it now</Button> : <div className="mt-5"><InstallSteps ios={ios} /></div>}
       {ios && <p className="mt-4 text-sm text-soft">You&rsquo;ll sign in once more the first time you open it there.</p>}
     </Sheet>
   );

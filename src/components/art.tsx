@@ -40,7 +40,7 @@ export function Stars({ at }: { at: [number, number, number, string, number][] }
   return <span aria-hidden className="pointer-events-none absolute inset-0">{at.map(([x, y, s, c, t], i) => <span key={i} className="absolute" style={{ left: `${x}%`, top: `${y}%` }}><Star size={s} color={c} tilt={t} /></span>)}</span>;
 }
 
-/** The app's daisy. */
+/** The app’s daisy. */
 export function Mark({ size = 32, petal = "#fff", center = "#f6d75a" }: { size?: number; petal?: string; center?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" className="shrink-0" aria-hidden>

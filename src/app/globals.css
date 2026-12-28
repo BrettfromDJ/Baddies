@@ -46,7 +46,7 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 15px;
-    line-height: 1.4;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -62,20 +62,22 @@
   input:focus-visible, textarea:focus-visible, [data-vaul-drawer]:focus-visible { outline: none; }
 }
 
+/* Headings: one weight, and one size and one color per heading. Three sizes: hero (photos), title, and text-xl for small cards. */
 @utility display {
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  text-transform: lowercase;
-}
-/* Names and codes keep the capitals people typed. */
-@utility as-typed {
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.08;
 }
-@utility on-photo {
-  text-shadow: 0 1px 14px rgb(45 30 20 / 0.45), 0 1px 2px rgb(45 30 20 / 0.25);
+@utility hero {
+  font-size: clamp(30px, 10vw, 40px);
+}
+@utility title {
+  font-size: 25px;
+}
+/* Big standalone numbers. */
+@utility stat {
+  font-size: 48px;
+  line-height: 1;
 }
 @utility press {
   transition: transform 160ms var(--ease), opacity 160ms;
