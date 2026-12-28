@@ -4,6 +4,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { CalendarDays, CircleCheck, MessageCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isInstalled, listenForInstall } from "@/lib/device";
+import { useSkin } from "@/lib/skin";
 import { api, useApp, type Tab } from "@/lib/store";
 import { Mark } from "./art";
 import { Chat } from "./chat";
@@ -44,6 +45,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
     };
     follow(location.href);
     if (location.search) history.replaceState(null, "", location.pathname);
+    useSkin.getState().load();
     void start();
 
     const stopInstall = listenForInstall();
@@ -112,7 +114,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="frame">
-        {status === "loading" && <div className="grid h-full place-items-center"><Mark size={84} petal="#f7b3cf" /></div>}
+        {status === "loading" && <div className="grid h-full place-items-center"><Mark size={84} petal="var(--pink)" /></div>}
         {status === "failed" && <div className="grid h-full place-items-center px-8 text-center"><div><p className="display title">Can&rsquo;t connect right now</p><p className="mb-5 mt-2 text-soft">Check your internet and try again.</p><Button onClick={() => { useApp.setState({ status: "loading" }); void useApp.getState().refresh(); }}>Try again</Button></div></div>}
         {status === "signedOut" && <Welcome invite={invite} />}
         {status === "needsProfile" && <NewProfile />}

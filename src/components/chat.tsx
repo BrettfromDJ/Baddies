@@ -74,7 +74,7 @@ export function Chat({ active }: { active: boolean }) {
                       {REACTIONS.map((e) => <button key={e} type="button" aria-label={`React ${e}`} onClick={() => { react(m.id, e); setPicked(""); }} className={cx("press grid size-10 place-items-center rounded-full text-xl", rs.some((r) => r.user_id === me!.id && r.emoji === e) && "bg-cream-2")}>{e}</button>)}
                     </div>
                   )}
-                  <button type="button" onClick={() => setPicked(open ? "" : m.id)} aria-label={`${m.body}. Tap to react`} className={cx("whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-left [overflow-wrap:anywhere]", mine ? "bg-pink" : "bg-white shadow-[inset_0_0_0_1px_var(--line)]")}>{m.body}</button>
+                  <button type="button" onClick={() => setPicked(open ? "" : m.id)} aria-label={`${m.body}. Tap to react`} className={cx("bubble whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-left [overflow-wrap:anywhere]", mine ? "bg-pink" : "bg-white shadow-[inset_0_0_0_1px_var(--line)]")}>{m.body}</button>
                   {kinds.length > 0 && <span className={cx("relative -mt-1.5 flex gap-1", mine ? "mr-2" : "ml-2")}>{kinds.map((k) => <span key={k} className="rounded-full bg-white px-1.5 py-0.5 text-xs shadow-[0_0_0_1px_var(--line)]">{k}{rs.filter((r) => r.emoji === k).length > 1 && ` ${rs.filter((r) => r.emoji === k).length}`}</span>)}</span>}
                   {open && <span className="mt-1 px-1 text-xs text-soft">{clock(m.created_at)}</span>}
                 </div>

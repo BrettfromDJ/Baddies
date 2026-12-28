@@ -7,6 +7,7 @@ import { formatDay, weekOf } from "@/lib/dates";
 import { isInstalled, shareInvite } from "@/lib/device";
 import { coreCards, coreDone, entryOf, personalCard, type GoalCard } from "@/lib/goals";
 import { dayNumber, firstDayFor, isOver, lastDay } from "@/lib/stats";
+import { useSkin } from "@/lib/skin";
 import { useApp } from "@/lib/store";
 import type { Goal, Member } from "@/lib/types";
 import { GOAL_COLOR, Mark, Petals, Photo } from "./art";
@@ -15,6 +16,7 @@ import { Avatar, cx, RingAvatar } from "./ui";
 
 export function Today({ openSettings, openRecap }: { openSettings: () => void; openRecap: () => void }) {
   const { me, circle, members, goals, entries, today, day, setDay, setTab } = useApp();
+  const skin = useSkin((s) => s.skin);
   const [member, setMember] = useState<Member | null>(null);
   const [count, setCount] = useState<GoalCard | null>(null);
   const [edit, setEdit] = useState<{ open: boolean; goal: Goal | null }>({ open: false, goal: null });
@@ -47,18 +49,18 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
 
   return (
     <div className="scroll-area h-full pb-8">
-      <div className="px-4 pt-2">
-        <Photo of="matcha" dim={0.62} at="50% 58%" className="min-h-[236px] rounded-[24px] p-5 pb-[108px] text-white">
+      <div className="page-top px-4 pt-2">
+        <Photo of="matcha" dim={0.62} at="50% 58%" className="min-h-[236px] rounded-[24px] p-5 pb-[108px] text-on-photo">
           <header className="relative flex items-start justify-between gap-3">
-            <h1 className="display hero min-w-0 pt-0.5 text-butter">
+            <h1 className="display hero min-w-0 pt-0.5 text-on-photo-title">
               {n < 1 ? `Starts ${formatDay(c.start_date, { weekday: "long" })}` : over && day === today ? "You made it" : `Day ${n}${c.length_days ? ` of ${c.length_days}` : ""}`}
             </h1>
-            <button type="button" onClick={openSettings} aria-label="Your profile and settings" className="press shrink-0 rounded-full ring-2 ring-white"><Avatar id={me!.id} name={me!.name} color={me!.color} size={44} /></button>
+            <button type="button" onClick={openSettings} aria-label="Your profile and settings" data-round className="press shrink-0 rounded-full ring-2 ring-white"><Avatar id={me!.id} name={me!.name} color={me!.color} size={44} /></button>
           </header>
         </Photo>
       </div>
 
-      <div className="relative mx-6 -mt-[88px] rounded-[24px] bg-white px-3 pb-3.5 pt-3 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]">
+      <div className="page-card relative mx-6 -mt-[88px] rounded-[24px] bg-white px-3 pb-3.5 pt-3 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]">
         <p className="mb-2 flex min-h-6 items-center justify-between px-1 text-sm"><span className="font-semibold">{formatDay(day, { weekday: "long", month: "long", day: "numeric" })}</span>{day !== today && <button type="button" className="-my-2 py-2 font-semibold underline decoration-ink/30 underline-offset-4" onClick={() => setDay(today)}>Back to today</button>}</p>
         <div className="grid grid-cols-7 gap-1" role="group" aria-label="This week">
           {weekOf(day).map((d) => {
@@ -91,6 +93,8 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
           <span className="text-[13px] text-soft">Invite</span>
         </button>
       </div>
+
+      {skin === "boutique" && <Ticker />}
 
       {over && day === today && (
         <button type="button" onClick={openRecap} className="press mx-4 mt-6 flex w-[calc(100%-32px)] items-center gap-4 rounded-[24px] bg-pink p-5 text-left">
@@ -153,6 +157,20 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
   );
 }
 
+/** How everyone is doing today, running past on a strip. The same news is in the list on the Circle tab. */
+function Ticker() {
+  const { members, entries, today, me } = useApp();
+  const news = members.filter((m) => m.id !== me!.id).map((m) => { const k = coreDone(entries, m.id, today); return k === 4 ? `${m.name} closed the day` : k ? `${m.name} has ${4 - k} to go` : `${m.name} is up next`; });
+  if (!news.length) return null;
+  // Repeated until it fills the strip, then doubled so the loop has no seam.
+  const line = Array.from({ length: Math.ceil(6 / news.length) }, () => news).flat();
+  return (
+    <div className="ticker mt-5" aria-hidden style={{ ["--run" as string]: `${line.length * 5}s` }}>
+      <div>{[...line, ...line].map((t, i) => <span key={i}><svg width="13" height="13" viewBox="0 0 26 26" fill="currentColor">{[0, 72, 144, 216, 288].map((r) => <circle key={r} cx="13" cy="6.500" r="5.800" transform={`rotate(${r} 13 13)`} />)}<circle cx="13" cy="13" r="3.200" fill="var(--butter)" /></svg>{t}</span>)}</div>
+    </div>
+  );
+}
+
 function useCard(card: GoalCard) {
   const { me, day, entries, setValue } = useApp();
   const e = entryOf(entries, me!.id, day, card.key);
@@ -173,7 +191,7 @@ function Tile({ card, openCount }: { card: GoalCard; openCount: () => void }) {
   const { value, done, counts, hint, toggle, add } = useCard(card);
   const main = counts ? openCount : toggle, color = GOAL_COLOR[card.core!];
   return (
-    <div className="flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[inset_0_0_0_1px_var(--line)]">
+    <div data-done={done || undefined} style={{ ["--goal" as string]: color }} className="goal-tile flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[inset_0_0_0_1px_var(--line)]">
       <Photo of={card.core!} dim={0} className="aspect-[4/3]">
         <button type="button" tabIndex={-1} aria-hidden onClick={main} className="absolute inset-0" />
         {counts && <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-white/70"><span className="block h-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / card.target) * 100)}%`, background: color }} /></span>}
@@ -187,7 +205,7 @@ function Tile({ card, openCount }: { card: GoalCard; openCount: () => void }) {
           <button type="button" onClick={add} aria-label={`Add ${card.step} ${card.unit}`} className="press grid size-11 shrink-0 place-items-center rounded-full bg-cream text-sm font-semibold">+{card.step}</button>
         ) : (
           <button type="button" onClick={main} aria-label={done ? `${card.title}: done. Tap to change` : `Mark done: ${card.title}`} className="press grid size-11 shrink-0 place-items-center">
-            {done ? <motion.span {...pop} className="grid size-9 place-items-center rounded-full" style={{ background: color }}><Check size={18} strokeWidth={2.8} /></motion.span>
+            {done ? <motion.span {...pop} className="goal-check grid size-9 place-items-center rounded-full" style={{ background: color }}><Check size={18} strokeWidth={2.8} /></motion.span>
               : <span className="size-9 rounded-full border-[1.5px] border-ink/30" />}
           </button>
         )}

@@ -23,16 +23,16 @@ export function Progress() {
 
   return (
     <div className="scroll-area h-full pb-8">
-      <div className="px-4 pt-2">
-        <Photo of="desk" dim={0.6} className="flex flex-col gap-6 rounded-[24px] p-5 pb-[60px] text-white">
-          <h1 className="display hero relative text-butter">Your progress</h1>
+      <div className="page-top short px-4 pt-2">
+        <Photo of="desk" dim={0.6} className="flex flex-col gap-6 rounded-[24px] p-5 pb-[60px] text-on-photo">
+          <h1 className="display hero relative text-on-photo-title">Your progress</h1>
           <div className="relative flex gap-10">
             <p><span className="display stat block">{run}</span><span className="mt-1 block text-sm font-semibold">{run === 1 ? "day" : "days"} in a row</span></p>
             <p><span className="display stat block">{s.closed}</span><span className="mt-1 block text-sm font-semibold">of {s.days} days closed</span></p>
           </div>
         </Photo>
       </div>
-      <section className="relative mx-6 -mt-10 rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]" aria-label="Calendar">
+      <section className="page-card relative mx-6 -mt-10 rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]" aria-label="Calendar">
         <div className="flex items-center justify-between">
           <button type="button" aria-label="Earlier month" disabled={!canBack} onClick={() => setMonth(addMonths(month, -1))} className={arrow}><ChevronLeft size={18} /></button>
           <h2 className="display text-xl">{formatDay(`${month}-01`, { month: "long", year: "numeric" })}</h2>

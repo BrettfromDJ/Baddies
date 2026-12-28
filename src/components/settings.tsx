@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { pushState, turnOnPush, type PushState } from "@/lib/device";
+import { SKINS, useSkin, type Skin } from "@/lib/skin";
 import { api, useApp } from "@/lib/store";
 import { InstallSheet } from "./sheets";
 import { PhotoPicker } from "./photo";
@@ -42,6 +43,8 @@ function Body({ onClose }: { onClose: () => void }) {
       <PhotoPicker name={p.name} color={p.color} size={72}><div className="flex-1"><Field label="Your name"><input className={inputClass} value={p.name} maxLength={30} autoComplete="given-name" onChange={(e) => setP({ ...p, name: e.target.value })} /></Field></div></PhotoPicker>
       <ColorPicker value={p.color} onChange={(color) => setP({ ...p, color })} />
 
+      <SkinPicker />
+
       <div className="rounded-3xl bg-cream p-4">
         <div className="flex items-center gap-3">
           <div className="flex-1"><p className="font-semibold">Evening nudge</p><p className="text-sm text-soft">Only if you still have goals left</p></div>
@@ -71,6 +74,35 @@ function Body({ onClose }: { onClose: () => void }) {
           go={() => void run(async () => { await api().deleteAccount(); clear(); })} />
       </div>
       <InstallSheet open={install} onClose={() => setInstall(false)} />
+    </div>
+  );
+}
+
+/** Each look in miniature, drawn in its own colors. Tapping one wears it right away. */
+const SWATCH: Record<Skin, { ground: string; top: string; card: string; dots: string[]; round: number }> = {
+  original: { ground: "#faf8f5", top: "#8a7a6c", card: "#fff", dots: ["#f7b3cf", "#a9cdf0", "#cdb8ea", "#f6df7a"], round: 8 },
+  boutique: { ground: "#ffe8dc", top: "#ff74ab", card: "#fff8f3", dots: ["#ff74ab", "#cfa4e0", "#f98a4b", "#a3b266"], round: 0 },
+};
+function SkinPicker() {
+  const { skin, choose } = useSkin();
+  return (
+    <div>
+      <p className="text-sm font-semibold">App look</p>
+      <p className="mb-3 text-sm text-soft">Only changes this phone.</p>
+      <div role="group" aria-label="App look" className="grid grid-cols-2 gap-3">
+        {SKINS.map(({ id, name }) => {
+          const w = SWATCH[id], on = skin === id;
+          return (
+            <button key={id} type="button" aria-pressed={on} onClick={() => choose(id)} className="press text-left">
+              <span aria-hidden className={cx("relative block h-24 overflow-hidden", on ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : "ring-1 ring-line")} style={{ background: w.ground, borderRadius: w.round * 2 }}>
+                <span className="absolute" style={w.round ? { inset: "8px 8px auto", height: 44, borderRadius: w.round, background: w.top } : { inset: "0 0 auto", height: 50, background: w.top, mask: "linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat, radial-gradient(circle at 50% 0, #000 7px, #0000 7.5px) bottom/14px 7.5px round no-repeat" }} />
+                <span className="absolute inset-x-4 bottom-3 flex h-10 items-center justify-center gap-2" style={{ background: w.card, borderRadius: w.round || 4, boxShadow: w.round ? "0 1px 4px rgb(40 30 25 / .1)" : "3px 3px 0 #331512" }}>{w.dots.map((d) => <i key={d} className="size-3.5 rounded-full" style={{ background: d }} />)}</span>
+              </span>
+              <span className={cx("mt-2 block text-center text-sm", on ? "font-semibold" : "text-soft")}>{name}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

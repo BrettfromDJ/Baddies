@@ -26,10 +26,10 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
 
   return (
     <div className="scroll-area h-full pb-8">
-      <div className="px-4 pt-2">
-        <Photo of="hands" dim={0.62} className="min-h-[212px] rounded-[24px] p-5 pb-[108px] text-white">
+      <div className="page-top px-4 pt-2">
+        <Photo of="hands" dim={0.62} className="min-h-[212px] rounded-[24px] p-5 pb-[108px] text-on-photo">
           <header className="relative flex items-start justify-between gap-3">
-            <h1 className="display hero min-w-0 break-words pt-0.5 text-butter">{c.name}</h1>
+            <h1 className="display hero min-w-0 break-words pt-0.5 text-on-photo-title">{c.name}</h1>
             <div className="flex gap-2">
               {owner && <button type="button" onClick={() => setEditing(true)} aria-label="Circle settings" className="press grid size-11 place-items-center rounded-full bg-white text-ink"><Settings2 size={19} /></button>}
               <button type="button" onClick={() => void shareInvite()} aria-label="Invite someone" className="press grid size-11 place-items-center rounded-full bg-white text-ink"><UserPlus size={19} /></button>
@@ -38,7 +38,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
         </Photo>
       </div>
 
-      <section className="relative mx-6 -mt-[88px] rounded-[24px] bg-white px-5 pb-2 pt-5 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]" aria-label="Members">
+      <section className="page-card relative mx-6 -mt-[88px] rounded-[24px] bg-white px-5 pb-2 pt-5 shadow-[0_1px_2px_rgb(40_30_25/0.06),0_4px_16px_rgb(40_30_25/0.06)]" aria-label="Members">
         <h2 className="display title">{total} of {members.length * 4} goals done</h2>
         <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-soft" aria-hidden>{CORE.map((g) => <span key={g} className="flex items-center gap-1.5"><i className="size-2.5 rounded-full" style={{ background: GOAL_COLOR[g] }} />{CORE_LABEL[g]}</span>)}</p>
         <ul className="mt-2">
@@ -52,7 +52,7 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
                   <span className="mt-1.5 flex max-w-40 gap-1" aria-hidden>{CORE.map((g) => <span key={g} className="h-2 flex-1 rounded-full transition-colors duration-500" style={{ background: entryOf(entries, m.id, today, g)?.done ? GOAL_COLOR[g] : "var(--cream-2)" }} />)}</span>
                   <span className="sr-only">{done} of 4 done today</span>
                 </div>
-                {!mine && <button type="button" onClick={() => setMember(m)} aria-label={`Cheer ${m.name}`} className="press h-11 shrink-0 rounded-full bg-cream px-4 text-sm font-semibold">Cheer</button>}
+                {!mine && <button type="button" onClick={() => setMember(m)} aria-label={`Cheer ${m.name}`} data-kind="cream" className="press h-11 shrink-0 rounded-full bg-cream px-4 text-sm font-semibold">Cheer</button>}
               </li>
             );
           })}
@@ -62,10 +62,10 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
         <div className="mx-4 mt-6 rounded-[24px] bg-butter p-5"><p className="display title">It&rsquo;s better with company</p><p className="mb-4 mt-1 text-soft">Send your invite and they&rsquo;ll show up here as they join.</p><Button small onClick={() => void shareInvite()}>Invite someone</Button></div>
       )}
 
-      <button type="button" onClick={openRecap} className="press mx-4 mt-8 block w-[calc(100%-32px)] text-left text-white">
-        <Photo of="friends" dim={0.62} words="bottom" at="50% 88%" className="flex h-40 items-end justify-between gap-3 rounded-[24px] p-5">
-          <span className="relative"><span className="display title block text-butter">{hasLastWeek ? "Last week in review" : "Your week so far"}</span><span className="mt-1 block text-sm font-semibold">A highlight for everyone</span></span>
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink"><ChevronRight size={20} /></span>
+      <button type="button" onClick={openRecap} className="press mx-4 mt-8 block w-[calc(100%-32px)] text-left text-on-photo">
+        <Photo of="friends" frame="side" dim={0.62} words="bottom" at="50% 88%" className="flex h-40 items-end justify-between gap-3 rounded-[24px] p-5">
+          <span className="relative"><span className="display title block text-on-photo-title">{hasLastWeek ? "Last week in review" : "Your week so far"}</span><span className="mt-1 block text-sm font-semibold">A highlight for everyone</span></span>
+          <span className="recap-go relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink"><ChevronRight size={20} /></span>
         </Photo>
       </button>
 

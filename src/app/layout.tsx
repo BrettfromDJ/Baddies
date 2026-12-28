@@ -1,7 +1,11 @@
 import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/aleo";
+import "@fontsource/space-mono/700.css";
 import type { Metadata, Viewport } from "next";
 import { APP_NAME, TAGLINE } from "@/lib/config";
+import { SKIN_SCRIPT } from "@/lib/skin";
 import "./globals.css";
+import "./skins/boutique.css";
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -17,8 +21,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body><script dangerouslySetInnerHTML={{ __html: SKIN_SCRIPT }} />{children}</body>
     </html>
   );
 }

@@ -84,7 +84,7 @@ export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: 
           <p className="font-semibold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
           <span aria-hidden className="mt-4 block h-2 overflow-hidden rounded-full bg-white/40"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
         </>;
-        return shown.core ? <Photo of={shown.core} dim={0.64} words="bottom" className="flex h-60 flex-col justify-end rounded-[24px] p-5 text-white">{text}</Photo>
+        return shown.core ? <Photo of={shown.core} frame="side" dim={0.64} words="bottom" className="flex h-60 flex-col justify-end rounded-[24px] p-5 text-on-photo">{text}</Photo>
           : <div className="flex h-64 flex-col justify-end rounded-[24px] bg-butter p-5"><span className="mb-auto text-5xl">{shown.emoji}</span>{text}</div>;
       })()}
       <div className="mt-4 flex gap-2">

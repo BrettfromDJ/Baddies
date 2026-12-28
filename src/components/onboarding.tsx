@@ -17,7 +17,7 @@ export const saveInvite = (c: string) => { try { if (c) localStorage.setItem(INV
 function Screen({ title, text, back, children }: { title: string; text?: ReactNode; back?: () => void; children: ReactNode }) {
   return (
     <div className="scroll-area h-full px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4">
-      {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-2 mb-5 grid size-11 place-items-center"><ArrowLeft size={22} /></button> : <div className="mb-6 pt-1"><Mark size={56} petal="#f7b3cf" /></div>}
+      {back ? <button type="button" onClick={back} aria-label="Back" className="press -ml-2 mb-5 grid size-11 place-items-center"><ArrowLeft size={22} /></button> : <div className="mb-6 pt-1"><Mark size={56} petal="var(--pink)" /></div>}
       <h1 className="display hero">{title}</h1>
       {text && <p className="mt-3 text-base text-soft">{text}</p>}
       <div className="mt-8">{children}</div>
@@ -42,11 +42,11 @@ export function Welcome({ invite }: { invite: string }) {
 
   if (step === "hello")
     return (
-      <Photo of="friends" dim={0.56} at="50% 100%" className="flex h-full flex-col justify-between text-white [margin-top:calc(env(safe-area-inset-top)*-1)]">
+      <Photo of="friends" frame="wide" dim={0.56} at="50% 100%" className="flex h-full flex-col justify-between text-on-photo [margin-top:calc(env(safe-area-inset-top)*-1)]">
         <div className="relative px-5 pt-[calc(env(safe-area-inset-top)+36px)]">
-          <h1 className="display break-words text-butter text-[clamp(36px,11.4vw,46px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
+          <h1 className="display break-words text-on-photo-title text-[clamp(36px,11.4vw,46px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
         </div>
-        <div className="relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
+        <div className="on-shade relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
           <p className="mb-5 text-[17px] font-medium">{circle ? "You’ve been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
           <Button kind="white" onClick={() => setStep(isIOS() && !isInstalled() ? "install" : "email")}>{circle ? "Accept invite" : "Get started"}</Button>
         </div>
@@ -122,8 +122,8 @@ export function FindCircle({ invite, onJoined }: { invite: string; onJoined: () 
   return (
     <Screen title="Find your people" text="A circle shares four daily goals: eating, water, a workout and reading.">
       <div className="space-y-3">
-        <button type="button" onClick={() => setStep("join")} className="press block w-full text-left text-white"><Photo of="hands" dim={0.62} words="bottom" className="flex h-44 flex-col justify-end rounded-[24px] p-5"><span className="display title block text-butter">I have an invite</span><span className="mt-1 block text-sm font-semibold">Join a circle with a code</span></Photo></button>
-        <button type="button" onClick={() => setStep("create")} className="press block w-full text-left text-white"><Photo of="desk" dim={0.62} words="bottom" className="flex h-44 flex-col justify-end rounded-[24px] p-5"><span className="display title block text-butter">Start a new circle</span><span className="mt-1 block text-sm font-semibold">Set the goals, then invite everyone</span></Photo></button>
+        <button type="button" onClick={() => setStep("join")} className="press block w-full text-left text-on-photo"><Photo of="hands" frame="side" dim={0.62} words="bottom" className="flex h-44 flex-col justify-end rounded-[24px] p-5"><span className="display title block text-on-photo-title">I have an invite</span><span className="mt-1 block text-sm font-semibold">Join a circle with a code</span></Photo></button>
+        <button type="button" onClick={() => setStep("create")} className="press block w-full text-left text-on-photo"><Photo of="desk" frame="side" dim={0.62} words="bottom" className="flex h-44 flex-col justify-end rounded-[24px] p-5"><span className="display title block text-on-photo-title">Start a new circle</span><span className="mt-1 block text-sm font-semibold">Set the goals, then invite everyone</span></Photo></button>
       </div>
       <button type="button" className="mx-auto mt-6 block p-3 text-sm font-semibold text-soft" onClick={() => void run(signOut)}>Sign out</button>
     </Screen>

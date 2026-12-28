@@ -57,7 +57,7 @@ export function RingAvatar({ id, name, color, done, size = 64 }: { id?: string; 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "dark" | "pink" | "cream" | "outline" | "white"; small?: boolean };
 export function Button({ kind = "dark", small, className, ...p }: BtnProps) {
   const kinds = { dark: "bg-ink text-white", pink: "bg-pink text-ink", cream: "bg-cream text-ink", outline: "border border-ink/25 text-ink", white: "bg-white text-ink" };
-  return <button type="button" {...p} className={cx("press inline-flex items-center justify-center gap-2 rounded-full font-semibold disabled:!opacity-100 disabled:!bg-cream-2 disabled:!text-soft", small ? "h-11 px-5 text-sm" : "h-13 w-full px-6 text-base", kinds[kind], className)} />;
+  return <button type="button" data-kind={kind} {...p} className={cx("press inline-flex items-center justify-center gap-2 rounded-full font-semibold disabled:!opacity-100 disabled:!bg-cream-2 disabled:!text-soft", small ? "h-11 px-5 text-sm" : "h-13 w-full px-6 text-base", kinds[kind], className)} />;
 }
 
 /** Runs an action, showing its failure as a toast. busy guards against double taps. */

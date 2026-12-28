@@ -11,18 +11,19 @@ import workout from "@/photos/workout.webp";
 
 export const PHOTOS = { desk, eat, friends, hands, matcha, read, water, workout };
 /** Each shared goal keeps one color everywhere it appears. */
-export const GOAL_COLOR: Record<CoreGoal, string> = { eat: "var(--pink)", water: "var(--sky)", workout: "var(--lilac)", read: "var(--butter-2)" };
+export const GOAL_COLOR: Record<CoreGoal, string> = { eat: "var(--goal-eat)", water: "var(--goal-water)", workout: "var(--goal-workout)", read: "var(--goal-read)" };
 /** Where the subject sits, so tight crops keep it in frame. */
 const FOCUS: Record<keyof typeof PHOTOS, string> = { desk: "50% 30%", eat: "72% 50%", friends: "50% 80%", hands: "50% 45%", matcha: "50% 62%", read: "82% 55%", water: "76% 50%", workout: "88% 50%" };
 
-/** A photo with words on top. dim darkens only the part behind the words, so the photo itself stays bright. */
-export function Photo({ of, dim = 0.6, words = "top", at, className = "", children }: { of: keyof typeof PHOTOS; dim?: number; words?: "top" | "bottom" | "all"; at?: string; className?: string; children?: ReactNode }) {
+/** A photo with words on top. dim darkens only the part behind the words, so the photo itself stays bright.
+ * frame says how a skin with solid blocks sets the photo: left out, small beside the words, or wide below them. */
+export function Photo({ of, dim = 0.6, words = "top", at, frame = "none", className = "", children }: { of: keyof typeof PHOTOS; dim?: number; words?: "top" | "bottom" | "all"; at?: string; frame?: "none" | "side" | "wide"; className?: string; children?: ReactNode }) {
   const shade = (o: number) => `rgb(30 24 21 / ${(dim * o).toFixed(3)})`;
   return (
-    <div className={`relative isolate overflow-hidden bg-cream-2 ${className}`}>
+    <div data-photo={of} data-frame={dim > 0 ? frame : undefined} className={`relative isolate overflow-hidden bg-cream-2 ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={PHOTOS[of].src} alt="" draggable={false} className="absolute inset-0 -z-10 size-full object-cover" style={{ objectPosition: at ?? FOCUS[of] }} />
-      {dim > 0 && <span aria-hidden className="absolute inset-0 -z-10" style={{ background: words === "all" ? shade(1) : `linear-gradient(to ${words === "top" ? "bottom" : "top"}, ${shade(1)}, ${shade(0.92)} 28%, ${shade(0.4)} 62%, ${shade(0.12)})` }} />}
+      {dim > 0 && <span data-shade aria-hidden className="absolute inset-0 -z-10" style={{ background: words === "all" ? shade(1) : `linear-gradient(to ${words === "top" ? "bottom" : "top"}, ${shade(1)}, ${shade(0.92)} 28%, ${shade(0.4)} 62%, ${shade(0.12)})` }} />}
       {children}
     </div>
   );
@@ -40,7 +41,7 @@ export function Mark({ size = 32, petal = "#fff", center = "#f6d75a" }: { size?:
 
 /** Loose petals drifting down when the day closes. */
 export function Petals() {
-  const colors = ["#f7b3cf", "#fde3ec", "#f3a1c2"];
+  const colors = ["var(--petal-1)", "var(--petal-2)", "var(--petal-3)"];
   return (
     <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden>
       {Array.from({ length: 22 }, (_, i) => (

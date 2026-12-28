@@ -17,6 +17,16 @@
   --leaf: #4d6b2c;
   --blue: #2a6596;
   --danger: #a32c4a;
+  --goal-eat: var(--pink);
+  --goal-water: var(--sky);
+  --goal-workout: var(--lilac);
+  --goal-read: var(--butter-2);
+  /* Words on photos: headings, then everything else. */
+  --on-photo-title: var(--butter);
+  --on-photo: #fff;
+  --petal-1: #f7b3cf;
+  --petal-2: #fde3ec;
+  --petal-3: #f3a1c2;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
@@ -37,6 +47,8 @@
   --color-leaf: var(--leaf);
   --color-blue: var(--blue);
   --color-danger: var(--danger);
+  --color-on-photo: var(--on-photo);
+  --color-on-photo-title: var(--on-photo-title);
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 }
 

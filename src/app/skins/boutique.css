@@ -1,0 +1,145 @@
+/* Boutique: solid pink, lilac and peach blocks with scalloped edges, slab headings, square typewriter buttons.
+   Everything here is scoped to the skin, so the original never changes. */
+[data-skin="boutique"] {
+  --paper: #ffe8dc;
+  --cream: #ffd3c9;
+  --cream-2: #f5c0b3;
+  --ink: #331512;
+  --soft: #74463c;
+  --line: #f3c9ba;
+  --pink: #ff74ab;
+  --pink-2: #ffc2d9;
+  --butter: #e8ec80;
+  --butter-2: #e8ec80;
+  --sky: #d7b3e4;
+  --lilac: #f98a4b;
+  --leaf: #4c5a22;
+  --blue: #331512;
+  --danger: #a01838;
+  --color-white: #fff8f3;
+  --goal-eat: #ff74ab;
+  --goal-water: #cfa4e0;
+  --goal-workout: #f98a4b;
+  --goal-read: #a3b266;
+  --on-photo: #331512;
+  --on-photo-title: #331512;
+  --petal-1: #ff74ab;
+  --petal-2: #e8ec80;
+  --petal-3: #f98a4b;
+  --mono: "Space Mono", ui-monospace, monospace;
+  --scallop: 11px;
+
+  /* Type */
+  & .display { font-family: "Aleo Variable", Georgia, serif; font-weight: 420; letter-spacing: -0.035em; }
+  & .title { font-size: 25px; }
+  & .stat { font-size: 44px; }
+
+  /* Solid blocks where the original darkens a photo behind words */
+  & [data-photo] {
+    border-radius: 0;
+    background: var(--block);
+    & > [data-shade] { display: none; }
+    &[data-photo="matcha"], &[data-photo="friends"] { --block: var(--pink); }
+    &[data-photo="hands"] { --block: var(--sky); }
+    &[data-photo="desk"] { --block: #ffb79f; }
+    &:is([data-photo="water"], [data-photo="workout"], [data-photo="eat"], [data-photo="read"]) { --block: var(--cream); }
+    &[data-frame="none"] > img { display: none; }
+    &[data-frame="side"] > img, &[data-frame="wide"] > img {
+      z-index: 0;
+      mask:
+        linear-gradient(#000 0 0) center / calc(100% - 2 * var(--scallop)) calc(100% - 2 * var(--scallop)) no-repeat,
+        radial-gradient(circle closest-side, #000 97%, #0000) left top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) round no-repeat,
+        radial-gradient(circle closest-side, #000 97%, #0000) left bottom / calc(2 * var(--scallop)) calc(2 * var(--scallop)) round no-repeat,
+        radial-gradient(circle closest-side, #000 97%, #0000) left top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) no-repeat round,
+        radial-gradient(circle closest-side, #000 97%, #0000) right top / calc(2 * var(--scallop)) calc(2 * var(--scallop)) no-repeat round;
+    }
+    &[data-frame="side"] > img { inset: 16px 16px auto auto; width: 132px; height: 132px; }
+    &[data-frame="side"] > * { max-width: calc(100% - 140px); }
+    &[data-frame="side"] > :is(img, span[aria-hidden]) { max-width: none; }
+    &[data-frame="wide"] > img { --scallop: 16px; inset: 33% 20px auto; width: calc(100% - 40px); height: 37%; object-position: 50% 72% !important; }
+  }
+  @media (max-height: 700px) { & [data-photo][data-frame="wide"] > img { top: 29%; height: 33%; } }
+  @media (max-width: 360px) {
+    & [data-photo][data-frame="side"] > img { width: 88px; height: 88px; }
+    & [data-photo][data-frame="side"] > :not(img, span[aria-hidden]) { max-width: calc(100% - 92px); }
+  }
+  /* The recap is a run of full-screen cards, so no two in a row share a color */
+  & [aria-label="Weekly recap"] {
+    & [data-photo="matcha"] { --block: #ffb79f; }
+    & [data-photo="hands"][data-frame="none"] { --block: var(--lilac); }
+    & [data-frame="wide"] > img { top: 42%; }
+  }
+  & .on-shade { background: none; }
+
+  /* The top of each tab: edge to edge, ending in scallops */
+  & .page-top {
+    padding: 0;
+    & > [data-photo] {
+      min-height: 0;
+      padding-bottom: 128px;
+      mask:
+        linear-gradient(#000 0 0) top / 100% calc(100% - 20px) no-repeat,
+        radial-gradient(circle at 50% 0, #000 19.500px, #0000 20px) bottom / 40px 20.500px round no-repeat;
+    }
+  }
+  & .page-top.short > [data-photo] { padding-bottom: 88px; }
+
+  /* The one raised card on a page */
+  & .page-card { box-shadow: 5px 5px 0 var(--ink); }
+
+  /* Everything else is square */
+  & :is(.rounded-\[24px\], .rounded-\[20px\], .rounded-3xl, .rounded-2xl, .rounded-xl, .rounded-\[14px\], .rounded-\[18px\]) { border-radius: 0; }
+  & :is(input:not([type="range"]), textarea) { border-radius: 0; }
+  & button.rounded-full:not([role="switch"], [data-round], .aspect-square) { border-radius: 2px; }
+  & .bubble { border-radius: 14px; }
+
+  /* Buttons: typewriter capitals on flat color */
+  & :is([data-kind], button.h-11.rounded-full:not(.size-11), button.h-13.rounded-full) {
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+  & [role="group"] > button.h-11.rounded-full { padding-inline: 11px; }
+  & [data-kind="dark"] { background: #ff7a45; color: var(--ink); }
+  & [data-kind="white"] { background: var(--butter); }
+  & [data-kind="cream"] { background: var(--sky); }
+  & [data-kind]:disabled { background: var(--cream-2) !important; }
+
+  /* A finished goal fills its card with that goal's color */
+  & .goal-tile { box-shadow: none; transition: background 400ms; }
+  & .goal-tile[data-done] {
+    background: var(--goal);
+    & .text-soft { color: var(--ink); }
+    & .goal-check { background: var(--ink) !important; color: var(--paper); }
+  }
+
+  /* Tab bar */
+  & .tabbar {
+    border-top: 0;
+    background: var(--cream);
+    & button { font-family: var(--mono); font-size: 11px; letter-spacing: -0.03em; text-transform: uppercase; }
+    & button > span:first-child { border-radius: 2px; }
+    & .bg-pink { background: var(--butter); }
+    & .ring-white { --tw-ring-color: var(--cream); }
+  }
+
+  /* Sheets open with a scalloped edge */
+  & [data-vaul-drawer] {
+    border-radius: 0;
+    padding-top: 12px;
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 13px) no-repeat,
+      radial-gradient(circle at 50% 100%, #000 13px, #0000 13.500px) top / 27px 13.500px round no-repeat;
+  }
+}
+
+.ticker { overflow: hidden; white-space: nowrap; background: var(--butter); font: 700 11px/1 var(--mono); text-transform: uppercase; }
+.ticker > div { display: inline-flex; animation: ticker var(--run) linear infinite; }
+.ticker span { display: inline-flex; align-items: center; gap: 14px; padding: 11px 14px 11px 0; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker > div { animation: none; } }
+[data-skin="boutique"] .recap-go { display: none; }
