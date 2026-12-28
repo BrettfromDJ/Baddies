@@ -16,12 +16,9 @@ import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "../she
 import { pop, useCard, useToday } from "../today";
 import { Avatar, cx, RingAvatar } from "../ui";
 import { burst } from "./fx";
-import { Big, Charm, DayFlower, Drape, GOAL_CHARM, GoalCharm, Strip } from "./kit";
+import { Big, Charm, DayFlower, GOAL_CHARM, GoalCharm, Strand, Strip } from "./kit";
 import { DayClosed } from "./moments";
 import { Hang, Liquid, Spin, type SpinHandle, type Spins } from "./toy";
-
-/** For each goal’s charm, in percent of the width: where it hangs, how long its cord is, and how far the picture tucks up over the end of it. */
-const HANG = [[13, 7, 2.300], [37.5, 9, 1.900], [62.500, 9, 6.500], [87, 7, 3.800]];
 
 export function CharmToday({ openSettings, openRecap }: { openSettings: () => void; openRecap: () => void }) {
   const { me, members, entries, today, day, setDay, setTab, setValue, moments, earned } = useApp();
@@ -66,23 +63,17 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
     <div className="scroll-area h-full pb-10">
       <header data-top className="glow relative overflow-hidden pb-3 [container-type:inline-size]">
         <div className="flex items-center justify-between px-4 pt-2">
-          <Charm of="aster" className="size-10" />
-          <button type="button" onClick={openSettings} aria-label="Your profile and settings" data-round className="press grid size-12 place-items-center"><Avatar id={me!.id} name={me!.name} color={me!.color} size={48} /></button>
+          <Strand word={me!.name.split(" ")[0]} />
+          <button type="button" onClick={openSettings} aria-label="Your profile and settings" data-round className="press grid size-12 shrink-0 place-items-center"><Avatar id={me!.id} name={me!.name} color={me!.color} size={48} /></button>
         </div>
-        <Drape word={me!.name.split(" ")[0]}>
-          {(y) => CORE.map((g, i) => {
-            const [x, cord, tuck] = HANG[i];
-            return (
-              <div key={g} aria-hidden className="hang absolute" style={{ left: `${x}cqw`, top: `${y(x)}cqw`, ["--turn" as string]: `${i % 2 ? 2.500 : -2.500}deg`, animationDelay: `${i * -0.9}s` }}>
-                <Hang weight={1 + (i % 2) * 0.35} onTap={() => tap(g)}>
-                <i className="mx-auto block w-[2px] bg-white" style={{ height: `${cord}cqw` }} />
-                <span id={`hang-${g}`} className="block" style={{ marginTop: `-${tuck}cqw` }}><GoalCharm goal={g} done={!!entryOf(entries, mine, day, g)?.done} className="w-[23cqw]" /></span>
-                </Hang>
-              </div>
-            );
-          })}
-        </Drape>
-        <h1 aria-label={title} className="relative pointer-events-none mt-[17.5cqw] px-3 [&_.hop]:pointer-events-auto"><Big text={n < 1 ? "SOON" : finished ? "DONE" : `DAY ${n}`} /></h1>
+        <h1 aria-label={title} className="relative mt-3 px-3"><Big text={n < 1 ? "SOON" : finished ? "DONE" : `DAY ${n}`} /></h1>
+        <div aria-hidden className="mt-3 grid grid-cols-4 px-2">
+          {CORE.map((g, i) => (
+            <Hang key={g} weight={1 + (i % 2) * 0.35} onTap={() => tap(g)}>
+              <span id={`hang-${g}`} className="hello-float block" style={{ animationDelay: `${i * -1.4}s` }}><GoalCharm goal={g} done={!!entryOf(entries, mine, day, g)?.done} className="w-full" /></span>
+            </Hang>
+          ))}
+        </div>
       </header>
       <Strip news={news.length ? news : ["Four goals a day", "Your circle starts here"]} />
 

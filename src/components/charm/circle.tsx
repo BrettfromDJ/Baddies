@@ -9,13 +9,12 @@ import { streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { Member } from "@/lib/types";
 import { CircleSettings, useCircle } from "../circle";
-import { GardenCard } from "../garden";
+import { GardenHero } from "../garden";
 import { PhotoWall } from "../moments";
 import { MemberSheet } from "../sheets";
 import { Avatar } from "../ui";
-import { Big, GoalCharm } from "./kit";
+import { GoalCharm } from "./kit";
 import { Feature } from "./today";
-import { Spin } from "./toy";
 
 export function CharmCircle({ openRecap }: { openRecap: () => void }) {
   const { me, members, entries, cheers, today, tab } = useApp();
@@ -25,25 +24,23 @@ export function CharmCircle({ openRecap }: { openRecap: () => void }) {
 
   return (
     <div className="scroll-area h-full pb-10">
-      <header data-top className="glow relative overflow-hidden pb-3 [container-type:inline-size]">
-        <div className="hello-float absolute right-[2cqw] top-[52px] w-[50cqw]"><Spin of="heart" /></div>
-        <div className="pointer-events-none relative flex items-start justify-between gap-3 px-4 pt-3 [&_button]:pointer-events-auto">
-          <h1 className="display hero min-w-0 break-words !text-ink">{c.name}</h1>
+      <header data-top className="glow relative overflow-hidden">
+        <div className="relative z-10 flex items-start justify-between gap-3 px-4 pt-3">
+          <div className="min-w-0">
+            <h1 className="display hero break-words !text-ink">{c.name}</h1>
+            <p className="mt-1.5 font-medium">{total === members.length * 4 ? "Every goal done today" : `${total} of ${members.length * 4} goals done today`}</p>
+          </div>
           <div className="flex shrink-0 gap-2">
             {owner && <button type="button" onClick={() => setEditing(true)} aria-label="Circle settings" className="press grid size-11 place-items-center rounded-full bg-white"><Settings2 size={19} /></button>}
             <button type="button" onClick={() => void shareInvite()} aria-label="Invite someone" className="press grid size-11 place-items-center rounded-full bg-white"><UserPlus size={19} /></button>
           </div>
         </div>
-        <p className="sr-only">{total} of {members.length * 4} goals done</p>
-        <div className="pointer-events-none relative mt-[30cqw] px-3 [&_.hop]:pointer-events-auto"><Big text={`${total}/${members.length * 4}`} /></div>
+        <GardenHero active={tab === "circle"} />
       </header>
 
-      <GardenCard active={tab === "circle"} />
-
-      <section className="px-4 pt-10" aria-label="Members">
-        <h2 className="display title">{total} of {members.length * 4} goals done</h2>
-        <p className="caps mt-1">Today</p>
-        <ul className="mt-3">
+      <section className="px-4 pt-9" aria-label="Members">
+        <h2 className="display title">Everyone today</h2>
+        <ul className="mt-1">
           {[...members].sort((a, b) => Number(b.id === me!.id) - Number(a.id === me!.id)).map((m) => {
             const mine = m.id === me!.id, done = coreDone(entries, m.id, today), run = streak(entries, m.id, today);
             return (

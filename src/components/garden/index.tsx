@@ -40,8 +40,8 @@ function usePlan() {
 /** The 3D part is a separate download, fetched the first time a garden is on screen. */
 const load = () => import("./scene").then((m) => m.garden());
 
-/** The Circle screen’s window onto the garden. */
-export function GardenCard({ active }: { active: boolean }) {
+/** A still picture of the garden as it is now. Shows flowers instead where 3D isn’t possible. */
+function GardenPicture({ active, className }: { active: boolean; className?: string }) {
   const plan = usePlan(), open = useOpen((s) => s.open);
   const pic = useRef<HTMLCanvasElement>(null), [ready, setReady] = useState(false), [off, setOff] = useState(false);
   useEffect(() => {
@@ -57,15 +57,37 @@ export function GardenCard({ active }: { active: boolean }) {
     }).catch(() => setOff(true)), pic.current?.dataset.drawn ? 700 : 250);
     return () => { gone = true; clearTimeout(t); };
   }, [plan, active, open]);
+  if (off) return <span className="flex justify-center gap-1 px-5 pb-6 pt-3">{(["eat", "water", "workout", "read"] as const).map((k) => <Flower key={k} kind={k} className="w-1/4" />)}</span>;
+  return <canvas ref={pic} aria-hidden className={cx("block transition-[opacity,scale] duration-700", className, ready ? "opacity-100" : "scale-90 opacity-0")} />;
+}
+
+function useGrown() {
+  const plan = usePlan();
+  return plan.flowers ? `${plural(plan.flowers, "flower")}${plan.rares.length ? `, ${plural(plan.rares.length, "rare bloom")}` : " and growing"}` : "Finish a goal to plant the first flower";
+}
+
+/** The Circle screen’s window onto the garden. */
+export function GardenCard({ active }: { active: boolean }) {
+  const grown = useGrown();
   return (
     <section className="px-4 pt-7" aria-label="Your garden">
-      <button type="button" onClick={openGarden} disabled={off} className="glow panel press relative block w-full overflow-hidden rounded-[16px] text-left disabled:!opacity-100">
-        <span className="block px-5 pt-5"><span className="display title block !text-ink">Your garden</span><span className="mt-1 block font-medium">{plan.flowers ? `${plural(plan.flowers, "flower")}${plan.rares.length ? `, ${plural(plan.rares.length, "rare bloom")}` : " and growing"}` : "Finish a goal to plant the first flower"}</span></span>
-        {off ? <span className="flex justify-center gap-1 px-5 pb-6 pt-3">{(["eat", "water", "workout", "read"] as const).map((k) => <Flower key={k} kind={k} className="w-1/4" />)}</span>
-          : <canvas ref={pic} aria-hidden className={cx("-mt-6 block aspect-[1.3] w-full transition-[opacity,scale] duration-700", ready ? "opacity-100" : "scale-90 opacity-0")} />}
-        {!off && <span className="pill absolute bottom-4 left-5">Step inside</span>}
+      <button type="button" onClick={openGarden} className="glow panel press relative block w-full overflow-hidden rounded-[16px] text-left">
+        <span className="block px-5 pt-5"><span className="display title block !text-ink">Your garden</span><span className="mt-1 block font-medium">{grown}</span></span>
+        <GardenPicture active={active} className="-mt-6 aspect-[1.3] w-full" />
+        <span className="pill absolute bottom-4 left-5">Step inside</span>
       </button>
     </section>
+  );
+}
+
+/** The garden as the top of the Circle screen, edge to edge. */
+export function GardenHero({ active }: { active: boolean }) {
+  const grown = useGrown();
+  return (
+    <button type="button" onClick={openGarden} aria-label={`Your garden: ${grown}. Step inside`} className="relative block w-full pb-5 text-left">
+      <span className="hello-float block"><GardenPicture active={active} className="-ml-[7%] -mt-11 aspect-[1.26] w-[114%] max-w-none" /></span>
+      <span className="relative -mt-1 flex items-center justify-between gap-3 px-4"><span className="text-balance font-medium">{grown}</span><span className="pill press shrink-0">Step inside</span></span>
+    </button>
   );
 }
 

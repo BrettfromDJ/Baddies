@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import aster from "@/charms/aster.webp";
 import book from "@/charms/book.webp";
 import bookPearl from "@/charms/book-pearl.webp";
@@ -98,29 +98,22 @@ function BeadImage({ bead, style }: { bead: Bead; style?: CSSProperties }) {
   );
 }
 
-const SIDE: Spacer[] = ["pearl", "pink", "lilac", "flower", "sky", "pink", "pearl", "yellow", "lilac", "heart", "sky", "pink", "pearl", "lilac", "yellow", "flower"];
+const START: Spacer[] = ["flower", "pink", "lilac"], END: Spacer[] = ["sky", "pink", "heart"];
 
-/** The one friendship bracelet: a word on beads that drapes from one edge to the other. Units are percent of the container’s width. */
-export function Drape({ word, sag = 9, size = 11.5, children }: { word: string; sag?: number; size?: number; children?: (y: (x: number) => number) => ReactNode }) {
-  const mid = spell(word), units = mid.reduce((n, m) => n + width(m), 0), b = Math.min(size, 74 / Math.max(1, units)), s = Math.min(size, 10);
-  const y = (x: number) => sag * (1 - ((x - 50) / 50) ** 2) + s / 2;
-  const at: { bead: Bead; x: number; b: number }[] = [];
-  let x = 50 - (units * b) / 2;
-  const from = x;
-  for (const bead of mid) { at.push({ bead, x: x + (width(bead) / 2) * b, b }); x += width(bead) * b; }
-  for (const side of [-1, 1]) {
-    let edge = side < 0 ? from : x;
-    for (let i = 0; edge > -6 && edge < 106; i++) {
-      const spacer = SIDE[i % SIDE.length], w = WIDTH[spacer] * s;
-      at.push({ bead: { spacer }, x: edge + (side * w) / 2, b: s });
-      edge += side * w;
-    }
-  }
+/** A small friendship bracelet: a name on a short curve of beads. An accent, so keep it little. Units are percent of the container’s width. */
+export function Strand({ word, size = 6.6, max = 66 }: { word: string; size?: number; max?: number }) {
+  const beads: Bead[] = [...START.map((spacer) => ({ spacer })), ...spell(word), ...END.map((spacer) => ({ spacer }))];
+  const units = beads.reduce((n, b) => n + width(b), 0), b = Math.min(size, max / units), w = units * b, sag = w * 0.045;
+  const y = (x: number) => sag * (1 - ((x - w / 2) / (w / 2)) ** 2) + b / 2;
+  let x = 0;
   return (
-    <span aria-hidden className="drape relative block w-full" style={{ height: `${sag + s + 1}cqw` }}>
-      <svg viewBox={`0 0 100 ${sag + s + 1}`} className="absolute inset-0 size-full overflow-visible"><path d={`M-2 ${y(-2)} Q50 ${sag * 2 + s / 2 + 0.7} 102 ${y(102)}`} fill="none" stroke="#fff" strokeWidth="0.700" /></svg>
-      {children?.(y)}
-      {at.map(({ bead, x, b }, i) => <BeadImage key={i} bead={bead} style={{ ["--b" as string]: `${b}cqw`, animationDelay: `${Math.abs(x - 50) * 5}ms`, position: "absolute", left: `${x}cqw`, top: `${y(x)}cqw`, transform: `translate(-50%, -50%) rotate(${(Math.atan((-2 * sag * (x - 50)) / 2500) * 180) / Math.PI}deg)` }} />)}
+    <span aria-hidden className="drape relative block" style={{ width: `${w}cqw`, height: `${sag + b}cqw` }}>
+      <svg viewBox={`0 0 ${w} ${sag + b}`} className="absolute inset-0 size-full overflow-visible"><path d={`M-1.500 ${y(-1.5)} Q${w / 2} ${sag * 2 + b / 2} ${w + 1.5} ${y(w + 1.5)}`} fill="none" stroke="#fff" strokeWidth="0.450" strokeLinecap="round" /></svg>
+      {beads.map((bead, i) => {
+        const at = x + (width(bead) * b) / 2;
+        x += width(bead) * b;
+        return <BeadImage key={i} bead={bead} style={{ ["--b" as string]: `${b}cqw`, animationDelay: `${i * 35}ms`, position: "absolute", left: `${at}cqw`, top: `${y(at)}cqw`, transform: `translate(-50%, -50%) rotate(${(Math.atan((-8 * sag * (at - w / 2)) / (w * w)) * 180) / Math.PI}deg)` }} />;
+      })}
     </span>
   );
 }

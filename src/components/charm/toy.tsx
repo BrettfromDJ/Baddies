@@ -72,7 +72,7 @@ export function Spin({ of, className = "", ref }: { of: Spins; className?: strin
   );
 }
 
-/** Something hanging from a cord. Scrolling the page sets it swinging, and it can be pulled aside and let go. */
+/** A charm that dangles. Scrolling the page sets it swinging, and it can be pulled aside and let go. */
 export function Hang({ children, weight = 1, onTap }: { children: ReactNode; weight?: number; onTap: () => void }) {
   const turn = useSpring(0, { stiffness: 70 / weight, damping: 2.6, mass: 1 });
   const el = useRef<HTMLDivElement>(null), pulled = useRef(false);
