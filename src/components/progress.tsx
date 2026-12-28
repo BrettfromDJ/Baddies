@@ -9,8 +9,9 @@ import { useApp } from "@/lib/store";
 import { GOAL_COLOR, Photo } from "./art";
 import { cx } from "./ui";
 
-export function Progress() {
-  const { me, circle, members, entries, today, setDay, setTab } = useApp();
+/** Someone’s own numbers, and the month on show. */
+export function useProgress() {
+  const { me, circle, members, entries, today } = useApp();
   const c = circle!;
   const self = members.find((m) => m.id === me!.id);
   const from = self ? firstDayFor(c, self) : c.start_date;
@@ -19,6 +20,12 @@ export function Progress() {
   const s = rangeStats(entries, me!.id, from, to);
   const run = streak(entries, me!.id, today);
   const canBack = month > from.slice(0, 7), canNext = month < today.slice(0, 7);
+  return { from, month, setMonth, s, run, canBack, canNext };
+}
+
+export function Progress() {
+  const { me, entries, today, setDay, setTab } = useApp();
+  const { from, month, setMonth, s, run, canBack, canNext } = useProgress();
   const arrow = "press grid size-11 place-items-center rounded-full bg-cream disabled:!opacity-30";
 
   return (

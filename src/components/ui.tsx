@@ -3,6 +3,7 @@
 import { Check, Minus, Plus, X } from "lucide-react";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Drawer } from "vaul";
+import { useSkin } from "@/lib/skin";
 import { useApp } from "@/lib/store";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -24,7 +25,15 @@ export const colorOf = (c: string) => COLORS[c] ?? COLORS.olive;
 export function Avatar({ id, name, color, size = 40, src }: { id?: string; name: string; color: string; size?: number; src?: string | null }) {
   const saved = useApp((s) => (id ? s.photos[id] : undefined));
   const [broken, setBroken] = useState("");
+  const charm = useSkin((s) => s.skin) === "charm";
   const c = colorOf(color), photo = src === undefined ? saved : src;
+  if (charm) return (
+    <span className="person relative grid shrink-0 place-items-center font-semibold leading-none text-ink" data-color={COLORS[color] ? color : "olive"} style={{ width: size, height: size, fontSize: size * 0.4 }} aria-hidden>
+      {[...name.trim()][0]?.toUpperCase()}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {photo && photo !== broken && <img src={photo} alt="" draggable={false} onError={() => setBroken(photo)} className="absolute left-[18%] top-[19%] size-[64%] rounded-full object-cover" />}
+    </span>
+  );
   return (
     <span className="relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold leading-none" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.44 }} aria-hidden>
       {[...name.trim()][0]?.toUpperCase()}
@@ -36,7 +45,14 @@ export function Avatar({ id, name, color, size = 40, src }: { id?: string; name:
 
 /** An avatar with a progress ring in four segments, one per shared goal. */
 export function RingAvatar({ id, name, color, done, size = 64 }: { id?: string; name: string; color: string; done: number; size?: number }) {
+  const charm = useSkin((s) => s.skin) === "charm";
   const r = size / 2 - 2, len = 2 * Math.PI * r, seg = len / 4;
+  if (charm) return (
+    <span className="relative block" style={{ width: size, height: size }}>
+      <Avatar id={id} name={name} color={color} size={size} />
+      {done === 4 && <span className="done-flower absolute -bottom-1 -right-1 grid size-8 place-items-center text-ink"><Check size={13} strokeWidth={3.500} /></span>}
+    </span>
+  );
   return (
     <span className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>
@@ -134,11 +150,12 @@ export function Stepper({ label, value, onChange, step, min, max, unit }: { labe
 }
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  const charm = useSkin((s) => s.skin) === "charm";
   return (
     <div role="group" aria-label="Your color" className="-mx-1 grid grid-cols-8">
       {Object.entries(COLORS).map(([k, c]) => (
         <button key={k} type="button" aria-label={k} aria-pressed={value === k} onClick={() => onChange(k)}
-          className="press grid aspect-square w-full place-items-center p-1"><span className={cx("size-full rounded-full ring-offset-2 ring-offset-paper", value === k && "ring-2 ring-ink")} style={{ background: c.bg }} /></button>
+          className="press grid aspect-square w-full place-items-center p-1">{charm ? <span data-color={k} data-on={value === k || undefined} className="person size-full" /> : <span className={cx("size-full rounded-full ring-offset-2 ring-offset-paper", value === k && "ring-2 ring-ink")} style={{ background: c.bg }} />}</button>
       ))}
     </div>
   );

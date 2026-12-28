@@ -4,9 +4,10 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { APP_NAME, IS_DEMO } from "@/lib/config";
 import { isInstalled, isIOS } from "@/lib/device";
-import { matchBar } from "@/lib/skin";
+import { matchBar, useSkin } from "@/lib/skin";
 import { api, useApp } from "@/lib/store";
 import { Mark, Photo } from "./art";
+import { Asterisk, Big, Charm, Strip } from "./charm/kit";
 import { CircleForm, InstallSteps } from "./sheets";
 import { PhotoPicker } from "./photo";
 import { Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
@@ -31,6 +32,7 @@ export function Welcome({ invite }: { invite: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [circle, setCircle] = useState<string | null>(null);
+  const charm = useSkin((s) => s.skin) === "charm";
   const { busy, run } = useAction();
   const { refresh, say } = useApp();
   useEffect(() => { if (invite) api().peekCircle(invite).then(setCircle, () => {}); }, [invite]);
@@ -43,6 +45,23 @@ export function Welcome({ invite }: { invite: string }) {
     if (ok) await refresh(); else setCode("");
   };
 
+  const start = () => setStep(isIOS() && !isInstalled() ? "install" : "email");
+  const pitch = circle ? "You’ve been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`;
+  if (step === "hello" && charm)
+    return (
+      <div data-top className="glow scroll-area flex h-full flex-col [margin-top:calc(env(safe-area-inset-top)*-1)]">
+        <div className="flex min-h-0 flex-1 flex-col pt-[calc(env(safe-area-inset-top)+16px)]">
+          <div className="grid min-h-[150px] flex-1 place-items-center overflow-hidden px-3"><Charm of="bracelet" className="hello-float max-h-[min(100%,340px)] w-[108%] max-w-none object-contain" /></div>
+          <div className="px-3"><Big>BLOOM<Asterisk /></Big></div>
+        </div>
+        <Strip news={["Eat well", "Drink your water", "Move a little", "Read a few pages", "Cheer each other on"]} />
+        <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-6">
+          <h1 className="display hero break-words !text-ink">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
+          <p className="mb-6 mt-3 text-[17px] font-medium">{pitch}</p>
+          <Button onClick={start}>{circle ? "Accept invite" : "Get started"}</Button>
+        </div>
+      </div>
+    );
   if (step === "hello")
     return (
       <Photo top of="friends" frame="wide" dim={0.56} at="50% 100%" className="flex h-full flex-col justify-between text-on-photo [margin-top:calc(env(safe-area-inset-top)*-1)]">
@@ -50,8 +69,8 @@ export function Welcome({ invite }: { invite: string }) {
           <h1 className="display break-words text-on-photo-title text-[clamp(36px,11.4vw,46px)]">{circle ? `Come join ${circle}` : "Good days, kept together"}</h1>
         </div>
         <div className="on-shade relative bg-linear-to-t from-[rgb(45_30_20/0.85)] to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-24">
-          <p className="mb-5 text-[17px] font-medium">{circle ? "You’ve been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
-          <Button kind="white" onClick={() => setStep(isIOS() && !isInstalled() ? "install" : "email")}>{circle ? "Accept invite" : "Get started"}</Button>
+          <p className="mb-5 text-[17px] font-medium">{pitch}</p>
+          <Button kind="white" onClick={start}>{circle ? "Accept invite" : "Get started"}</Button>
         </div>
       </Photo>
     );

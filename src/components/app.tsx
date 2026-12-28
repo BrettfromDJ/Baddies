@@ -6,7 +6,15 @@ import { useEffect, useState } from "react";
 import { isInstalled, listenForInstall } from "@/lib/device";
 import { matchBar, useSkin } from "@/lib/skin";
 import { api, useApp, type Tab } from "@/lib/store";
+import asterOff from "@/charms/aster-lilac.webp";
+import bubbleOff from "@/charms/bubble-lilac.webp";
+import calendarOff from "@/charms/calendar-lilac.webp";
+import heartOff from "@/charms/heart-lilac.webp";
 import { Mark } from "./art";
+import { CHARMS } from "./charm/kit";
+import { CharmCircle } from "./charm/circle";
+import { CharmProgress } from "./charm/progress";
+import { CharmToday } from "./charm/today";
 import { Chat } from "./chat";
 import { CircleTab } from "./circle";
 import { FindCircle, NewProfile, savedInvite, saveInvite, Welcome } from "./onboarding";
@@ -23,6 +31,8 @@ const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
   { id: "chat", label: "Chat", icon: MessageCircle },
   { id: "progress", label: "Progress", icon: CalendarDays },
 ];
+
+const TAB_CHARM: Record<Tab, [on: { src: string }, off: { src: string }]> = { today: [CHARMS.aster, asterOff], circle: [CHARMS.heart, heartOff], chat: [CHARMS.bubble, bubbleOff], progress: [CHARMS.calendar, calendarOff] };
 
 export function App({ invite: fromLink = "" }: { invite?: string }) {
   const status = useApp((s) => s.status);
@@ -137,6 +147,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
 
 function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings: () => void }) {
   const { tab, setTab, messages, readUpTo, me } = useApp();
+  const charm = useSkin((s) => s.skin) === "charm";
   const unread = messages.some((m) => m.user_id !== me!.id && m.created_at > readUpTo);
   useEffect(() => { matchBar(); return matchBar; }, [tab]);
   // Every tab stays in place, so each keeps its scroll position.
@@ -144,10 +155,10 @@ function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings
   return (
     <>
       <div className="relative min-h-0 flex-1 bg-paper">
-        <div {...panel("today")}><Today openSettings={openSettings} openRecap={openRecap} /></div>
-        <div {...panel("circle")}><CircleTab openRecap={openRecap} /></div>
+        <div {...panel("today")}>{charm ? <CharmToday openSettings={openSettings} openRecap={openRecap} /> : <Today openSettings={openSettings} openRecap={openRecap} />}</div>
+        <div {...panel("circle")}>{charm ? <CharmCircle openRecap={openRecap} /> : <CircleTab openRecap={openRecap} />}</div>
         <div {...panel("chat")}><Chat active={tab === "chat"} /></div>
-        <div {...panel("progress")}><Progress /></div>
+        <div {...panel("progress")}>{charm ? <CharmProgress /> : <Progress />}</div>
       </div>
       <nav className="tabbar grid shrink-0 grid-cols-4 border-t border-line bg-paper pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5" aria-label="Main">
         {TABS.map(({ id, label, icon: Icon }) => {
@@ -155,7 +166,7 @@ function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings
           return (
             <button key={id} type="button" aria-current={on ? "page" : undefined} onClick={() => { if (on) document.querySelector("main .scroll-area:not([hidden] *)")?.scrollTo({ top: id === "chat" ? 1e9 : 0, behavior: "smooth" }); setTab(id); }}
               className={cx("press flex flex-col items-center gap-0.5 py-1 text-xs", on ? "font-semibold text-ink" : "font-medium text-soft")}>
-              <span className={cx("relative grid h-8 w-14 place-items-center rounded-full transition-colors", on && "bg-pink")}><Icon size={22} strokeWidth={on ? 2.4 : 1.8} />{id === "chat" && unread && !on && <span className="absolute right-3 top-0.5 size-3 rounded-full bg-danger ring-2 ring-white"><span className="sr-only">New messages</span></span>}</span>
+              <span className={cx("relative grid h-8 w-14 place-items-center rounded-full transition-colors", on && "bg-pink")}>{charm ? <span className="tab-charm" data-on={on || undefined}>{/* eslint-disable @next/next/no-img-element */}<img src={TAB_CHARM[id][1].src} alt="" /><img src={TAB_CHARM[id][0].src} alt="" />{/* eslint-enable @next/next/no-img-element */}</span> : <Icon size={22} strokeWidth={on ? 2.4 : 1.8} />}{id === "chat" && unread && !on && <span className="absolute right-3 top-0.5 size-3 rounded-full bg-danger ring-2 ring-white"><span className="sr-only">New messages</span></span>}</span>
               {label}
             </button>
           );

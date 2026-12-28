@@ -25,6 +25,7 @@ With no environment variables it runs as a **demo** with sample people, saved on
 
 ## How it works
 
+- The app's design is the **Charm** look: `src/components/charm/` and `src/app/skins/charm.css`. Its 3D charms and beads come from `blender/`. The earlier looks stay available in You > App look.
 - A day is **closed** when all four shared goals are done. A missed day resets the streak, never the progress.
 - A person is in one circle at a time. Personal goals are private unless shared.
 - Privacy rules live in the database. `npm run test:db` checks them on a throwaway local Postgres; `npm test` covers dates, streaks and recaps.

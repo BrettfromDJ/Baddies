@@ -14,16 +14,9 @@ import { GOAL_COLOR, Mark, Petals, Photo } from "./art";
 import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "./sheets";
 import { Avatar, cx, RingAvatar } from "./ui";
 
-export function Today({ openSettings, openRecap }: { openSettings: () => void; openRecap: () => void }) {
-  const { me, circle, members, goals, entries, today, day, setDay, setTab } = useApp();
-  const skin = useSkin((s) => s.skin);
-  const [member, setMember] = useState<Member | null>(null);
-  const [count, setCount] = useState<GoalCard | null>(null);
-  const [edit, setEdit] = useState<{ open: boolean; goal: Goal | null }>({ open: false, goal: null });
-  const [install, setInstall] = useState(false);
-  const [showInstall, setShowInstall] = useState(false);
-  useEffect(() => { setShowInstall(!isInstalled() && !localStorage.getItem("baddies-install-hidden")); }, []);
-
+/** Everything the Today screen knows about the day on show. Each layout draws it its own way. */
+export function useToday() {
+  const { me, circle, members, goals, entries, today, day } = useApp();
   const mine = me!.id, c = circle!;
   const self = members.find((m) => m.id === mine);
   const done = coreDone(entries, mine, day);
@@ -46,6 +39,21 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
   const personal = goals.filter((g) => g.user_id === mine && !g.archived).map(personalCard);
   const closedToday = members.filter((m) => m.id !== mine && coreDone(entries, m.id, today) === 4);
   const firstDay = self ? firstDayFor(c, self) : c.start_date;
+  const closedText = day !== today || members.length < 2 ? "All four goals, done." : closedToday.length === members.length - 1 ? "Everyone finished today." : closedToday.length ? `${closedToday.map((m) => m.name).join(" and ")} finished too. Cheer the rest on.` : "You’re first today. Cheer the others on.";
+  return { mine, c, done, n, over, party, personal, closedToday, firstDay, closedText };
+}
+
+export function Today({ openSettings, openRecap }: { openSettings: () => void; openRecap: () => void }) {
+  const { me, members, entries, today, day, setDay, setTab } = useApp();
+  const skin = useSkin((s) => s.skin);
+  const [member, setMember] = useState<Member | null>(null);
+  const [count, setCount] = useState<GoalCard | null>(null);
+  const [edit, setEdit] = useState<{ open: boolean; goal: Goal | null }>({ open: false, goal: null });
+  const [install, setInstall] = useState(false);
+  const [showInstall, setShowInstall] = useState(false);
+  useEffect(() => { setShowInstall(!isInstalled() && !localStorage.getItem("baddies-install-hidden")); }, []);
+
+  const { mine, c, done, n, over, party, personal, closedToday, firstDay, closedText } = useToday();
 
   return (
     <div className="scroll-area h-full pb-8">
@@ -110,7 +118,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
               <Mark size={44} />
               <span className="min-w-0 flex-1">
                 <span role="heading" aria-level={2} className="display title block">{n >= 1 ? `Day ${n} is closed` : "All done"}</span>
-                <span className="mt-0.5 block text-sm">{day !== today ? "All four goals, done." : members.length < 2 ? "All four goals, done." : closedToday.length === members.length - 1 ? "Everyone finished today." : closedToday.length ? `${closedToday.map((m) => m.name).join(" and ")} finished too. Cheer the rest on.` : "You’re first today. Cheer the others on."}</span>
+                <span className="mt-0.5 block text-sm">{closedText}</span>
               </span>
               <ChevronRight size={20} className="shrink-0" />
             </motion.button>
@@ -171,7 +179,7 @@ function Ticker() {
   );
 }
 
-function useCard(card: GoalCard) {
+export function useCard(card: GoalCard) {
   const { me, day, entries, setValue } = useApp();
   const e = entryOf(entries, me!.id, day, card.key);
   const value = e?.value ?? 0, done = e?.done ?? false;
@@ -184,7 +192,7 @@ function useCard(card: GoalCard) {
   };
 }
 
-const pop = { initial: { scale: 0.4, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: "spring", bounce: 0.3, duration: 0.4 } } as const;
+export const pop = { initial: { scale: 0.4, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: "spring", bounce: 0.3, duration: 0.4 } } as const;
 
 /** A shared goal. The words sit under the photo, so the photo stays bright, and the action always sits in the same corner. */
 function Tile({ card, openCount }: { card: GoalCard; openCount: () => void }) {

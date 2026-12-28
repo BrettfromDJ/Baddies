@@ -4,7 +4,7 @@
   & [data-photo] {
     background: var(--block);
     & > [data-shade] { display: none; }
-    & > img { display: none; }
+    & > img:not(.drawing) { display: none; }
     & > :is(.drawing, span[aria-hidden]) { max-width: none !important; }
     &[data-frame="side"] > * { max-width: calc(100% - 140px); }
     &[data-frame="side"] > .drawing { inset: 10px 10px auto auto; width: 140px; height: 140px; }

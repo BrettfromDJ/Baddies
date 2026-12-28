@@ -1,0 +1,132 @@
+/* Charm: the app's design. White space, one sky to lilac to pink glow, wide yellow lettering, a slim serif in lilac,
+   and charms rendered in 3D. Yellow type is only ever very big; everything smaller is ink or lilac. */
+[data-skin="charm"] {
+  --paper: #fff;
+  --cream: #f5edff;
+  --cream-2: #e8d9ff;
+  --ink: #48189a;
+  --soft: #744ab0;
+  --line: #ecdfff;
+  --head: #a35cf2;
+  --neon: #ff0;
+  --pink: #ffc4ee;
+  --pink-2: #f5edff;
+  --butter: #f5edff;
+  --butter-2: #ff0;
+  --sky: #a9c7ff;
+  --lilac: #cfa5f5;
+  --leaf: #48189a;
+  --blue: #6a2fd0;
+  --danger: #b3125f;
+  --glow: linear-gradient(#9cbcff, #c5adfa 34%, #dda4f0 62%, #ff9ae6);
+  --block: var(--glow) #9cbcff;
+  --goal-eat: #ff7fc4;
+  --goal-water: #86b4ff;
+  --goal-workout: #ff0;
+  --goal-read: #b98aff;
+  --on-photo: var(--ink);
+  --on-photo-title: var(--ink);
+  --ticker: var(--neon);
+  --ticker-font: 700 12px/1 "Archivo Variable", sans-serif;
+  --ticker-case: uppercase;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Libre Caslon Condensed", "Times New Roman", serif;
+
+  & body { font-family: var(--font-sans); }
+  & .glow { background: var(--glow) #9cbcff; }
+
+  /* Lettering */
+  & .display, & .serif { font-family: var(--serif); font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; color: var(--head); }
+  & .serif { color: #8a3fe8; }
+  & .title { font-size: 28px; }
+  & .hero { font-size: clamp(34px, 10.5vw, 42px); }
+  & :is(.text-on-photo, .text-on-photo-title, .bg-butter) .display, & .display.text-on-photo-title { color: var(--ink); }
+  & .display.text-xl { font-size: 24px; }
+  & .big, & .big-number { font-family: "Archivo Variable", sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -0.045em; line-height: 0.86; color: var(--neon); }
+  & .big { padding-block: 0.02em; }
+  & .caps { font-size: 12px; font-stretch: 118%; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--soft); }
+  & .ticker { font-stretch: 125%; letter-spacing: 0.02em; color: var(--ink); }
+
+  /* Yellow pill buttons */
+  & .pill { display: inline-flex; position: relative; min-height: 36px; align-items: center; justify-content: center; gap: 6px; border-radius: 99px; padding-inline: 16px; background: var(--neon); color: var(--ink); font-size: 12px; font-stretch: 122%; font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; }
+  & .pill::after { content: ""; position: absolute; inset: -5px; } /* easier to tap than it looks */
+  & .pill[data-kind="outline"] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--lilac); }
+  & button[data-kind="dark"], & button[data-kind="pink"] { background: var(--neon); color: var(--ink); }
+  & button[data-kind]:not(.pill) { font-stretch: 118%; font-weight: 700; }
+  & button[data-kind]:not(.pill):disabled { background: var(--cream-2) !important; color: var(--soft) !important; }
+  & .text-white { color: var(--ink); }
+  & .bg-ink { background: var(--neon); }
+  & .\!bg-danger { color: #fff !important; }
+  & [role="switch"][aria-checked="true"] { background: var(--head); }
+  & [role="status"] p { box-shadow: 0 4px 18px rgb(120 60 200 / 0.22); }
+
+  /* Charms and beads */
+  & .bead { display: inline-grid; flex: none; place-items: center; width: var(--b); height: var(--b); background-repeat: no-repeat; }
+  & .bead b { font: 800 calc(var(--b) * 0.58)/1 "Archivo Variable", sans-serif; color: var(--ink); translate: 0 16%; }
+  & .strand { position: relative; display: flex; width: fit-content; align-items: center; isolation: isolate; }
+  & .strand::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; z-index: -1; border-radius: 2px; background: var(--lilac); }
+  & .charm-in { opacity: 0; scale: 0.6; transition: opacity 300ms, scale 600ms cubic-bezier(0.34, 1.8, 0.5, 1); }
+  & .charm-in[data-on] { opacity: 1; scale: 1; }
+  & .hang { translate: -50% 0; transform-origin: 50% 0; animation: sway 5.5s ease-in-out infinite alternate; }
+  & .hello-float { animation: float 6s ease-in-out infinite alternate; }
+  & .day-flower, & .pearl-flower { background: url(../../charms/p_pink-pearl.webp) center / contain no-repeat; }
+  & .day-flower { position: absolute; inset: 1px; }
+  & .day-flower.full { background-image: url(../../charms/p_pink.webp); }
+  & .done-flower { background: url(../../charms/p_gold.webp) center / contain no-repeat; }
+  & .goal-bar { background: linear-gradient(90deg, #9cbcff, #cfa5f5, #ff8fe0); }
+  & .person { background: center / 104% no-repeat; }
+  & .person[data-color="olive"] { background-image: url(../../charms/p_olive.webp); }
+  & .person[data-color="blue"] { background-image: url(../../charms/p_blue.webp); }
+  & .person[data-color="pink"] { background-image: url(../../charms/p_pink.webp); }
+  & .person[data-color="tomato"] { background-image: url(../../charms/p_tomato.webp); }
+  & .person[data-color="plum"] { background-image: url(../../charms/p_plum.webp); }
+  & .person[data-color="gold"] { background-image: url(../../charms/p_gold.webp); }
+  & .person[data-color="forest"] { background-image: url(../../charms/p_forest.webp); }
+  & .person[data-color="burgundy"] { background-image: url(../../charms/p_burgundy.webp); }
+  & [data-round] { box-shadow: none; }
+
+  & .person:not(.relative) { transition: scale 300ms cubic-bezier(0.34, 1.8, 0.5, 1); scale: 0.92; }
+  & .person[data-on] { scale: 1.12; border-radius: 99px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--head); }
+
+  /* Tab bar */
+  & .tabbar { border-color: var(--line); }
+  & .tabbar button { font-size: 12px; font-stretch: 108%; }
+  & .tabbar .bg-pink { background: none; }
+  & .tab-charm { position: relative; display: block; width: 34px; height: 34px; transition: scale 400ms cubic-bezier(0.34, 1.8, 0.5, 1); }
+  & .tab-charm img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 200ms; }
+  & .tab-charm img:last-child { opacity: 0; }
+  & .tab-charm[data-on] { scale: 1.16; }
+  & .tab-charm[data-on] img:last-child { opacity: 1; }
+  & .tab-charm[data-on] img:first-child { opacity: 0; }
+
+  /* Pictures behind words, in sheets and on sign-in */
+  & [data-photo] { border-radius: 16px; }
+  & [data-photo]:not([data-frame]) > .drawing { inset: 8%; width: 84%; height: 84%; }
+  & [data-photo][data-frame="none"] { border-radius: 0; }
+  & [data-photo][data-frame="none"] > .drawing { inset: auto 0 0; height: auto; }
+
+  & [data-photo] > span[aria-hidden] > span { background: var(--neon) !important; }
+  & .grayscale { filter: none; }
+
+  /* Sheets */
+  & .bg-black\/45 { background: rgb(72 24 154 / 0.42); }
+  & [data-vaul-drawer] { border-radius: 24px 24px 0 0; }
+  & [data-vaul-drawer] .bg-cream:not(button) { border-radius: 16px; }
+  & input:not([type="time"]):focus, & textarea:focus { box-shadow: inset 0 0 0 2px var(--head); }
+
+  /* Chat */
+  & .bubble { border-radius: 20px; background: var(--cream); box-shadow: none; }
+  & .bubble[data-mine] { background: linear-gradient(120deg, #b9ccff, #dcb8f7 50%, #ffb4ec); }
+  & .bubble[data-emoji] { padding: 2px 4px; background: none; font-size: 46px; line-height: 1.15; }
+
+  /* Weekly recap */
+  & [aria-label="Weekly recap"] [data-top] { background: var(--glow) #9cbcff !important; color: var(--ink) !important; }
+  & [aria-label="Weekly recap"] .big-number { font-size: clamp(90px, 33vw, 150px); }
+  & [data-slide="matcha"], & [data-slide="hands"] { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 84px); }
+  & [data-slide] [data-frame="none"] > .drawing { inset: auto 0 0; height: 33dvh; object-position: 50% 100%; }
+  & [data-slide="hands"] [data-frame="none"] > .drawing { bottom: 7dvh; }
+  & [aria-label="Weekly recap"] .display:not(.big-number) { color: var(--ink); }
+}
+@keyframes sway { from { rotate: calc(var(--turn) * -1); } to { rotate: var(--turn); } }
+@keyframes float { from { transform: translateY(-5px) rotate(-1.5deg); } to { transform: translateY(6px) rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .hang, .hello-float { animation: none !important; } }

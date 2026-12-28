@@ -80,7 +80,7 @@ export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: 
     <Sheet open={card !== null} onClose={onClose} title={shown.core === "water" ? "Water" : shown.title}>
       {(() => {
         const text = <>
-          <p className="display text-[64px] !leading-none tabular-nums" aria-live="polite">{value}</p>
+          <p className="big-number display text-[64px] !leading-none tabular-nums" aria-live="polite">{value}</p>
           <p className="font-semibold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
           <span aria-hidden className="mt-4 block h-2 overflow-hidden rounded-full bg-white/40"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
         </>;
@@ -169,7 +169,7 @@ export function CircleForm({ initial, today, submit, busy, onSubmit }: { initial
 
 export function InstallSteps({ ios }: { ios: boolean }) {
   const steps = ios
-    ? [{ icon: <Share size={20} />, text: "Tap Share", more: "Don’t see it? Tap the ••• button first." }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home Screen", more: "You may need to scroll down a little." }, { icon: <Plus size={20} />, text: "Tap Add, then open it from there", more: "Look for the pink daisy." }]
+    ? [{ icon: <Share size={20} />, text: "Tap Share", more: "Don’t see it? Tap the ••• button first." }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home Screen", more: "You may need to scroll down a little." }, { icon: <Plus size={20} />, text: "Tap Add, then open it from there", more: "Look for the yellow flower." }]
     : [{ icon: <span className="text-xl leading-none">⋮</span>, text: "Open your browser’s menu", more: "" }, { icon: <SquarePlus size={20} />, text: "Choose Add to Home screen or Install", more: "" }];
   return (
     <ol className="space-y-2">

@@ -12,17 +12,23 @@ import { GOAL_COLOR, Photo } from "./art";
 import { CircleForm, MemberSheet, plural } from "./sheets";
 import { Avatar, Button, Sheet, useAction } from "./ui";
 
-export function CircleTab({ openRecap }: { openRecap: () => void }) {
-  const { me, circle, members, entries, cheers, today, updateCircle, say } = useApp();
-  const [member, setMember] = useState<Member | null>(null);
-  const [editing, setEditing] = useState(false);
-  const { busy, run } = useAction();
+/** What the Circle screen works out. Each layout draws it its own way. */
+export function useCircle() {
+  const { me, circle, members, entries, today } = useApp();
   const c = circle!;
   const owner = members.find((m) => m.id === me!.id)?.role === "owner";
   const total = members.reduce((n, m) => n + coreDone(entries, m.id, today), 0);
   const nameOf = (id: string, start = false) => (id === me!.id ? (start ? "You" : "you") : members.find((m) => m.id === id)?.name ?? "Someone");
   const lastWeek = addDays(startOfWeek(today), -7);
   const hasLastWeek = addDays(lastWeek, 6) >= c.start_date;
+  return { c, owner, total, nameOf, hasLastWeek };
+}
+
+export function CircleTab({ openRecap }: { openRecap: () => void }) {
+  const { me, members, entries, cheers, today } = useApp();
+  const { c, owner, total, nameOf, hasLastWeek } = useCircle();
+  const [member, setMember] = useState<Member | null>(null);
+  const [editing, setEditing] = useState(false);
 
   return (
     <div className="scroll-area h-full pb-8">
@@ -87,13 +93,21 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
       </section>
 
       <MemberSheet member={member} onClose={() => setMember(null)} />
-      <Sheet open={editing} onClose={() => setEditing(false)} title="Your circle">
-        <CircleForm initial={(({ id: _i, invite_code: _c, ...rest }) => rest)(c)} today={today} submit="Save changes" busy={busy}
-          onSubmit={(d) => void run(async () => { await updateCircle(d); setEditing(false); say("Saved for everyone"); })} />
-        <p className="mt-3 text-center text-sm text-soft">New targets start today. Past days don’t change.</p>
-        {members.length > 1 && <Members busy={busy} run={run} />}
-      </Sheet>
+      <CircleSettings open={editing} onClose={() => setEditing(false)} />
     </div>
+  );
+}
+
+export function CircleSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { circle, members, today, updateCircle, say } = useApp();
+  const { busy, run } = useAction();
+  return (
+    <Sheet open={open} onClose={onClose} title="Your circle">
+      <CircleForm initial={(({ id: _i, invite_code: _c, ...rest }) => rest)(circle!)} today={today} submit="Save changes" busy={busy}
+        onSubmit={(d) => void run(async () => { await updateCircle(d); onClose(); say("Saved for everyone"); })} />
+      <p className="mt-3 text-center text-sm text-soft">New targets start today. Past days don’t change.</p>
+      {members.length > 1 && <Members busy={busy} run={run} />}
+    </Sheet>
   );
 }
 

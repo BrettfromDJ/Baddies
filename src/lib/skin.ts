@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
-/** Ways the app can look. Each phone picks its own. Original is plain globals.css; the others add a file in app/skins. */
+/** Ways the app can look. Each phone picks its own. Charm is the app’s design. Original is plain globals.css; the others add a file in app/skins. */
 export const SKINS = [
+  { id: "charm", name: "Charm", bar: "#9cbcff" },
   { id: "original", name: "Original", bar: "#faf8f5" },
   { id: "boutique", name: "Boutique", bar: "#ffe8dc" },
   { id: "groovy", name: "Groovy", bar: "#fbe8d0" },
@@ -9,7 +10,8 @@ export const SKINS = [
 ] as const;
 export type Skin = (typeof SKINS)[number]["id"];
 
-const KEY = "bloom-skin";
+// The redesign made Charm the look everyone starts in. A new key puts phones that had tried an older look there too; the older looks are still a tap away.
+const KEY = "bloom-look";
 
 /** Runs before the page paints, so a saved look never flashes the wrong one first. */
 export const SKIN_SCRIPT = `try{var s=localStorage.getItem("${KEY}"),c=${JSON.stringify(Object.fromEntries(SKINS.map((s) => [s.id, s.bar])))}[s];if(c){document.documentElement.dataset.skin=s;document.querySelector('meta[name="theme-color"]')?.setAttribute("content",c)}}catch(e){}`;
@@ -22,7 +24,7 @@ export const useSkin = create<{ skin: Skin; load(): void; choose(s: Skin): void 
     matchBar();
   };
   return {
-    skin: "original",
+    skin: "charm",
     load() {
       let saved: string | null = null;
       try { saved = localStorage.getItem(KEY); } catch { /* private mode: the original it is */ }

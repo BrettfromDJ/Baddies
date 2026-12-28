@@ -6,7 +6,7 @@ export function GET(req: Request) {
   return Response.json({
     id: "/", name: APP_NAME, short_name: APP_NAME, description: TAGLINE,
     start_url: /^[A-Z0-9]{8}$/.test(invite) ? `/join/${invite}` : "/", scope: "/", display: "standalone", orientation: "portrait",
-    background_color: "#f8f5f1", theme_color: "#f8f5f1",
+    background_color: "#ffffff", theme_color: "#9cbcff",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
