@@ -11,6 +11,7 @@ import { useSkin } from "@/lib/skin";
 import { useApp } from "@/lib/store";
 import type { Goal, Member } from "@/lib/types";
 import { GOAL_COLOR, Mark, Petals, Photo } from "./art";
+import { PhotoRow } from "./moments";
 import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "./sheets";
 import { Avatar, cx, RingAvatar } from "./ui";
 
@@ -39,7 +40,7 @@ export function useToday() {
   const personal = goals.filter((g) => g.user_id === mine && !g.archived).map(personalCard);
   const closedToday = members.filter((m) => m.id !== mine && coreDone(entries, m.id, today) === 4);
   const firstDay = self ? firstDayFor(c, self) : c.start_date;
-  const closedText = day !== today || members.length < 2 ? "All four goals, done." : closedToday.length === members.length - 1 ? "Everyone finished today." : closedToday.length ? `${closedToday.map((m) => m.name).join(" and ")} finished too. Cheer the rest on.` : "You’re first today. Cheer the others on.";
+  const closedText = day !== today || members.length < 2 ? "All four goals, done." : closedToday.length === members.length - 1 ? "Everyone finished today, and something rare bloomed." : closedToday.length ? `${closedToday.map((m) => m.name).join(" and ")} finished too. Cheer the rest on.` : "You’re first today. Cheer the others on.";
   return { mine, c, done, n, over, party, personal, closedToday, firstDay, closedText };
 }
 
@@ -110,6 +111,8 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
           <span className="flex-1"><span className="display title block">{plural(c.length_days ?? 0, "day")} done</span><span className="mt-1 block text-sm">Finished {formatDay(lastDay(c)!, { month: "long", day: "numeric" })}. Look back, or start a new round from the Circle tab.</span></span>
         </button>
       )}
+
+      <PhotoRow />
 
       <section className="px-4 pt-8" aria-label="Shared goals">
         <AnimatePresence mode="popLayout" initial={false}>

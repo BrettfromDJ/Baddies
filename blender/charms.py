@@ -76,11 +76,18 @@ def calendar(p):
     for x in (-.45,.45): cyl(mat(YEL,.16,.2),.09,.5,(x,-.3,.9),(0,0,0),p,.08)
     pillow(flower(.5),mat(YEL,.16,.2),.16,loc=(0,-.32,-.22),parent=p); ball(mat(HOT,.16,.2),.15,(0,-.48,-.22),(1,.6,1),parent=p)
 def daisy(p): flo(p,'fbf4ff',('z','e6d4ff',.0,.8))
+def camera(p):
+    pillow(rrect(2.0,1.42,.42,30),mat('ff9fe0',.14,.3,to=('z','b487ff',.05,.95)),.42,p=5,loc=(0,0,-.1),parent=p)
+    pillow(rrect(.8,.42,.17,30),mat('ffc3ec',.14,.3),.3,p=4,loc=(-.02,.02,.66),parent=p)
+    cyl(mat(YEL,.16,.2),.17,.2,(.66,-.05,.66),(0,0,0),p,.07)
+    pillow(flower(.66,6,lobe=.44),mat(YEL,.14,.2,to=('z','ffc72e',.0,.8)),.2,p=2.6,loc=(-.08,-.42,-.12),parent=p)
+    ball(mat('8fb4ff',.05,.2,to=('z','6a35e0',.1,.9)),.36,(-.08,-.56,-.12),(1,.6,1),parent=p); ball(mat('ffffff',.1,0),.07,(-.2,-.78,.02),(1,.4,1),parent=p)
+    pillow(heart(.17),mat(HOT,.16,.2),.07,loc=(.72,-.42,.28),parent=p)
 PEOPLE=dict(olive=('b6e07a','8fcf5a'),blue=('9ccbff','6f9dff'),pink=('ffa6de','ff6fbe'),tomato=('ffb08a','ff7a5c'),plum=('cfa8ff','a26bf5'),gold=('fff04a','ffc72e'),forest=('7fd6a4','3fae86'),burgundy=('ff7f9f','d93a78'))
 def person(k):
     def f(p): pillow(flower(1.12,lobe=.46),mat(PEOPLE[k][0],.16,.3,to=('z',PEOPLE[k][1],.05,.95)),.3,p=2.8,parent=p)
     return f
-ALL=dict(**{'p_'+k:(person(k),2.36,(0,0,0)) for k in PEOPLE},bubble=(bubble,2.4,(-6,0,14)),calendar=(calendar,2.45,(-6,-6,18)),daisy=(daisy,2.5,(-12,10,20)),strawberry=(strawberry,2.75,(0,0,-8)),drop=(drop,2.6,(6,8,10)),dumbbell=(dumbbell,2.55,(0,0,0)),book=(book,2.45,(0,0,0)),flower=(flo,2.5,(-14,8,28)),heart=(heartc,2.5,(-8,8,22)),star=(starc,2.5,(-8,8,-20)),bow=(bow,2.6,(-6,0,14)),cherry=(cherry,2.6,(0,0,0)),aster=(aster,2.5,(-10,10,24)))
+ALL=dict(camera=(camera,2.5,(-8,6,16)),**{'p_'+k:(person(k),2.36,(0,0,0)) for k in PEOPLE},bubble=(bubble,2.4,(-6,0,14)),calendar=(calendar,2.45,(-6,-6,18)),daisy=(daisy,2.5,(-12,10,20)),strawberry=(strawberry,2.75,(0,0,-8)),drop=(drop,2.6,(6,8,10)),dumbbell=(dumbbell,2.55,(0,0,0)),book=(book,2.45,(0,0,0)),flower=(flo,2.5,(-14,8,28)),heart=(heartc,2.5,(-8,8,22)),star=(starc,2.5,(-8,8,-20)),bow=(bow,2.6,(-6,0,14)),cherry=(cherry,2.6,(0,0,0)),aster=(aster,2.5,(-10,10,24)))
 if __name__=='__main__':
     res,sm=int(sys.argv[1]),int(sys.argv[2])
     import kit

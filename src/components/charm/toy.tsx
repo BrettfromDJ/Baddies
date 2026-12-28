@@ -3,6 +3,7 @@
 import { motion, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
 import bookSpin from "@/charms/spin/book.webp";
+import camera from "@/charms/spin/camera.webp";
 import drop from "@/charms/spin/drop.webp";
 import dumbbell from "@/charms/spin/dumbbell.webp";
 import heart from "@/charms/spin/heart.webp";
@@ -10,7 +11,7 @@ import star from "@/charms/spin/star.webp";
 import strawberry from "@/charms/spin/strawberry.webp";
 import { CHARMS } from "./kit";
 
-const SHEET = { book: bookSpin, drop, dumbbell, heart, star, strawberry };
+const SHEET = { book: bookSpin, camera, drop, dumbbell, heart, star, strawberry };
 export type Spins = keyof typeof SHEET;
 const N = 36;
 export interface SpinHandle { spin(turns?: number): void; el: HTMLElement | null }

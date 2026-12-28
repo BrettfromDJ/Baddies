@@ -13,6 +13,7 @@ import { useSkin } from "@/lib/skin";
 import { GOAL_COLOR, Photo } from "./art";
 import { burst, rise } from "./charm/fx";
 import { Liquid } from "./charm/toy";
+import { TheirCharms } from "./charms";
 import { Button, Choice, cx, Field, inputClass, RingAvatar, Sheet, Stepper, Switch } from "./ui";
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -61,6 +62,7 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
       {extra.map((c) => (
         <p key={c.key} className="mt-2 flex items-center gap-2 rounded-2xl bg-cream px-4 py-3"><span>{c.emoji}</span><span className="flex-1">{c.title}</span><span className="text-sm text-soft">{entryOf(entries, m.id, today, c.key)?.done ? "Done" : "Not yet"}</span></p>
       ))}
+      <TheirCharms user={m.id} />
       <div className="mt-6 flex justify-between gap-2" role="group" aria-label="Pick a cheer">
         {CHEERS.map((c) => (
           <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={(e) => { setEmoji(c); if (charm) burst(e.currentTarget, { emoji: c, count: 7, power: 0.8 }); }} className={cx("press grid aspect-square min-w-0 max-w-13 flex-1 place-items-center rounded-full text-[clamp(20px,6.4vw,26px)]", c === emoji ? "bg-pink" : "bg-white")}>{c}</button>

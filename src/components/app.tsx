@@ -16,7 +16,11 @@ import { CharmCircle } from "./charm/circle";
 import { CheerLands, useNewCheer } from "./charm/moments";
 import { CharmProgress } from "./charm/progress";
 import { CharmToday } from "./charm/today";
+import { Charms } from "./charms";
 import { Chat } from "./chat";
+import { Garden, openGarden } from "./garden";
+import { Moments } from "./moments";
+import { Planted } from "./planted";
 import { CircleTab } from "./circle";
 import { FindCircle, NewProfile, savedInvite, saveInvite, Welcome } from "./onboarding";
 import { Progress } from "./progress";
@@ -54,6 +58,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
       const tab = TABS.find((t) => t.id === q.get("tab"));
       if (tab) setTab(tab.id);
       if (q.get("recap")) setRecap(true);
+      if (q.get("garden")) openGarden();
     };
     follow(location.href);
     if (location.search) history.replaceState(null, "", location.pathname);
@@ -139,6 +144,9 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
             <Settings open={settings} onClose={() => setSettings(false)} />
             <AnimatePresence>{joined && <WelcomeToCircle onClose={() => setJoined(false)} />}</AnimatePresence>
             {charm && !recap && !joined && <Cheered />}
+            <Garden />
+            <Moments />
+            {!recap && !joined && <Charms />}
             <AnimatePresence>{recap && <Recap onClose={() => setRecap(false)} />}</AnimatePresence>
           </>
         )}
@@ -168,6 +176,7 @@ function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings
         <div {...panel("chat")}><Chat active={tab === "chat"} /></div>
         <div {...panel("progress")}>{charm ? <CharmProgress /> : <Progress />}</div>
       </div>
+      <Planted />
       <nav className="tabbar grid shrink-0 grid-cols-4 border-t border-line bg-paper pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5" aria-label="Main">
         {TABS.map(({ id, label, icon: Icon }) => {
           const on = tab === id;

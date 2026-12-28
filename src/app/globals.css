@@ -135,3 +135,20 @@
 @media (prefers-reduced-motion: reduce) {
   .petal { display: none; }
 }
+
+/* Pieces the photo, garden and charm screens share. Each look can restyle them. */
+@layer components {
+  .panel { background: var(--cream); }
+  .pill { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; border-radius: 99px; padding-inline: 16px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; }
+  .pill[data-kind="outline"] { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .bg-ink.pill { color: #fff; }
+}
+/* A charm or flower that hasn’t been earned yet: the same shape in pale pearl. */
+.not-yet { filter: grayscale(1) brightness(1.5) contrast(0.55) sepia(0.35) hue-rotate(215deg) saturate(1.7); opacity: 0.5; }
+.print { rotate: var(--tilt, 0deg); transition: rotate 300ms var(--ease), transform 160ms var(--ease); }
+.print:active { rotate: 0deg; }
+.garden-top { background: linear-gradient(var(--glow-top, var(--cream)) 45%, transparent); }
+.frame-print { box-shadow: 0 10px 40px rgb(80 30 160 / 0.22); }
+.swing { transform-origin: 50% 4%; animation: swing 3.2s ease-in-out infinite alternate; }
+@keyframes swing { from { rotate: -7deg; } to { rotate: 7deg; } }
+@media (prefers-reduced-motion: reduce) { .swing { animation: none; } }

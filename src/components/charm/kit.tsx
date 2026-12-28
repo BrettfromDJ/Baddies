@@ -8,6 +8,7 @@ import bow from "@/charms/bow.webp";
 import bracelet from "@/charms/bracelet.webp";
 import bubble from "@/charms/bubble.webp";
 import calendar from "@/charms/calendar.webp";
+import camera from "@/charms/camera.webp";
 import cherry from "@/charms/cherry.webp";
 import drop from "@/charms/drop.webp";
 import dropPearl from "@/charms/drop-pearl.webp";
@@ -24,7 +25,7 @@ import strawberryPearl from "@/charms/strawberry-pearl.webp";
 import type { CoreGoal } from "@/lib/types";
 
 /** Everything here was modeled and rendered in Blender. The scripts are in /blender. */
-export const CHARMS = { aster, book, bow, bracelet, bubble, calendar, cherry, drop, dumbbell, flower, heart, podium, star, strawberry };
+export const CHARMS = { aster, book, bow, bracelet, bubble, calendar, camera, cherry, drop, dumbbell, flower, heart, podium, star, strawberry };
 export const GOAL_CHARM: Record<CoreGoal, keyof typeof CHARMS> = { eat: "strawberry", water: "drop", workout: "dumbbell", read: "book" };
 const PEARL = { eat: strawberryPearl, water: dropPearl, workout: dumbbellPearl, read: bookPearl };
 

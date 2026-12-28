@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApp } from "@/lib/store";
 import { Avatar, Button, cx, Sheet, useAction } from "./ui";
 
-const STAGE = 264, OUT = 400;
+const OUT = 400;
 
 /** Your picture, with a way to add, change or remove it. */
 export function PhotoPicker({ name, color, size, center, children }: { name: string; color: string; size: number; center?: boolean; children?: ReactNode }) {
@@ -51,14 +51,16 @@ export function PhotoPicker({ name, color, size, center, children }: { name: str
 }
 
 /** Drag to move, pinch or slide to zoom. Hands back a small square JPEG. */
-function Cropper({ img, busy, onDone }: { img: HTMLImageElement; busy: boolean; onDone: (jpeg: Blob) => void }) {
-  const w = img.naturalWidth, h = img.naturalHeight, base = STAGE / Math.min(w, h);
+export function Cropper({ img, busy, onDone, tall, action = "Use this photo", working = "Saving…", children }: { img: HTMLImageElement; busy: boolean; onDone: (jpeg: Blob) => void; tall?: boolean; action?: string; working?: string; children?: ReactNode }) {
+  // Profile photos are circles. Photos of the day are taller than they are wide, and bigger.
+  const SW = tall ? 248 : 264, SH = tall ? 310 : 264, out = tall ? 1080 : OUT;
+  const w = img.naturalWidth, h = img.naturalHeight, base = Math.max(SW / w, SH / h);
   const [v, setV] = useState({ x: 0, y: 0, z: 1 });
   const fingers = useRef(new Map<number, { x: number; y: number }>());
 
   const fit = (n: { x: number; y: number; z: number }) => {
     const z = Math.max(1, Math.min(4, n.z));
-    const mx = (w * base * z - STAGE) / 2, my = (h * base * z - STAGE) / 2;
+    const mx = (w * base * z - SW) / 2, my = (h * base * z - SH) / 2;
     return { z, x: Math.max(-mx, Math.min(mx, n.x)), y: Math.max(-my, Math.min(my, n.y)) };
   };
   /** Zooms around the middle of the circle. */
@@ -77,31 +79,33 @@ function Cropper({ img, busy, onDone }: { img: HTMLImageElement; busy: boolean; 
   const lift = (e: React.PointerEvent) => fingers.current.delete(e.pointerId);
 
   const done = () => {
-    const scale = base * v.z, side = STAGE / scale;
+    const scale = base * v.z, cw = SW / scale, ch = SH / scale;
     const c = document.createElement("canvas");
-    c.width = c.height = OUT;
+    c.width = out;
+    c.height = Math.round((out * SH) / SW);
     const g = c.getContext("2d")!;
     g.fillStyle = "#fff";
-    g.fillRect(0, 0, OUT, OUT);
+    g.fillRect(0, 0, c.width, c.height);
     g.imageSmoothingQuality = "high";
-    g.drawImage(img, w / 2 - v.x / scale - side / 2, h / 2 - v.y / scale - side / 2, side, side, 0, 0, OUT, OUT);
-    c.toBlob((b) => { if (b) onDone(b); else useApp.getState().say("That photo couldn’t be used. Try another one?"); }, "image/jpeg", 0.86);
+    g.drawImage(img, w / 2 - v.x / scale - cw / 2, h / 2 - v.y / scale - ch / 2, cw, ch, 0, 0, c.width, c.height);
+    c.toBlob((b) => { if (b) onDone(b); else useApp.getState().say("That photo couldn’t be used. Try another one?"); }, "image/jpeg", tall ? 0.82 : 0.86);
   };
 
   return (
     <div data-vaul-no-drag>
       <div onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); if (fingers.current.size < 2) fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); }} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}
-        className="relative mx-auto touch-none cursor-grab select-none overflow-hidden rounded-full bg-cream-2 active:cursor-grabbing" style={{ width: STAGE, height: STAGE }}>
+        className={cx("relative mx-auto touch-none cursor-grab select-none overflow-hidden bg-cream-2 active:cursor-grabbing", tall ? "rounded-[20px]" : "rounded-full")} style={{ width: SW, height: SH }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img.src} alt="Your photo" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-w-none" style={{ width: w * base, height: h * base, transform: `translate(-50%, -50%) translate(${v.x}px, ${v.y}px) scale(${v.z})` }} />
       </div>
-      <p className="mt-4 text-center text-sm text-soft">Drag to move. Pinch or slide to zoom.</p>
-      <div className="mx-auto mt-2 flex max-w-72 items-center gap-1">
+      <p className={cx("text-center text-sm text-soft", tall ? "mt-2.5" : "mt-4")}>{tall ? "Drag to move. Pinch to zoom." : "Drag to move. Pinch or slide to zoom."}</p>
+      {!tall && <div className="mx-auto mt-2 flex max-w-72 items-center gap-1">
         <button type="button" aria-label="Zoom out" onClick={() => zoom(v.z - 0.25)} className="press grid size-11 shrink-0 place-items-center"><Minus size={17} /></button>
         <input type="range" aria-label="Zoom" min={1} max={4} step={0.01} value={v.z} onChange={(e) => zoom(Number(e.target.value))} className="h-11 min-w-0 flex-1 accent-ink" />
         <button type="button" aria-label="Zoom in" onClick={() => zoom(v.z + 0.25)} className="press grid size-11 shrink-0 place-items-center"><Plus size={17} /></button>
-      </div>
-      <Button className="mt-4" disabled={busy} onClick={done}>{busy ? "Saving…" : "Use this photo"}</Button>
+      </div>}
+      {children}
+      <Button className="mt-4" disabled={busy} onClick={done}>{busy ? working : action}</Button>
     </div>
   );
 }

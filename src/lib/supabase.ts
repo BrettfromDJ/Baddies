@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
 import { addDays, todayStr } from "./dates";
-import type { Backend, Circle, Entry, Goal, Member, Profile } from "./types";
+import type { Backend, Circle, Counts, Earned, Entry, Goal, Member, Moment, MomentReaction, Profile } from "./types";
 
 const PROFILE = "id, name, color, timezone, reminder_on, reminder_time";
 const CIRCLE = "id, name, invite_code, start_date, length_days, eat_goal, water_oz, workout_min, read_pages";
@@ -20,7 +20,7 @@ export function supabaseBackend(): Backend {
   const uid = async () => (await db.auth.getSession()).data.session?.user.id ?? "";
 
   /** Asks the server to send a phone notification. The message itself is already saved, so failures are quiet. */
-  async function notify(kind: "cheer" | "message", id: string) {
+  async function notify(kind: "cheer" | "message" | "bloom", id: string) {
     const token = (await db.auth.getSession()).data.session?.access_token;
     await fetch("/api/notify", {
       method: "POST",
@@ -29,6 +29,15 @@ export function supabaseBackend(): Backend {
       body: JSON.stringify({ kind, id }),
     }).catch(() => {});
   }
+
+  /** Like run, but gives null when the table doesn’t exist yet, so the rest of the app works before the database is updated. */
+  async function ifThere<T>(q: PromiseLike<{ data: T; error: { message: string; code: string } | null }>): Promise<T | null> {
+    const { data, error } = await q;
+    if (error && ["42P01", "PGRST205", "42501"].includes(error.code)) return null;
+    if (error) throw new Error(error.message);
+    return data;
+  }
+  const asMe = async () => ({ Authorization: `Bearer ${(await db.auth.getSession()).data.session?.access_token}` });
 
   async function loadEntries(since: string) {
     const all: Entry[] = [];
@@ -57,7 +66,7 @@ export function supabaseBackend(): Backend {
     async load() {
       const id = await uid();
       const since = addDays(todayStr(), -400);
-      const [profiles, circles, rows, goals, entries, cheers, messages, reactions] = await Promise.all([
+      const [profiles, circles, rows, goals, entries, cheers, messages, reactions, moments, momentReactions, earned] = await Promise.all([
         run(db.from("profiles").select(PROFILE)),
         run(db.from("circles").select(CIRCLE)),
         run(db.from("circle_members").select("user_id, role, joined_on")),
@@ -66,7 +75,17 @@ export function supabaseBackend(): Backend {
         run(db.from("cheers").select("id, from_user, to_user, emoji, note, created_at").order("created_at", { ascending: false }).limit(300)),
         run(db.from("messages").select("id, user_id, body, created_at").order("created_at", { ascending: false }).limit(200)),
         run(db.from("reactions").select("message_id, user_id, emoji").limit(PAGE)),
+        ifThere(db.from("moments").select("id, user_id, day, file, goal, caption, created_at").order("created_at", { ascending: false }).limit(PAGE)),
+        ifThere(db.from("moment_reactions").select("moment_id, user_id, emoji").limit(PAGE)),
+        ifThere(db.from("awards").select("user_id, kind, earned_at").order("earned_at", { ascending: false }).limit(PAGE)),
       ]);
+      // Once a list is too long to load whole, ask for the totals instead of counting it.
+      let counts: Counts | null = null;
+      if (cheers.length >= 300 || messages.length >= 200) {
+        const total = async (table: string, col: string) => (await db.from(table).select("*", { count: "exact", head: true }).eq(col, id)).count ?? 0;
+        const [sent, got, wrote] = await Promise.all([total("cheers", "from_user"), total("cheers", "to_user"), total("messages", "user_id")]);
+        counts = { sent, got, messages: wrote };
+      }
       const me = (profiles as Profile[]).find((p) => p.id === id);
       const members = rows.flatMap((r): Member[] => {
         const p = (profiles as Profile[]).find((x) => x.id === r.user_id);
@@ -83,6 +102,10 @@ export function supabaseBackend(): Backend {
         cheers,
         messages: [...messages].reverse(),
         reactions,
+        moments: moments as Moment[] | null,
+        momentReactions: (momentReactions ?? []) as MomentReaction[],
+        earned: earned as Earned[] | null,
+        counts,
       };
     },
 
@@ -134,6 +157,35 @@ export function supabaseBackend(): Backend {
         ? db.from("reactions").upsert({ ...r, circle_id })
         : db.from("reactions").delete().eq("message_id", r.message_id).eq("user_id", r.user_id));
     },
+    async addMoment(m, jpeg) {
+      const body = new FormData();
+      body.set("photo", jpeg, "photo.jpg");
+      body.set("day", m.day);
+      body.set("goal", m.goal ?? "");
+      body.set("caption", m.caption);
+      const res = await fetch("/api/moment", { method: "POST", headers: await asMe(), body });
+      if (!res.ok) throw new Error(`moment ${res.status}`);
+      return (await res.json()) as Moment;
+    },
+    async removeMoment(id) {
+      const res = await fetch(`/api/moment?id=${id}`, { method: "DELETE", headers: await asMe() });
+      if (!res.ok) throw new Error(`moment ${res.status}`);
+    },
+    async momentUrls(files) {
+      const res = await fetch(`/api/moment?files=${files.join()}`, { headers: await asMe() });
+      if (!res.ok) throw new Error(`moments ${res.status}`);
+      return (await res.json()) as Record<string, string>;
+    },
+    async setMomentReaction(r, circle_id, on) {
+      await run(on
+        ? db.from("moment_reactions").upsert({ ...r, circle_id })
+        : db.from("moment_reactions").delete().eq("moment_id", r.moment_id).eq("user_id", r.user_id));
+    },
+    async saveEarned(kinds) {
+      const user_id = await uid();
+      await run(db.from("awards").upsert(kinds.map((kind) => ({ user_id, kind })), { onConflict: "user_id,kind", ignoreDuplicates: true }));
+    },
+    announceBloom: (day) => notify("bloom", day),
     savePush: async (s) => { await run(db.rpc("save_push", { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth })); },
     async testPush() {
       const token = (await db.auth.getSession()).data.session?.access_token;
@@ -154,7 +206,11 @@ export function supabaseBackend(): Backend {
         ch.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
       }
       ch.subscribe();
-      return () => { void db.removeChannel(ch); };
+      // On its own line: before the database is updated these don’t exist, and one bad table stops a whole channel.
+      const extra = db.channel(`circle-extra-${circleId}`);
+      for (const table of ["moments", "moment_reactions", "awards"]) extra.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
+      extra.subscribe();
+      return () => { void db.removeChannel(ch); void db.removeChannel(extra); };
     },
   };
 }

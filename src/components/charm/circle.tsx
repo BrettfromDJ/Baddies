@@ -9,6 +9,8 @@ import { streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { Member } from "@/lib/types";
 import { CircleSettings, useCircle } from "../circle";
+import { GardenCard } from "../garden";
+import { PhotoWall } from "../moments";
 import { MemberSheet } from "../sheets";
 import { Avatar } from "../ui";
 import { Big, GoalCharm } from "./kit";
@@ -16,7 +18,7 @@ import { Feature } from "./today";
 import { Spin } from "./toy";
 
 export function CharmCircle({ openRecap }: { openRecap: () => void }) {
-  const { me, members, entries, cheers, today } = useApp();
+  const { me, members, entries, cheers, today, tab } = useApp();
   const { c, owner, total, nameOf, hasLastWeek } = useCircle();
   const [member, setMember] = useState<Member | null>(null);
   const [editing, setEditing] = useState(false);
@@ -36,7 +38,9 @@ export function CharmCircle({ openRecap }: { openRecap: () => void }) {
         <div className="pointer-events-none relative mt-[30cqw] px-3 [&_.hop]:pointer-events-auto"><Big text={`${total}/${members.length * 4}`} /></div>
       </header>
 
-      <section className="px-4 pt-7" aria-label="Members">
+      <GardenCard active={tab === "circle"} />
+
+      <section className="px-4 pt-10" aria-label="Members">
         <h2 className="display title">{total} of {members.length * 4} goals done</h2>
         <p className="caps mt-1">Today</p>
         <ul className="mt-3">
@@ -57,6 +61,8 @@ export function CharmCircle({ openRecap }: { openRecap: () => void }) {
       {members.length === 1 && (
         <div className="glow mx-4 mt-6 rounded-[16px] p-5"><p className="display title !text-ink">It&rsquo;s better with company</p><p className="mb-4 mt-1">Send your invite and they&rsquo;ll show up here as they join.</p><button type="button" className="pill press" onClick={() => void shareInvite()}>Invite someone</button></div>
       )}
+
+      <PhotoWall />
 
       <Feature charm="star" title={hasLastWeek ? "Last week in review" : "Your week so far"} text="A highlight for everyone" action="Open" onClick={openRecap} />
 

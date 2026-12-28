@@ -32,3 +32,7 @@ With no environment variables it runs as a **demo** with sample people, saved on
 - Check-offs save on the phone first and sync when online (`src/lib/store.ts`).
 
 The photos in `src/photos` are AI-generated for this app (made in Canva). Colors live at the top of `src/app/globals.css`.
+- Photos of the day live in a private storage folder and open only through expiring links, for the person's circle (`src/app/api/moment/`).
+- The garden isn't stored. `src/lib/garden.ts` works it out from finished goals, and `src/components/garden/` draws it. Its flowers come from `blender/garden.py`.
+- Charms and what earns them are listed in `src/lib/awards.ts`. Their pictures come from `blender/awards.py`.
+- Photos and saved charms need the second migration. Until it has run, photos stay hidden and charms are kept on the phone.

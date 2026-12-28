@@ -76,7 +76,42 @@ export interface Reaction {
   emoji: string;
 }
 
+/** Someone’s photo of the day. */
+export interface Moment {
+  id: string;
+  user_id: string;
+  day: string;
+  /** The picture’s name in private storage. */
+  file: string;
+  goal: CoreGoal | null;
+  caption: string;
+  created_at: string;
+}
+export type MomentDraft = Pick<Moment, "day" | "goal" | "caption">;
+
+export interface MomentReaction {
+  moment_id: string;
+  user_id: string;
+  emoji: string;
+}
+
+/** A charm someone has earned. */
+export interface Earned {
+  user_id: string;
+  kind: string;
+  earned_at: string;
+}
+
+/** My all-time totals, for lists too long to load whole. */
+export interface Counts { sent: number; got: number; messages: number }
+
 export interface Snapshot {
+  /** null until the database has a place for photos. */
+  moments: Moment[] | null;
+  momentReactions: MomentReaction[];
+  /** null until the database has a place for charms. They still work, but only on this phone. */
+  earned: Earned[] | null;
+  counts: Counts | null;
   me: Profile | null;
   circle: Circle | null;
   members: Member[];
@@ -111,6 +146,14 @@ export interface Backend {
   sendCheer(c: Cheer, circleId: string): Promise<void>;
   sendMessage(m: Message, circleId: string): Promise<void>;
   setReaction(r: Reaction, circleId: string, on: boolean): Promise<void>;
+  addMoment(m: MomentDraft, jpeg: Blob): Promise<Moment>;
+  removeMoment(id: string): Promise<void>;
+  /** Short-lived private addresses for photos, by file. */
+  momentUrls(files: string[]): Promise<Record<string, string>>;
+  setMomentReaction(r: MomentReaction, circleId: string, on: boolean): Promise<void>;
+  saveEarned(kinds: string[]): Promise<void>;
+  /** Lets the circle know that everyone closed this day. The server checks, and tells people once. */
+  announceBloom(day: string): Promise<void>;
   savePush(sub: { endpoint: string; p256dh: string; auth: string }): Promise<void>;
   /** Sends this person a notification now. Returns what went wrong, or nothing if it was sent. */
   testPush(): Promise<string>;

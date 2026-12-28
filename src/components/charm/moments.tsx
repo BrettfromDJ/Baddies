@@ -15,7 +15,7 @@ import { Spin, type SpinHandle, type Spins } from "./toy";
 const pop = (delay: number) => ({ initial: { scale: 0, y: 60 }, animate: { scale: 1, y: 0 }, transition: { type: "spring", bounce: 0.5, duration: 0.8, delay } }) as const;
 
 /** The finale: all four goals done. */
-export function DayClosed({ n, text, onClose, onCheer }: { n: number; text: string; onClose: () => void; onCheer?: () => void }) {
+export function DayClosed({ n, text, onClose, next }: { n: number; text: string; onClose: () => void; next?: { label: string; go: () => void } }) {
   const charms = useRef<(SpinHandle | null)[]>([]);
   useEffect(() => {
     matchBar();
@@ -37,7 +37,7 @@ export function DayClosed({ n, text, onClose, onCheer }: { n: number; text: stri
       <motion.div className="px-5" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0.3, duration: 0.7, delay: 0.95 }}>
         <h2 className="display hero !text-ink">All four, done</h2>
         <p className="mb-5 mt-2 text-[17px] font-medium">{text}</p>
-        {onCheer && <Button className="mb-2" onClick={onCheer}>Cheer the others on</Button>}
+        {next && <Button className="mb-2" onClick={() => { next.go(); onClose(); }}>{next.label}</Button>}
         <Button kind="white" onClick={onClose}>Keep going</Button>
       </motion.div>
     </motion.div>,

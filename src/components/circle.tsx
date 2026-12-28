@@ -9,6 +9,8 @@ import { streak } from "@/lib/stats";
 import { api, useApp } from "@/lib/store";
 import type { Member } from "@/lib/types";
 import { GOAL_COLOR, Photo } from "./art";
+import { GardenCard } from "./garden";
+import { PhotoWall } from "./moments";
 import { CircleForm, MemberSheet, plural } from "./sheets";
 import { Avatar, Button, Sheet, useAction } from "./ui";
 
@@ -25,7 +27,7 @@ export function useCircle() {
 }
 
 export function CircleTab({ openRecap }: { openRecap: () => void }) {
-  const { me, members, entries, cheers, today } = useApp();
+  const { me, members, entries, cheers, today, tab } = useApp();
   const { c, owner, total, nameOf, hasLastWeek } = useCircle();
   const [member, setMember] = useState<Member | null>(null);
   const [editing, setEditing] = useState(false);
@@ -67,6 +69,9 @@ export function CircleTab({ openRecap }: { openRecap: () => void }) {
       {members.length === 1 && (
         <div className="mx-4 mt-6 rounded-[24px] bg-butter p-5"><p className="display title">It&rsquo;s better with company</p><p className="mb-4 mt-1 text-soft">Send your invite and they&rsquo;ll show up here as they join.</p><Button small onClick={() => void shareInvite()}>Invite someone</Button></div>
       )}
+
+      <GardenCard active={tab === "circle"} />
+      <PhotoWall />
 
       <button type="button" onClick={openRecap} className="press mx-4 mt-8 block w-[calc(100%-32px)] text-left text-on-photo">
         <Photo of="friends" frame="side" dim={0.62} words="bottom" at="50% 88%" className="flex h-40 items-end justify-between gap-3 rounded-[24px] p-5">

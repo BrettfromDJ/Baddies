@@ -1,11 +1,16 @@
+import eat from "@/photos/eat.webp";
+import matcha from "@/photos/matcha.webp";
+import read from "@/photos/read.webp";
+import workout from "@/photos/workout.webp";
 import { addDays, startOfWeek, todayStr } from "./dates";
 import { CORE } from "./goals";
-import type { Backend, Entry, Snapshot } from "./types";
+import type { Backend, Earned, Entry, Moment, Snapshot } from "./types";
 
 /** Sample people and history, so every screen can be tried before a database exists. Saved on the device only. */
-const KEY = "baddies-demo-3";
+const KEY = "baddies-demo-4";
 const ME = "me";
-const PHOTO = "baddies-demo-photo";
+const PHOTO = "baddies-demo-photo", MINE = "bloom-demo-moment";
+const PICTURES: Record<string, string> = { eat: eat.src, matcha: matcha.src, read: read.src, workout: workout.src };
 
 function seed(): Snapshot {
   const today = todayStr();
@@ -46,6 +51,12 @@ function seed(): Snapshot {
       { id: "g1", user_id: ME, title: "Morning stretch", emoji: "🌤️", target: 1, unit: "", step: 1, shared: false, archived: false },
     ],
     entries,
+    moments: ([["maya", "matcha", "eat", "Green and actually good", 52, 0], ["jess", "workout", "workout", "Legs are gone", 170, 0], ["nora", "read", "read", "Chapter nine, no spoilers", 1300, 1], ["ellie", "eat", "eat", "", 1420, 1], ["maya", "read", "read", "", 1500, 1], ["jess", "matcha", "eat", "Copying Maya", 2900, 2], ["ellie", "workout", "workout", "", 3000, 2]] as const)
+      .map(([user_id, file, goal, caption, min, back], i): Moment => ({ id: `p${i}`, user_id, day: addDays(today, -back), file, goal, caption, created_at: ago(min) })),
+    momentReactions: [{ moment_id: "p0", user_id: "jess", emoji: "❤️" }, { moment_id: "p0", user_id: "nora", emoji: "😂" }, { moment_id: "p1", user_id: "maya", emoji: "💪" }],
+    earned: [["maya", ["rainbow", "cone", "cupcake", "sun", "sprout", "camera", "pompom", "lemon"]], ["jess", ["sun", "sprout", "clover3", "bolt"]], ["nora", ["sprout", "worm", "letter"]], ["ellie", ["sprout", "letter", "sun"]]]
+      .flatMap(([user_id, kinds]) => (kinds as string[]).map((kind, i): Earned => ({ user_id: user_id as string, kind, earned_at: ago(200 + i * 1500) }))),
+    counts: null,
     cheers: [
       { id: "c1", from_user: "maya", to_user: ME, emoji: "🌷", note: "Eleven days! Look at you go", created_at: ago(38) },
       { id: "c2", from_user: ME, to_user: "jess", emoji: "💪", note: "", created_at: ago(95) },
@@ -67,6 +78,8 @@ function seed(): Snapshot {
   };
 }
 
+const dataUrl = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = no; r.readAsDataURL(b); });
+
 export function demoBackend(): Backend {
   const read = (): { day: string; signedIn: boolean; data: Snapshot } => {
     try {
@@ -81,7 +94,7 @@ export function demoBackend(): Backend {
     f(s.data);
     localStorage.setItem(KEY, JSON.stringify({ ...s, signedIn }));
   };
-  const empty = (d: Snapshot) => Object.assign(d, { me: null, circle: null, members: [], goals: [], entries: [], cheers: [], messages: [], reactions: [] });
+  const empty = (d: Snapshot) => Object.assign(d, { me: null, circle: null, members: [], goals: [], entries: [], cheers: [], messages: [], reactions: [], moments: [], momentReactions: [], earned: [] });
 
   return {
     hasSession: async () => read().signedIn,
@@ -97,7 +110,7 @@ export function demoBackend(): Backend {
     photos: async () => { const p = localStorage.getItem(PHOTO); return p ? { [ME]: p } : {} as Record<string, string>; },
     savePhoto: async (jpeg) => {
       if (!jpeg) { localStorage.removeItem(PHOTO); return { id: ME, url: null }; }
-      const url = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = no; r.readAsDataURL(jpeg); });
+      const url = await dataUrl(jpeg);
       localStorage.setItem(PHOTO, url);
       return { id: ME, url };
     },
@@ -109,7 +122,7 @@ export function demoBackend(): Backend {
     joinCircle: async () => change((d) => {
       const s = seed();
       const me = d.me!;
-      Object.assign(d, s, { me, goals: [], entries: s.entries.filter((e) => e.user_id !== ME) });
+      Object.assign(d, s, { me, goals: [], earned: [], entries: s.entries.filter((e) => e.user_id !== ME) });
       d.members = s.members.map((m) =>
         m.id === ME ? { id: ME, name: me.name, color: me.color, role: "member" as const, joined_on: todayStr() } : m.id === "maya" ? { ...m, role: "owner" as const } : m);
     }),
@@ -126,6 +139,21 @@ export function demoBackend(): Backend {
       d.reactions = d.reactions.filter((x) => !(x.message_id === r.message_id && x.user_id === r.user_id));
       if (on) d.reactions.push(r);
     }),
+    async addMoment(m, jpeg) {
+      const url = await dataUrl(jpeg);
+      try { localStorage.setItem(MINE, url); } catch { /* too big to keep, which is fine for a sample */ }
+      const saved: Moment = { id: crypto.randomUUID(), user_id: ME, file: "mine", created_at: new Date().toISOString(), ...m };
+      change((d) => { d.moments = [saved, ...d.moments!.filter((x) => !(x.user_id === ME && x.day === m.day))]; });
+      return saved;
+    },
+    removeMoment: async (id) => change((d) => { d.moments = d.moments!.filter((x) => x.id !== id); }),
+    momentUrls: async (files) => Object.fromEntries(files.map((f) => [f, f === "mine" ? localStorage.getItem(MINE) ?? "" : PICTURES[f]])),
+    setMomentReaction: async (r, _c, on) => change((d) => {
+      d.momentReactions = d.momentReactions.filter((x) => !(x.moment_id === r.moment_id && x.user_id === r.user_id));
+      if (on) d.momentReactions.push(r);
+    }),
+    saveEarned: async (kinds) => change((d) => { d.earned!.push(...kinds.map((kind) => ({ user_id: ME, kind, earned_at: new Date().toISOString() }))); }),
+    announceBloom: async () => {},
     savePush: async () => {},
     testPush: async () => "",
     removePush: async () => {},

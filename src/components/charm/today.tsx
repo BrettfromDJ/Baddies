@@ -3,12 +3,15 @@
 import { Check, Pencil, Plus, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { formatDay, weekOf } from "@/lib/dates";
+import { formatDay, toDay, weekOf } from "@/lib/dates";
 import { isInstalled, shareInvite } from "@/lib/device";
 import { CORE, coreCards, coreDone, entryOf, type GoalCard } from "@/lib/goals";
+import { awardOf } from "@/lib/awards";
 import { lastDay } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { CoreGoal, Goal, Member } from "@/lib/types";
+import { openGarden } from "../garden";
+import { PhotoRow, takePhoto, useMyPhoto, usePhotosOn } from "../moments";
 import { CountSheet, GoalSheet, InstallSheet, MemberSheet, plural } from "../sheets";
 import { pop, useCard, useToday } from "../today";
 import { Avatar, cx, RingAvatar } from "../ui";
@@ -21,7 +24,7 @@ import { Hang, Liquid, Spin, type SpinHandle, type Spins } from "./toy";
 const HANG = [[13, 7, 2.300], [37.5, 9, 1.900], [62.500, 9, 6.500], [87, 7, 3.800]];
 
 export function CharmToday({ openSettings, openRecap }: { openSettings: () => void; openRecap: () => void }) {
-  const { me, members, entries, today, day, setDay, setTab, setValue } = useApp();
+  const { me, members, entries, today, day, setDay, setTab, setValue, moments, earned } = useApp();
   const { mine, c, done, n, over, party, personal, firstDay, closedText } = useToday();
   const [member, setMember] = useState<Member | null>(null);
   const [count, setCount] = useState<GoalCard | null>(null);
@@ -47,9 +50,17 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
     const t = setTimeout(() => { setCount(null); setClosing(true); }, 900);
     return () => clearTimeout(t);
   }, [party]);
+  const photosOn = usePhotosOn(), myPhoto = useMyPhoto();
+  const addPhoto = photosOn && !myPhoto && day === today;
+  const allDone = day === today && members.length > 1 && members.every((m) => coreDone(entries, m.id, today) === 4);
   const finished = over && day === today;
   const title = n < 1 ? `Starts ${formatDay(c.start_date, { weekday: "long" })}` : finished ? "You made it" : `Day ${n}${c.length_days ? ` of ${c.length_days}` : ""}`;
-  const news = members.filter((m) => m.id !== mine).map((m) => { const k = coreDone(entries, m.id, today); return k === 4 ? `${m.name} closed the day` : k ? `${m.name} has ${4 - k} to go` : `${m.name} is up next`; });
+  const nameOf = (id: string) => members.find((m) => m.id === id)?.name;
+  const extra = [
+    ...(moments ?? []).filter((m) => m.day === today && m.user_id !== mine && nameOf(m.user_id)).map((m) => `${nameOf(m.user_id)} shared a photo`),
+    ...(earned ?? []).filter((e) => e.user_id !== mine && toDay(new Date(e.earned_at)) === today && nameOf(e.user_id) && awardOf(e.kind)).slice(0, 3).map((e) => `${nameOf(e.user_id)} earned ${awardOf(e.kind)!.title}`),
+  ];
+  const news = members.filter((m) => m.id !== mine).map((m) => { const k = coreDone(entries, m.id, today); return k === 4 ? `${m.name} closed the day` : k ? `${m.name} has ${4 - k} to go` : `${m.name} is up next`; }).concat(extra);
 
   return (
     <div className="scroll-area h-full pb-10">
@@ -97,6 +108,8 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
       {finished && (
         <Feature charm="star" title={`${plural(c.length_days ?? 0, "day")} done`} text={`Finished ${formatDay(lastDay(c)!, { month: "long", day: "numeric" })}. Look back, or start a new round from the Circle tab.`} action="Look back" onClick={openRecap} />
       )}
+
+      <PhotoRow />
 
       <section className="px-4 pt-9" aria-label="Shared goals">
         <h2 className="display title">{done === 4 ? (n >= 1 ? `Day ${n} is closed` : "All done") : done === 0 ? "Four to close the day" : `${4 - done} left to close the day`}</h2>
@@ -150,7 +163,7 @@ export function CharmToday({ openSettings, openRecap }: { openSettings: () => vo
         </div>
       )}
 
-      <AnimatePresence>{closing && <DayClosed n={n} text={closedText} onClose={() => setClosing(false)} onCheer={members.length > 1 ? () => { setClosing(false); setTab("circle"); } : undefined} />}</AnimatePresence>
+      <AnimatePresence>{closing && <DayClosed n={n} text={closedText} onClose={() => setClosing(false)} next={allDone ? { label: "See what bloomed", go: openGarden } : addPhoto ? { label: "Add today’s photo", go: takePhoto } : members.length > 1 ? { label: "Cheer the others on", go: () => setTab("circle") } : undefined} />}</AnimatePresence>
       <MemberSheet member={member} onClose={() => setMember(null)} />
       <CountSheet card={count} onClose={() => setCount(null)} />
       <GoalSheet open={edit.open} goal={edit.goal} onClose={() => setEdit((e) => ({ ...e, open: false }))} />

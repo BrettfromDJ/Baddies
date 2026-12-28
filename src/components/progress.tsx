@@ -7,6 +7,7 @@ import { CORE, CORE_LABEL, coreDone } from "@/lib/goals";
 import { firstDayFor, isOver, lastDay, rangeStats, streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import { GOAL_COLOR, Photo } from "./art";
+import { CharmShelf } from "./charms";
 import { cx } from "./ui";
 
 /** Someone’s own numbers, and the month on show. */
@@ -61,6 +62,8 @@ export function Progress() {
         </div>
         <p className="mt-4 flex gap-5 px-1 text-xs text-soft"><span className="flex items-center gap-2"><i className="size-3 rounded-full bg-pink" />Closed</span><span className="flex items-center gap-2"><i className="size-3 rounded-full bg-pink-2" />Partly done</span></p>
       </section>
+
+      <CharmShelf />
 
       <section className="px-4 pt-8" aria-label="By goal">
         <h2 className="display title mb-1">Goal by goal</h2>

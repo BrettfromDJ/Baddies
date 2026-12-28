@@ -28,6 +28,7 @@ async function supabase(input: RequestInfo | URL, init?: RequestInit) {
     files[f] = 1;
     return json({ Key: f, Id: f });
   }
+  if (path === "/storage/v1/object/list/moments") return json([]);
   throw new Error(`unexpected ${method} ${path}`);
 }
 

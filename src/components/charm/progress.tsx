@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addMonths, formatDay, monthGrid } from "@/lib/dates";
 import { CORE, CORE_LABEL, coreDone } from "@/lib/goals";
 import { useApp } from "@/lib/store";
+import { CharmShelf } from "../charms";
 import { useProgress } from "../progress";
 import { cx } from "../ui";
 import { Big, Charm, DayFlower, GOAL_CHARM } from "./kit";
@@ -44,6 +45,8 @@ export function CharmProgress() {
         </div>
         <p className="mt-3 text-sm text-soft">Each flower fills in as you finish your four. Tap a day to change it.</p>
       </section>
+
+      <CharmShelf />
 
       <section className="px-4 pt-10" aria-label="By goal">
         <h2 className="display title mb-2">Goal by goal</h2>

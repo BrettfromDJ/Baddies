@@ -4,7 +4,8 @@ import { todayStr } from "./dates";
 import { demoBackend } from "./demo";
 import { entryKey, type EntryMap, type GoalCard } from "./goals";
 import { supabaseBackend } from "./supabase";
-import type { Backend, Circle, CircleDraft, Entry, Goal, Member, Message, Profile, Reaction, Snapshot } from "./types";
+import type { Backend, Circle, CircleDraft, Earned, Entry, Goal, Member, Message, Moment, MomentDraft, Profile, Reaction, Snapshot } from "./types";
+import { everyoneClosed } from "./garden";
 
 export type Status = "loading" | "signedOut" | "needsProfile" | "needsCircle" | "ready" | "failed";
 export type Tab = "today" | "circle" | "chat" | "progress";
@@ -12,6 +13,7 @@ export type Tab = "today" | "circle" | "chat" | "progress";
 const CACHE = "baddies-cache-1";
 const PHOTOS = "baddies-photos-1";
 const OUTBOX = "baddies-outbox-1";
+const URLS = "bloom-moment-urls";
 
 let backend: Backend | null = null;
 export const api = () => (backend ??= IS_DEMO ? demoBackend() : supabaseBackend());
@@ -33,6 +35,12 @@ interface State {
   cheers: Snapshot["cheers"];
   messages: Message[];
   reactions: Reaction[];
+  moments: Snapshot["moments"];
+  momentReactions: Snapshot["momentReactions"];
+  earned: Snapshot["earned"];
+  counts: Snapshot["counts"];
+  /** Private addresses for photos of the day, by file, and when each stops working. */
+  momentUrls: Record<string, { url: string; until: number }>;
   /** Profile photos, by person. */
   photos: Record<string, string>;
   today: string;
@@ -53,6 +61,13 @@ interface State {
   cheer(to: string, emoji: string, note: string): Promise<void>;
   send(body: string): Promise<boolean>;
   react(messageId: string, emoji: string): void;
+  shareMoment(m: MomentDraft, jpeg: Blob): Promise<void>;
+  removeMoment(m: Moment): Promise<void>;
+  reactMoment(id: string, emoji: string): void;
+  /** Makes sure these photos can be shown. */
+  needUrls(files: string[]): void;
+  /** Keeps charms I’ve just earned. */
+  earn(kinds: string[]): void;
   saveProfile(p: Omit<Profile, "id">): Promise<void>;
   /** Saves or removes my photo, and returns its address. */
   setPhoto(jpeg: Blob | null): Promise<string | null>;
@@ -69,7 +84,10 @@ let photosFor = "";
 let edits = 0;
 
 const toMap = (list: Entry[]) => Object.fromEntries(list.map((e) => [entryKey(e.user_id, e.day, e.goal), e])) as EntryMap;
-const blank = { me: null, circle: null, members: [], goals: [], entries: {}, cheers: [], messages: [], reactions: [], photos: {} };
+const blank = { me: null, circle: null, members: [], goals: [], entries: {}, cheers: [], messages: [], reactions: [], photos: {}, moments: null, momentReactions: [], earned: null, counts: null };
+/** Photo addresses last a week. Ask again a day early. */
+const WEEK = 6048e5, DAY = 864e5;
+const asking = new Set<string>();
 
 export const useApp = create<State>((set, get) => {
   /** Sends check-offs that haven't reached the server yet, including ones made offline. */
@@ -110,7 +128,7 @@ export const useApp = create<State>((set, get) => {
 
   function apply(s: Snapshot) {
     const pending = readJson<EntryMap>(OUTBOX, {});
-    set({ ...s, entries: { ...toMap(s.entries), ...pending }, status: !s.me ? "needsProfile" : !s.circle ? "needsCircle" : "ready" });
+    set({ ...blank, photos: get().photos, ...s, entries: { ...toMap(s.entries), ...pending }, status: !s.me ? "needsProfile" : !s.circle ? "needsCircle" : "ready" });
   }
 
   return {
@@ -121,10 +139,11 @@ export const useApp = create<State>((set, get) => {
     tab: "today",
     readUpTo: "",
     toast: null,
+    momentUrls: {},
 
     async start() {
       const today = todayStr();
-      set({ today, day: today, photos: readJson(PHOTOS, {}), readUpTo: readJson("baddies-read", "") });
+      set({ today, day: today, photos: readJson(PHOTOS, {}), momentUrls: readJson(URLS, {}), readUpTo: readJson("baddies-read", "") });
       try {
         if (!(await api().hasSession())) return set({ status: "signedOut" });
       } catch {
@@ -170,7 +189,10 @@ export const useApp = create<State>((set, get) => {
       edits++;
       set({ entries: { ...entries, [key]: e } });
       writeJson(OUTBOX, { ...readJson<EntryMap>(OUTBOX, {}), [key]: e });
-      flush().catch(() => { if (!navigator.onLine) get().say("Saved here. It'll sync when you're back online."); });
+      const { circle, members } = get();
+      // The last goal of the last person: something rare blooms, and everyone hears about it.
+      const bloomed = e.done && day === get().today && members.length > 1 && !everyoneClosed(entries, circle!, members, day) && everyoneClosed(get().entries, circle!, members, day);
+      flush().then(() => { if (bloomed) void api().announceBloom(day).catch(() => {}); }).catch(() => { if (!navigator.onLine) get().say("Saved here. It'll sync when you're back online."); });
     },
 
     async saveGoal(g) {
@@ -214,6 +236,51 @@ export const useApp = create<State>((set, get) => {
       api().setReaction(r, circle!.id, on).catch(() => { set({ reactions }); get().say("That didn't save. Try again?"); });
     },
 
+    async shareMoment(draft, jpeg) {
+      const m = await api().addMoment(draft, jpeg);
+      edits++;
+      const url = URL.createObjectURL(jpeg);
+      set((s) => ({
+        moments: [m, ...(s.moments ?? []).filter((x) => !(x.user_id === m.user_id && x.day === m.day))],
+        momentUrls: { ...s.momentUrls, [m.file]: { url, until: Date.now() + WEEK } },
+      }));
+    },
+    async removeMoment(m) {
+      await api().removeMoment(m.id);
+      edits++;
+      set((s) => ({ moments: (s.moments ?? []).filter((x) => x.id !== m.id) }));
+    },
+    reactMoment(moment_id, emoji) {
+      const { me, circle, momentReactions } = get();
+      const mine = momentReactions.find((r) => r.moment_id === moment_id && r.user_id === me!.id);
+      const on = mine?.emoji !== emoji;
+      const r = { moment_id, user_id: me!.id, emoji };
+      edits++;
+      set({ momentReactions: [...momentReactions.filter((x) => x !== mine), ...(on ? [r] : [])] });
+      api().setMomentReaction(r, circle!.id, on).catch(() => { set({ momentReactions }); get().say("That didn't save. Try again?"); });
+    },
+    needUrls(files) {
+      const have = get().momentUrls, soon = Date.now() + DAY;
+      const want = files.filter((f) => !asking.has(f) && !(have[f]?.until > soon)).slice(0, 60);
+      if (!want.length) return;
+      want.forEach((f) => asking.add(f));
+      api().momentUrls(want).then((found) => {
+        const until = Date.now() + WEEK;
+        const momentUrls = { ...Object.fromEntries(Object.entries(get().momentUrls).filter(([, u]) => u.until > Date.now())), ...Object.fromEntries(Object.entries(found).map(([f, url]) => [f, { url, until }])) };
+        set({ momentUrls });
+        writeJson(URLS, Object.fromEntries(Object.entries(momentUrls).filter(([, u]) => !u.url.startsWith("blob:") && !u.url.startsWith("data:"))));
+      }, () => { /* the frame stays empty, and the next look tries again */ }).finally(() => want.forEach((f) => asking.delete(f)));
+    },
+    earn(kinds) {
+      const { me, earned } = get();
+      if (!earned) return;
+      const now = new Date().toISOString();
+      edits++;
+      set({ earned: [...kinds.map((kind): Earned => ({ user_id: me!.id, kind, earned_at: now })), ...earned] });
+      // If this fails, the next load sees they’re missing and saves them then.
+      api().saveEarned(kinds).catch(() => {});
+    },
+
     async saveProfile(p) {
       await api().saveProfile(p, !get().me);
       await get().refresh();
@@ -241,10 +308,10 @@ export const useApp = create<State>((set, get) => {
       get().clear();
     },
     clear() {
-      for (const k of [CACHE, OUTBOX, PHOTOS, "baddies-read"]) localStorage.removeItem(k);
+      for (const k of [CACHE, OUTBOX, PHOTOS, URLS, "baddies-read"]) localStorage.removeItem(k);
       edits++;
       photosAt = 0;
-      set({ ...blank, status: "signedOut", tab: "today", readUpTo: "", day: get().today });
+      set({ ...blank, momentUrls: {}, status: "signedOut", tab: "today", readUpTo: "", day: get().today });
     },
   };
 });
