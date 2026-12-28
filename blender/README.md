@@ -10,4 +10,4 @@ pip install bpy
 - `beads.py letters|spacers|bracelet SIZE SAMPLES` renders the letter beads, the beads between them, and the full bracelet.
 - `podium.py SIZE SAMPLES` renders the charms on their flower podiums.
 
-Pictures land in `out/`. Save them as WebP in `src/charms/`. `letters.ttf` is Archivo (SIL Open Font License).
+`spin.py` renders the turntables behind the charms you can spin; tile each set of 36 frames 6 by 6 into `src/charms/spin/`. Pictures land in `out/`. Save them as WebP in `src/charms/`. `letters.ttf` is Archivo (SIL Open Font License).

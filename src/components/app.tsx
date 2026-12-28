@@ -13,6 +13,7 @@ import heartOff from "@/charms/heart-lilac.webp";
 import { Mark } from "./art";
 import { CHARMS } from "./charm/kit";
 import { CharmCircle } from "./charm/circle";
+import { CheerLands, useNewCheer } from "./charm/moments";
 import { CharmProgress } from "./charm/progress";
 import { CharmToday } from "./charm/today";
 import { Chat } from "./chat";
@@ -37,6 +38,7 @@ const TAB_CHARM: Record<Tab, [on: { src: string }, off: { src: string }]> = { to
 export function App({ invite: fromLink = "" }: { invite?: string }) {
   const status = useApp((s) => s.status);
   const circleId = useApp((s) => s.circle?.id);
+  const charm = useSkin((s) => s.skin) === "charm";
   const [recap, setRecap] = useState(false);
   const [settings, setSettings] = useState(false);
   const [joined, setJoined] = useState(false);
@@ -136,6 +138,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
             <Tabs openRecap={() => setRecap(true)} openSettings={() => setSettings(true)} />
             <Settings open={settings} onClose={() => setSettings(false)} />
             <AnimatePresence>{joined && <WelcomeToCircle onClose={() => setJoined(false)} />}</AnimatePresence>
+            {charm && !recap && !joined && <Cheered />}
             <AnimatePresence>{recap && <Recap onClose={() => setRecap(false)} />}</AnimatePresence>
           </>
         )}
@@ -143,6 +146,11 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
       <Toast />
     </MotionConfig>
   );
+}
+
+function Cheered() {
+  const [fresh, clear] = useNewCheer();
+  return <AnimatePresence>{fresh && <CheerLands key={fresh.cheer.id} {...fresh} onClose={clear} onOpen={() => { clear(); useApp.getState().setTab("circle"); }} />}</AnimatePresence>;
 }
 
 function Tabs({ openRecap, openSettings }: { openRecap: () => void; openSettings: () => void }) {

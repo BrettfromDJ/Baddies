@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import aster from "@/charms/aster.webp";
 import book from "@/charms/book.webp";
 import bookPearl from "@/charms/book-pearl.webp";
@@ -45,8 +45,8 @@ export function GoalCharm({ goal, done, className = "" }: { goal: CoreGoal; done
   );
 }
 
-/** One line of the wide yellow lettering, sized to run edge to edge. */
-export function Big({ children, max = 170, className = "" }: { children: ReactNode; max?: number; className?: string }) {
+/** One line of the wide yellow lettering, sized to run edge to edge. The letters hop in each time the screen opens, and jump when tapped. */
+export function Big({ text, max = 170, delay = 0 }: { text: string; max?: number; delay?: number }) {
   const box = useRef<HTMLSpanElement>(null), line = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const fit = () => {
@@ -59,10 +59,21 @@ export function Big({ children, max = 170, className = "" }: { children: ReactNo
     const o = new ResizeObserver(fit);
     o.observe(box.current!);
     return () => o.disconnect();
-  }, [children, max]);
-  return <span ref={box} aria-hidden className={`big block ${className}`}><span ref={line} className="inline-flex whitespace-nowrap">{children}</span></span>;
+  }, [text, max]);
+  const jump = (e: PointerEvent<HTMLElement>) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.currentTarget.animate([{ transform: "none" }, { transform: "scale(1.18, 0.74)", offset: 0.18 }, { transform: "translateY(-34%) scale(0.92, 1.12) rotate(-5deg)", offset: 0.45 }, { transform: "scale(1.1, 0.88)", offset: 0.75 }, { transform: "none" }], { duration: 620, easing: "ease-out" });
+  };
+  const at = (i: number) => ({ animationDelay: `${delay + i * 0.045}s` });
+  return (
+    <span ref={box} aria-hidden className="big block">
+      <span ref={line} className="inline-flex whitespace-pre">
+        {[...text].map((c, i) => <span key={i} className={`hop${text.slice(i, i + 2) === "AY" ? " mr-[-0.06em]" : ""}`} style={at(i)} onPointerDown={jump}>{c}</span>)}
+        <span className="hop mt-[0.02em] size-[0.42em] shrink-0" style={at(text.length)} onPointerDown={(e) => e.currentTarget.firstElementChild!.animate([{ rotate: "0deg" }, { rotate: "720deg" }], { duration: 1200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })}><Charm of="aster" className="twirl size-full max-w-none" /></span>
+      </span>
+    </span>
+  );
 }
-export const Asterisk = () => <Charm of="aster" className="mt-[0.02em] size-[0.42em] max-w-none shrink-0" />;
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&'-.!";
 const BLANK = 41, HEART = 42;
@@ -108,15 +119,15 @@ export function Drape({ word, sag = 9, size = 11.5, children }: { word: string; 
     <span aria-hidden className="drape relative block w-full" style={{ height: `${sag + s + 1}cqw` }}>
       <svg viewBox={`0 0 100 ${sag + s + 1}`} className="absolute inset-0 size-full overflow-visible"><path d={`M-2 ${y(-2)} Q50 ${sag * 2 + s / 2 + 0.7} 102 ${y(102)}`} fill="none" stroke="#fff" strokeWidth="0.700" /></svg>
       {children?.(y)}
-      {at.map(({ bead, x, b }, i) => <BeadImage key={i} bead={bead} style={{ ["--b" as string]: `${b}cqw`, position: "absolute", left: `${x}cqw`, top: `${y(x)}cqw`, transform: `translate(-50%, -50%) rotate(${(Math.atan((-2 * sag * (x - 50)) / 2500) * 180) / Math.PI}deg)` }} />)}
+      {at.map(({ bead, x, b }, i) => <BeadImage key={i} bead={bead} style={{ ["--b" as string]: `${b}cqw`, animationDelay: `${Math.abs(x - 50) * 5}ms`, position: "absolute", left: `${x}cqw`, top: `${y(x)}cqw`, transform: `translate(-50%, -50%) rotate(${(Math.atan((-2 * sag * (x - 50)) / 2500) * 180) / Math.PI}deg)` }} />)}
     </span>
   );
 }
 
 /** A day as a flower that fills with color, a quarter for each goal. */
-export function DayFlower({ day, done, off }: { day: string; done: number; off?: boolean }) {
+export function DayFlower({ day, done, off, i = 0 }: { day: string; done: number; off?: boolean; i?: number }) {
   return (
-    <span className="relative grid aspect-square w-full place-items-center">
+    <span className={`relative grid aspect-square w-full place-items-center ${off ? "" : "sprout"}`} style={{ animationDelay: `${i * 0.025}s` }}>
       {!off && <><i className="day-flower" /><i className="day-flower full" style={{ clipPath: `inset(${100 - done * 25}% -10% -10%)` }} /></>}
       <span className={`relative text-[14px] tabular-nums ${off ? "text-soft" : "font-semibold text-ink"}`}>{Number(day.slice(8))}</span>
     </span>

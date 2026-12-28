@@ -11,8 +11,9 @@ import type { Member } from "@/lib/types";
 import { CircleSettings, useCircle } from "../circle";
 import { MemberSheet } from "../sheets";
 import { Avatar } from "../ui";
-import { Asterisk, Big, Charm, GoalCharm } from "./kit";
+import { Big, GoalCharm } from "./kit";
 import { Feature } from "./today";
+import { Spin } from "./toy";
 
 export function CharmCircle({ openRecap }: { openRecap: () => void }) {
   const { me, members, entries, cheers, today } = useApp();
@@ -23,8 +24,8 @@ export function CharmCircle({ openRecap }: { openRecap: () => void }) {
   return (
     <div className="scroll-area h-full pb-10">
       <header data-top className="glow relative overflow-hidden pb-3 [container-type:inline-size]">
-        <Charm of="heart" className="hello-float absolute right-[2cqw] top-[52px] w-[50cqw]" />
-        <div className="relative flex items-start justify-between gap-3 px-4 pt-3">
+        <div className="hello-float absolute right-[2cqw] top-[52px] w-[50cqw]"><Spin of="heart" /></div>
+        <div className="pointer-events-none relative flex items-start justify-between gap-3 px-4 pt-3 [&_button]:pointer-events-auto">
           <h1 className="display hero min-w-0 break-words !text-ink">{c.name}</h1>
           <div className="flex shrink-0 gap-2">
             {owner && <button type="button" onClick={() => setEditing(true)} aria-label="Circle settings" className="press grid size-11 place-items-center rounded-full bg-white"><Settings2 size={19} /></button>}
@@ -32,7 +33,7 @@ export function CharmCircle({ openRecap }: { openRecap: () => void }) {
           </div>
         </div>
         <p className="sr-only">{total} of {members.length * 4} goals done</p>
-        <div className="relative mt-[30cqw] px-3"><Big>{total}/{members.length * 4}<Asterisk /></Big></div>
+        <div className="pointer-events-none relative mt-[30cqw] px-3 [&_.hop]:pointer-events-auto"><Big text={`${total}/${members.length * 4}`} /></div>
       </header>
 
       <section className="px-4 pt-7" aria-label="Members">

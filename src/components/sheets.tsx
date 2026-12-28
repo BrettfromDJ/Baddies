@@ -9,7 +9,10 @@ import { CORE, CORE_LABEL, coreDone, entryOf, personalCard, type GoalCard } from
 import { streak } from "@/lib/stats";
 import { useApp } from "@/lib/store";
 import type { CircleDraft, Goal, Member } from "@/lib/types";
+import { useSkin } from "@/lib/skin";
 import { GOAL_COLOR, Photo } from "./art";
+import { burst, rise } from "./charm/fx";
+import { Liquid } from "./charm/toy";
 import { Button, Choice, cx, Field, inputClass, RingAvatar, Sheet, Stepper, Switch } from "./ui";
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -29,6 +32,7 @@ export function MemberSheet({ member, onClose }: { member: Member | null; onClos
 
 function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
   const { entries, today, goals, cheer, say } = useApp();
+  const charm = useSkin((s) => s.skin) === "charm";
   const [emoji, setEmoji] = useState(CHEERS[0]);
   const [note, setNote] = useState("");
   const done = coreDone(entries, m.id, today);
@@ -59,11 +63,11 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
       ))}
       <div className="mt-6 flex justify-between gap-2" role="group" aria-label="Pick a cheer">
         {CHEERS.map((c) => (
-          <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={() => setEmoji(c)} className={cx("press grid aspect-square min-w-0 max-w-13 flex-1 place-items-center rounded-full text-[clamp(20px,6.4vw,26px)]", c === emoji ? "bg-pink" : "bg-white")}>{c}</button>
+          <button key={c} type="button" aria-label={c} aria-pressed={c === emoji} onClick={(e) => { setEmoji(c); if (charm) burst(e.currentTarget, { emoji: c, count: 7, power: 0.8 }); }} className={cx("press grid aspect-square min-w-0 max-w-13 flex-1 place-items-center rounded-full text-[clamp(20px,6.4vw,26px)]", c === emoji ? "bg-pink" : "bg-white")}>{c}</button>
         ))}
       </div>
       <input className={cx(inputClass, "mt-4")} placeholder="Add a note, if you like" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />
-      <Button kind="pink" className="mt-3" onClick={() => { void cheer(m.id, emoji, note.trim()); say(`Sent to ${m.name} ${emoji}`); onClose(); }}>Cheer {m.name} on</Button>
+      <Button kind="pink" className="mt-3" onClick={() => { void cheer(m.id, emoji, note.trim()); say(`Sent to ${m.name} ${emoji}`); if (charm) rise(emoji); onClose(); }}>Cheer {m.name} on</Button>
     </>
   );
 }
@@ -71,6 +75,7 @@ function MemberBody({ m, onClose }: { m: Member; onClose: () => void }) {
 /** Fine control for goals that count up, like water. */
 export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: () => void }) {
   const { entries, me, day, setValue } = useApp();
+  const charm = useSkin((s) => s.skin) === "charm";
   const [shown, setShown] = useState(card);
   useEffect(() => { if (card) setShown(card); }, [card]);
   if (!shown || !me) return null;
@@ -84,13 +89,13 @@ export function CountSheet({ card, onClose }: { card: GoalCard | null; onClose: 
           <p className="font-semibold">of {shown.target} {shown.unit}{value >= shown.target ? ", done for the day" : `, ${shown.target - value} to go`}</p>
           <span aria-hidden className="mt-4 block h-2 overflow-hidden rounded-full bg-white/40"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / shown.target) * 100)}%`, background: shown.core ? GOAL_COLOR[shown.core] : "var(--ink)" }} /></span>
         </>;
-        return shown.core ? <Photo of={shown.core} frame="side" dim={0.64} words="bottom" className="flex h-60 flex-col justify-end rounded-[24px] p-5 text-on-photo">{text}</Photo>
+        return shown.core ? <Photo of={shown.core} frame="side" dim={0.64} words="bottom" className="flex h-60 flex-col justify-end rounded-[24px] p-5 text-on-photo">{charm && shown.core === "water" && <Liquid level={value / shown.target} />}{text}</Photo>
           : <div className="flex h-64 flex-col justify-end rounded-[24px] bg-butter p-5"><span className="mb-auto text-5xl">{shown.emoji}</span>{text}</div>;
       })()}
       <div className="mt-4 flex gap-2">
         <button type="button" aria-label={`Take away ${shown.step}`} disabled={value === 0} onClick={() => setValue(shown, value - shown.step)} className="press grid h-13 flex-1 place-items-center rounded-full bg-cream-2"><Minus size={20} /></button>
         <>
-          {quick.map((n) => <button key={n} type="button" onClick={() => setValue(shown, value + n)} className="press h-13 min-w-0 flex-1 rounded-full bg-ink font-semibold text-white">+{n}</button>)}
+          {quick.map((n) => <button key={n} type="button" onClick={(e) => { setValue(shown, value + n); if (charm) burst(e.currentTarget, { emoji: shown.core === "water" ? "💧" : shown.emoji, count: 4 + Math.min(8, n / 4), power: 0.85 }); }} className="press h-13 min-w-0 flex-1 rounded-full bg-ink font-semibold text-white">+{n}</button>)}
         </>
       </div>
       <button type="button" className="mx-auto mt-2 block p-3 text-sm font-semibold text-soft" onClick={() => setValue(shown, 0)}>Start over</button>

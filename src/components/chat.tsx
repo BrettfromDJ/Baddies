@@ -4,6 +4,8 @@ import { ArrowUp } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatDay, toDay } from "@/lib/dates";
 import { markChatRead, useApp } from "@/lib/store";
+import { useSkin } from "@/lib/skin";
+import { burst } from "./charm/fx";
 import { Avatar, cx } from "./ui";
 
 const REACTIONS = ["❤️", "😂", "👏", "💪", "🔥", "😮"];
@@ -46,6 +48,7 @@ export function Chat({ active }: { active: boolean }) {
     if (!(await send(body))) setText((t) => t || body);
   };
 
+  const now = messages.length ? Date.now() : 0; // eslint-disable-line react-hooks/purity
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between border-b border-line px-4 pb-3 pt-3">
@@ -67,13 +70,13 @@ export function Chat({ active }: { active: boolean }) {
           return (
             <div key={m.id}>
               {newDay && <p className="pb-0 pt-5 text-center text-xs text-soft">{day === today ? "Today" : formatDay(day, { weekday: "long", month: "short", day: "numeric" })}</p>}
-              <div className={cx("flex items-end gap-2", mine && "justify-end", first ? "mt-3" : "mt-1")}>
+              <div data-mine={mine || undefined} data-new={now - Date.parse(m.created_at) < 6000 || undefined} className={cx("said flex items-end gap-2", mine && "justify-end", first ? "mt-3" : "mt-1")}>
                 {!mine && <span className="w-8 shrink-0">{first && <Avatar id={who?.id} name={who?.name ?? "?"} color={who?.color ?? "olive"} size={32} />}</span>}
                 <div className={cx("flex max-w-[78%] flex-col", mine ? "items-end" : "items-start")}>
                   {first && !mine && <span className="mb-1 ml-1 text-[13px] font-semibold">{who?.name ?? "Former member"}</span>}
                   {open && (
                     <div className="mb-1.5 flex gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_12px_rgb(40_30_25/0.12)]">
-                      {REACTIONS.map((e) => <button key={e} type="button" aria-label={`React ${e}`} onClick={() => { react(m.id, e); setPicked(""); }} className={cx("press grid size-10 place-items-center rounded-full text-xl", rs.some((r) => r.user_id === me!.id && r.emoji === e) && "bg-cream-2")}>{e}</button>)}
+                      {REACTIONS.map((e) => <button key={e} type="button" aria-label={`React ${e}`} onClick={(ev) => { react(m.id, e); if (useSkin.getState().skin === "charm") burst(ev.currentTarget, { emoji: e, count: 8, power: 0.8 }); setPicked(""); }} className={cx("press grid size-10 place-items-center rounded-full text-xl", rs.some((r) => r.user_id === me!.id && r.emoji === e) && "bg-cream-2")}>{e}</button>)}
                     </div>
                   )}
                   <button type="button" onClick={() => setPicked(open ? "" : m.id)} data-mine={mine || undefined} data-emoji={onlyEmoji(m.body) || undefined} aria-label={`${m.body}. Tap to react`} className={cx("bubble whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-left [overflow-wrap:anywhere]", mine ? "bg-pink" : "bg-white shadow-[inset_0_0_0_1px_var(--line)]")}>{m.body}</button>

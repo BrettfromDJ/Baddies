@@ -7,7 +7,7 @@ import { isInstalled, isIOS } from "@/lib/device";
 import { matchBar, useSkin } from "@/lib/skin";
 import { api, useApp } from "@/lib/store";
 import { Mark, Photo } from "./art";
-import { Asterisk, Big, Charm, Strip } from "./charm/kit";
+import { Big, Charm, Strip } from "./charm/kit";
 import { CircleForm, InstallSteps } from "./sheets";
 import { PhotoPicker } from "./photo";
 import { Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
@@ -52,7 +52,7 @@ export function Welcome({ invite }: { invite: string }) {
       <div data-top className="glow scroll-area flex h-full flex-col [margin-top:calc(env(safe-area-inset-top)*-1)]">
         <div className="flex min-h-0 flex-1 flex-col pt-[calc(env(safe-area-inset-top)+16px)]">
           <div className="grid min-h-[150px] flex-1 place-items-center overflow-hidden px-3"><Charm of="bracelet" className="hello-float max-h-[min(100%,340px)] w-[108%] max-w-none object-contain" /></div>
-          <div className="px-3"><Big>BLOOM<Asterisk /></Big></div>
+          <div className="px-3"><Big text="BLOOM" delay={0.2} /></div>
         </div>
         <Strip news={["Eat well", "Drink your water", "Move a little", "Read a few pages", "Cheer each other on"]} />
         <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-6">

@@ -22,7 +22,7 @@ def start(w,h,scale=2.6,samples=64,tilt=0,light=1):
     k=light*(scale/2.6)**2; z=scale/2.6
     area((-3*z,-5*z,5*z),(3*z,2*z),330*k); area((5*z,-3*z,1*z),(1*z,4*z),130*k,'ffc4ee'); area((-5*z,-2*z,-2*z),(1*z,3*z),90*k,'bcd4ff'); area((0,3*z,5*z),(5*z,2*z),200*k)
 GLASS=False
-OUT=os.environ.get('OUT','out/')
+OUT='out/'
 def mat(c,rough=.2,sss=.25,trans=0,coat=1,to=None,metal=0,ior=1.45):
     if GLASS: c,rough,to,metal,sss={'pearl':('f4eaff',.16,('z','dcc8ff',0,.9),0,.4),'lilac':('cfb0fb',.22,('z','b48df5',0,1),0,.3),'clear':('f4eaff',.12,None,0,0)}[GLASS]; trans=.8 if GLASS=='clear' else 0
     m=bpy.data.materials.new('m'); m.use_nodes=True; n=m.node_tree.nodes; b=n['Principled BSDF']; i=b.inputs

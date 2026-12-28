@@ -4,9 +4,10 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { coreDone } from "@/lib/goals";
-import { matchBar } from "@/lib/skin";
+import { matchBar, useSkin } from "@/lib/skin";
 import { useApp } from "@/lib/store";
 import { Photo } from "./art";
+import { rise } from "./charm/fx";
 import { Button, Choice, cx, RingAvatar } from "./ui";
 
 const NOTES = ["So happy to be here!", "We’ve got this", "Cheering for you"];
@@ -40,7 +41,7 @@ export function WelcomeToCircle({ onClose }: { onClose: () => void }) {
         <Choice label="Note" value={note} onChange={setNote} options={NOTES.map((n) => ({ value: n, label: n }))} />
       </div>
       <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-3">
-        <Button kind="pink" onClick={() => { void cheer(person.id, "👏", note); say(`Sent to ${person.name} 👏`); onClose(); }}><span className="truncate">Cheer {person.name} on 👏</span></Button>
+        <Button kind="pink" onClick={() => { void cheer(person.id, "👏", note); say(`Sent to ${person.name} 👏`); if (useSkin.getState().skin === "charm") rise("👏"); onClose(); }}><span className="truncate">Cheer {person.name} on 👏</span></Button>
         <button type="button" onClick={onClose} className="mx-auto mt-1 block p-3 text-sm font-semibold text-soft">Maybe later</button>
       </div>
     </motion.div>,

@@ -6,7 +6,7 @@ import { CORE, CORE_LABEL, coreDone } from "@/lib/goals";
 import { useApp } from "@/lib/store";
 import { useProgress } from "../progress";
 import { cx } from "../ui";
-import { Asterisk, Big, Charm, DayFlower, GOAL_CHARM } from "./kit";
+import { Big, Charm, DayFlower, GOAL_CHARM } from "./kit";
 
 export function CharmProgress() {
   const { me, entries, today, setDay, setTab } = useApp();
@@ -18,9 +18,9 @@ export function CharmProgress() {
     <div className="scroll-area h-full pb-10">
       <header data-top className="glow relative overflow-hidden pt-3">
         <h1 className="display title px-4 !text-ink">Your progress</h1>
-        <div className="mt-3 px-3"><Big max={150}>{run || s.closed} {days(run || s.closed).toUpperCase()}<Asterisk /></Big></div>
+        <div className="mt-3 px-3"><Big max={150} text={`${run || s.closed} ${days(run || s.closed).toUpperCase()}`} /></div>
         <p className="px-4 pt-2 font-medium">{run ? `In a row right now. ${s.closed} of ${s.days} ${days(s.days)} closed.` : `Closed so far, out of ${s.days}. Your next closed day starts a new streak.`}</p>
-        <Charm of="podium" className="-mb-px mt-1 w-full" />
+        <Charm of="podium" className="rise-in -mb-px mt-1 w-full" />
       </header>
 
       <section className="px-4 pt-7" aria-label="Calendar">
@@ -38,7 +38,7 @@ export function CharmProgress() {
             const k = coreDone(entries, me!.id, d), off = d < from || d > today;
             return (
               <button key={i} type="button" disabled={off} onClick={() => { setDay(d); setTab("today"); }} aria-label={`${formatDay(d, { month: "long", day: "numeric" })}${off ? "" : `, ${k} of 4 done`}`}
-                className={cx("press relative rounded-full disabled:!opacity-100", d === today && "bg-[var(--neon)]")}><DayFlower day={d} done={k} off={off} /></button>
+                className={cx("press relative rounded-full disabled:!opacity-100", d === today && "bg-[var(--neon)]")}><DayFlower day={d} done={k} off={off} i={i} /></button>
             );
           })}
         </div>
