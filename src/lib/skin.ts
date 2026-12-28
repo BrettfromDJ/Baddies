@@ -38,13 +38,23 @@ export const useSkin = create<{ skin: Skin; load(): void; choose(s: Skin): void 
   };
 });
 
+/** What’s at the top of the screen right now. Nothing, if its colored header has been scrolled away. */
+function topNow() {
+  const skin = document.documentElement.dataset.skin;
+  if (!skin || skin === "original") return null;
+  const top = [...document.querySelectorAll<HTMLElement>("[data-top]")].filter((e) => e.checkVisibility()).pop();
+  const frame = document.querySelector(".frame"), clock = frame ? parseFloat(getComputedStyle(frame).paddingTop) : 0;
+  return top && top.getBoundingClientRect().bottom > clock + 8 ? top : null;
+}
+let shown: HTMLElement | null = null;
+
 /** Colors the strip behind the phone's clock to match whatever is at the top of the screen.
  * iPhones read that color from a fixed element at the top edge, but only when one appears or leaves, so a short-lived one makes them look again. */
 export function matchBar() {
   requestAnimationFrame(() => {
     const root = document.documentElement;
-    const tops = root.dataset.skin && root.dataset.skin !== "original" ? [...document.querySelectorAll<HTMLElement>("[data-top]")].filter((e) => e.checkVisibility()) : [];
-    const color = tops.length ? getComputedStyle(tops[tops.length - 1]).backgroundColor : "var(--paper)";
+    shown = topNow();
+    const color = shown ? getComputedStyle(shown).backgroundColor : "var(--paper)";
     root.style.setProperty("--bar", color);
     const strip = document.createElement("div");
     strip.style.cssText = "position:fixed;inset:0 0 auto;height:16px;z-index:2147483647;pointer-events:none;background:var(--bar)";
@@ -52,4 +62,13 @@ export function matchBar() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(strip).backgroundColor);
     requestAnimationFrame(() => requestAnimationFrame(() => strip.remove()));
   });
+}
+
+/** Keeps the strip matched while a page scrolls, changing it only as a header leaves or comes back. */
+export function watchBar() {
+  let next = 0;
+  const look = () => { next = 0; if (!topNow() !== !shown) matchBar(); };
+  const scrolled = () => { next ||= requestAnimationFrame(look); };
+  document.addEventListener("scroll", scrolled, { capture: true, passive: true });
+  return () => { cancelAnimationFrame(next); document.removeEventListener("scroll", scrolled, { capture: true }); };
 }

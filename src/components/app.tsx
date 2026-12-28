@@ -4,7 +4,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { CalendarDays, CircleCheck, MessageCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isInstalled, listenForInstall } from "@/lib/device";
-import { matchBar, useSkin } from "@/lib/skin";
+import { matchBar, useSkin, watchBar } from "@/lib/skin";
 import { api, useApp, type Tab } from "@/lib/store";
 import asterOff from "@/charms/aster-lilac.webp";
 import bubbleOff from "@/charms/bubble-lilac.webp";
@@ -119,6 +119,7 @@ export function App({ invite: fromLink = "" }: { invite?: string }) {
   }, [circleId]);
 
   useEffect(matchBar, [status]);
+  useEffect(watchBar, []);
 
   // Signing out from the You panel leaves it open, and it would block whatever the next person sees.
   useEffect(() => { if (status !== "ready") { setSettings(false); setRecap(false); } }, [status]);
