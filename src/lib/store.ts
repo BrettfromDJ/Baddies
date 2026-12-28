@@ -9,8 +9,8 @@ import type { Backend, Circle, CircleDraft, Entry, Goal, Member, Message, Profil
 export type Status = "loading" | "signedOut" | "needsProfile" | "needsCircle" | "ready" | "failed";
 export type Tab = "today" | "circle" | "chat" | "progress";
 
-const CACHE = "posy-cache-1";
-const OUTBOX = "posy-outbox-1";
+const CACHE = "baddies-cache-1";
+const OUTBOX = "baddies-outbox-1";
 
 let backend: Backend | null = null;
 export const api = () => (backend ??= IS_DEMO ? demoBackend() : supabaseBackend());
@@ -102,7 +102,7 @@ export const useApp = create<State>((set, get) => {
 
     async start() {
       const today = todayStr();
-      set({ today, day: today, readUpTo: readJson("posy-read", "") });
+      set({ today, day: today, readUpTo: readJson("baddies-read", "") });
       try {
         if (!(await api().hasSession())) return set({ status: "signedOut" });
       } catch {
@@ -209,7 +209,7 @@ export const useApp = create<State>((set, get) => {
       get().clear();
     },
     clear() {
-      for (const k of [CACHE, OUTBOX, "posy-read"]) localStorage.removeItem(k);
+      for (const k of [CACHE, OUTBOX, "baddies-read"]) localStorage.removeItem(k);
       edits++;
       set({ ...blank, status: "signedOut", tab: "today", readUpTo: "", day: get().today });
     },
@@ -220,7 +220,7 @@ export function markChatRead() {
   const { messages, readUpTo } = useApp.getState();
   const last = messages.at(-1)?.created_at ?? "";
   if (last > readUpTo) {
-    writeJson("posy-read", last);
+    writeJson("baddies-read", last);
     useApp.setState({ readUpTo: last });
   }
 }

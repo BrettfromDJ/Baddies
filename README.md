@@ -1,8 +1,8 @@
-# Posy
+# Baddies
 
 A small circle of people keeping four shared daily goals (eating, water, workout, reading) plus their own, and cheering each other on. It's a website that installs to a phone's home screen.
 
-Posy is a placeholder name. It's set in `src/lib/config.ts` (and the fallback title in `public/sw.js`).
+The name is set in `src/lib/config.ts` (and the fallback title in `public/sw.js`).
 
 **Stack:** Next.js on Vercel, Supabase (sign-in, database, live updates), Tailwind, web push.
 

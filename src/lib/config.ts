@@ -1,5 +1,5 @@
 /** The one place the app's name lives. */
-export const APP_NAME = "Posy";
+export const APP_NAME = "Baddies";
 export const TAGLINE = "Good days, kept together.";
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";

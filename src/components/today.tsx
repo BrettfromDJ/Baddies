@@ -24,7 +24,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
   const [edit, setEdit] = useState<{ open: boolean; goal: Goal | null }>({ open: false, goal: null });
   const [install, setInstall] = useState(false);
   const [showInstall, setShowInstall] = useState(false);
-  useEffect(() => { setShowInstall(!isInstalled() && !localStorage.getItem("posy-install-hidden")); }, []);
+  useEffect(() => { setShowInstall(!isInstalled() && !localStorage.getItem("baddies-install-hidden")); }, []);
 
   const mine = me!.id, c = circle!;
   const self = members.find((m) => m.id === mine);
@@ -142,7 +142,7 @@ export function Today({ openSettings, openRecap }: { openSettings: () => void; o
         <div className="mx-5 mt-7 flex items-center gap-3 rounded-[22px] bg-cream p-4">
           <Smartphone size={22} className="shrink-0" />
           <button type="button" onClick={() => setInstall(true)} className="flex-1 text-left"><span className="block font-semibold">Put {APP_NAME} on your home screen</span><span className="text-sm text-soft">So it opens like an app, with reminders</span></button>
-          <button type="button" aria-label="Hide" onClick={() => { localStorage.setItem("posy-install-hidden", "1"); setShowInstall(false); }} className="press grid size-9 place-items-center"><X size={18} /></button>
+          <button type="button" aria-label="Hide" onClick={() => { localStorage.setItem("baddies-install-hidden", "1"); setShowInstall(false); }} className="press grid size-9 place-items-center"><X size={18} /></button>
         </div>
       )}
 

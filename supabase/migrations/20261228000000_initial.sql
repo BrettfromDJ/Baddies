@@ -1,4 +1,4 @@
--- Posy: circles of people keeping four shared daily goals plus their own.
+-- Baddies: circles of people keeping four shared daily goals plus their own.
 -- A person belongs to one circle at a time. Row-level security is the only
 -- thing between one circle's data and another's, so every table has it.
 

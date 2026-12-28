@@ -8,7 +8,7 @@ import { Mark } from "./art";
 import { CircleForm } from "./sheets";
 import { Avatar, Button, ColorPicker, COLORS, cx, Field, inputClass, useAction } from "./ui";
 
-const INVITE = "posy-invite";
+const INVITE = "baddies-invite";
 export const savedInvite = () => { try { return localStorage.getItem(INVITE) ?? ""; } catch { return ""; } };
 export const saveInvite = (c: string) => { try { if (c) localStorage.setItem(INVITE, c); else localStorage.removeItem(INVITE); } catch { /* private mode: they can type the code */ } };
 
@@ -50,7 +50,7 @@ export function Welcome({ invite }: { invite: string }) {
         </div>
         <div className="px-6 pb-[calc(env(safe-area-inset-bottom)+24px)]">
           <h1 className="display text-[52px] text-rose">{circle ? `Join ${circle}` : TAGLINE}</h1>
-          <p className="mb-7 mt-3 text-[17px] text-white/80">{circle ? "You've been invited to share daily goals and cheer each other on." : `${APP_NAME} is a small circle for the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
+          <p className="mb-7 mt-3 text-[17px] text-white/80">{circle ? "You've been invited to share daily goals and cheer each other on." : `${APP_NAME} is for you and the people you love. Four daily goals, a few of your own, and someone always cheering.`}</p>
           <Button kind="white" onClick={() => setStep("email")}>{circle ? "Accept invite" : "Get started"}</Button>
         </div>
       </div>

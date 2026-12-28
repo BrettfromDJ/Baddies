@@ -3,7 +3,7 @@ import { CORE } from "./goals";
 import type { Backend, Entry, Snapshot } from "./types";
 
 /** Sample people and history, so every screen can be tried before a database exists. Saved on the device only. */
-const KEY = "posy-demo-3";
+const KEY = "baddies-demo-3";
 const ME = "me";
 
 function seed(): Snapshot {
